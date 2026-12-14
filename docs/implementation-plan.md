@@ -53,4 +53,17 @@
 - [ ] Perform a production backup/restore drill, load/performance test, and independent security review.
 - [ ] Complete legal/privacy review and production accessibility/performance measurement.
 
-Phase 7 implementation details and operator-owned launch gates: [phase-7-production-hardening.md](./phase-7-production-hardening.md).
+## Phase 8 — Scripture source governance and editorial operations
+
+- [x] Audit existing provenance tables, editorial roles, audit records, API and editorial UI.
+- [x] Define source/edition registration and separately audited rights/verification decisions.
+- [x] Define canonical concordance and per-verse verification workflow, including Chapter 13.
+- [x] Define editorial dashboard, reporting, authorization, and publication-safety acceptance criteria.
+- [ ] Implement authenticated source and edition registry endpoints and transactional role enforcement.
+- [ ] Implement canonical concordance and per-verse review APIs with immutable audit records.
+- [ ] Build the localized scripture editorial workspace and progress reporting.
+- [ ] Add authorization, audit immutability, API, integration, and accessibility tests.
+- [ ] Verify public reader/search/offline endpoints remain closed to unapproved content.
+
+Phase 7 operations and release gates: [phase-7-production-hardening.md](./phase-7-production-hardening.md).
+Phase 8 implementation specification: [phase-8-scripture-governance.md](./phase-8-scripture-governance.md).

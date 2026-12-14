@@ -23,6 +23,7 @@ The Cloudflare frontend requires a reachable HTTPS API origin. Configure `API_IN
 - Browser security response headers in SvelteKit, with HSTS emitted only for HTTPS requests. SvelteKit's configured CSP remains the source of script/style policy.
 - API security headers extended with cross-origin isolation hints and no-referrer downgrade protection.
 - A scratch-compatible API readiness probe binary and Docker Compose health checks for API and web.
+- Patched Go dependency versions for Chi, pgx, and x/text, plus the Go 1.26 toolchain required for the security fixes surfaced by govulncheck.
 - This release and operations runbook.
 
 ## Required production configuration
@@ -87,7 +88,7 @@ go vet ./...
 go build ./cmd/api ./cmd/migrate ./cmd/scripture-import ./cmd/healthcheck
 ```
 
-CI additionally runs `npm audit --audit-level=high`, `govulncheck ./...`, and Docker image build smoke tests. A scanner result is a signal for triage, not proof that an application is secure. Do not suppress a finding without recording its impact, owner, and remediation/exception date.
+CI additionally runs `npm audit --audit-level=high`, `govulncheck ./...`, and Docker image build smoke tests. The backend toolchain is Go 1.26.12; the CI job runs `go mod tidy` before testing and publishes the resulting module manifest as a short-lived artifact for lockfile review. A scanner result is a signal for triage, not proof that an application is secure. Do not suppress a finding without recording its impact, owner, and remediation/exception date.
 
 ## Release procedure
 

@@ -141,7 +141,7 @@
   .collection-card,.note-card { display:grid; gap:.35rem; border:1px solid var(--border); border-radius:.8rem; padding:1rem; color:inherit; background:var(--surface-raised); text-decoration:none; }
   .collection-card strong,.note-card strong { font-size:.9rem; }
   .collection-card small { color:var(--ink-muted); font-size:.75rem; }
-  .note-card p { display:-webkit-box; overflow:hidden; margin:0; color:var(--ink-muted); font-size:.8rem; line-height:1.6; -webkit-box-orient:vertical; -webkit-line-clamp:3; }
+  .note-card p { display:-webkit-box; overflow:hidden; margin:0; color:var(--ink-muted); font-size:.8rem; line-height:1.6; -webkit-box-orient:vertical; line-clamp:3; -webkit-line-clamp:3; }
   .quiet-note { margin:0; color:var(--ink-muted); font-size:.85rem; line-height:1.7; }
   .chapter-map { padding-top:3rem; }
   .chapter-map .section-heading { margin-bottom:1rem; }

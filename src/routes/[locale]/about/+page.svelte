@@ -19,6 +19,17 @@
       <section><p class="eyebrow">THREE OF MANY LENSES</p><h2>Karma Yoga · Bhakti Yoga · Jñāna Yoga</h2><div class="yoga-grid"><article><h3>Karma Yoga</h3><p>A path concerned with action, responsibility, and the way one approaches work.</p></article><article><h3>Bhakti Yoga</h3><p>A path of devotion and a relationship with the divine.</p></article><article><h3>Jñāna Yoga</h3><p>A path that emphasizes knowledge, inquiry, and discernment.</p></article></div><p class="caveat">These are useful entry points, not mutually exclusive categories or a complete account of every commentary tradition.</p></section>
       <section><p class="eyebrow">THE TEXT</p><h2>Eighteen chapters</h2><p>The Gita is commonly presented as 18 chapters and 700 verses. Verse numbering and readings can vary across editions; this site will identify the source edition used for each published text.</p><ChapterGrid chapters={chapters} {locale} compact /></section>
       <section class="method-section"><p class="eyebrow">EDITORIAL COMMITMENT</p><h2>{translate(locale, 'ui.sourceMethodology')}</h2><ul><li>Original Sanskrit, transliteration, translation, commentary, and editorial explanation are kept distinct.</li><li>Every published translation will identify its source and attribution; no translation is presented as the only interpretation.</li><li>Scripture is not automatically translated. A language edition appears only after language-specific review.</li><li>References without reviewed source text remain visible as references, not as quotations.</li><li>At this launch stage, no verse text or translation has been approved for publication.</li></ul></section>
+      <section class="creator-section" aria-labelledby="creator-title">
+        <div class="creator-mark" aria-hidden="true">AR</div>
+        <div class="creator-copy">
+          <p class="eyebrow">ABOUT THE CREATOR</p>
+          <h2 id="creator-title">Anil Reddy</h2>
+          <p class="creator-role">Senior Software Development Engineer in Test · Independent Builder</p>
+          <p>I work in software quality engineering, building automation frameworks and reliable software experiences. I created GITA as an independent project to make the timeless teachings of the Bhagavad Gita easier to explore through a thoughtful, multilingual, and accessible digital experience.</p>
+          <p>The project brings together my interest in technology, careful content practices, and the belief that meaningful knowledge should be approachable to everyone. Its focus is on clear source attribution, editorial review, and respect for the many traditions through which the Gita is studied and understood.</p>
+          <a class="creator-link" href="https://my-website.ganilreddy.workers.dev" target="_blank" rel="noopener noreferrer" aria-label="Visit Anil Reddy’s personal website (opens in a new tab)">Visit my personal website <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
     </div>
   {:else}
     <div class="reading-width about-content localized-empty"><EmptyState title={translate(locale, 'ui.notAvailable')} description={translate(locale, 'ui.contentUnavailable')} /><h2>{translate(locale, 'ui.chapters')}</h2><ChapterGrid chapters={chapters} {locale} compact /></div>
@@ -42,6 +53,15 @@
   .caveat { border-left:2px solid var(--color-gold); padding-left:.8rem; font-size:.86rem; }
   .method-section { border:1px solid var(--border); border-radius:var(--radius-card); padding:1.5rem; background:var(--surface-inset); }
   .method-section ul { display:grid; gap:.65rem; margin:.6rem 0 0; padding-left:1.25rem; color:var(--ink-muted); line-height:1.7; }
+  .creator-section { display:grid; grid-template-columns:5rem minmax(0,1fr); align-items:start; gap:1.5rem; border:1px solid var(--border); border-radius:var(--radius-card); padding:clamp(1.25rem,4vw,2.25rem); background:linear-gradient(135deg,var(--surface-raised),var(--surface-inset)); }
+  .creator-mark { display:grid; width:4.5rem; aspect-ratio:1; place-items:center; border:1px solid var(--color-gold); border-radius:50%; color:var(--color-bronze); font:500 1.2rem/1 var(--font-display),Georgia,serif; letter-spacing:.04em; }
+  .creator-copy { display:grid; justify-items:start; gap:.75rem; }
+  .creator-copy h2 { font-size:clamp(1.8rem,3.5vw,2.35rem); }
+  .creator-role { margin:0; color:var(--color-bronze); font-size:.86rem; font-weight:650; letter-spacing:.025em; }
+  .creator-copy>p:not(.eyebrow) { margin:0; color:var(--ink-muted); line-height:1.8; }
+  .creator-link { display:inline-flex; align-items:center; gap:.55rem; margin-top:.35rem; color:var(--color-bronze); font-weight:700; text-decoration:none; border-bottom:1px solid currentColor; padding-bottom:.25rem; }
+  .creator-link:hover { color:var(--ink); }
+  .creator-link:focus-visible { outline:2px solid var(--color-bronze); outline-offset:4px; border-radius:2px; }
   .localized-empty { gap:1.5rem; }
-  @media (max-width:700px) { .yoga-grid { grid-template-columns:1fr; } .about-content { gap:2.3rem; } }
+  @media (max-width:700px) { .yoga-grid { grid-template-columns:1fr; } .about-content { gap:2.3rem; } .creator-section { grid-template-columns:1fr; gap:1rem; } }
 </style>

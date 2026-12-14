@@ -8,6 +8,12 @@ The catalog includes metadata for all 18 chapters and 700 verse references. No v
 
 Phase 2 adds a strict bundle validator, unpublished provenance-aware staging importer, rights/editorial publication gates, protected administration endpoints, and integrity reporting. Bundle validation checks structure; it does not prove license rights or textual correctness. The source/edition review and blocked publication decision are recorded in [`docs/scripture-source-review.md`](docs/scripture-source-review.md). The `scripture-import` CLI validates without a database; its `stage` and `report` commands require `DATABASE_URL`. Protected API imports require a server-side `ADMIN_API_TOKEN`. Only stage a bundle after its exact source and edition are identified and their evidence has been reviewed; staging still records rights approval and verse verification as pending until separate audited decisions, and never publishes. **No corpus is currently approved, so do not stage Gita text yet.**
 
+## Phase 6 — Complete multilingual scripture corpus
+
+The approved product scope is documented in [`docs/phase-6-multilingual-scripture-content.md`](docs/phase-6-multilingual-scripture-content.md). The canonical structure remains 18 chapters and 700 verses, with Sanskrit, IAST transliteration, and original reviewed meanings in English, Telugu, Hindi, Kannada, Tamil, and Malayalam. The plan includes the Chapter 13 numbering concordance, source/rights approval, verse-level verification, independent native-language review, word glosses, contextual explanations, completeness reporting, and rights-cleared offline packs.
+
+**Phase 6 plan only:** no scripture corpus or translations have been imported by this change. Publication remains blocked until the exact Sanskrit edition, redistribution rights, canonical concordance, and editorial verification are approved.
+
 ## Features
 
 - Localized routes and interface copy for English, Telugu, Hindi, Kannada, Tamil, and Malayalam.

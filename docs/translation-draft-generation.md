@@ -1,0 +1,44 @@
+# Six-language original translation draft generation
+
+## Approval and scope
+
+This workflow prepares original AI-assisted translations directly from the pinned Sanskrit source. It does not copy modern published translations. The target is 700 canonical references in each of English, Hindi, Telugu, Tamil, Kannada, and Malayalam (4,200 draft records).
+
+User approval to proceed authorizes this project to prepare the draft content. It does not establish the legal rights status of the underlying source edition or approve any translation for publication. The generator therefore records source rights as pending and every translation as AI-assisted, draft, and pending review.
+
+## Required GitHub configuration
+
+Before running the workflow, configure:
+
+- Repository secret `OPENAI_API_KEY`: an API key for the translation-generation project. Never paste this key into chat, source files, workflow inputs, or logs.
+- Repository variable `GITA_TRANSLATION_MODEL`: an API model identifier enabled for the configured API project and supporting Chat Completions Structured Outputs.
+
+The workflow uses the OpenAI Chat Completions API with a strict JSON Schema response format. See the [Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=chat) and [Chat Completions API reference](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create).
+
+## Run
+
+1. Open GitHub Actions in the repository.
+2. Select **Generate six-language translation drafts**.
+3. Choose **Run workflow** on the intended branch.
+4. The workflow verifies the pinned Sanskrit revisions, extracts and validates the 700-verse source, and generates all six language batches.
+5. It creates a **draft pull request** containing `data/translations/drafts.bundle.json` and uploads the audit/review artifacts.
+
+The generator resumes from an existing partial bundle only when its Sanskrit source SHA-256 matches the current source text and pinned edition revision. If a workflow run is interrupted, its final step uploads the partial bundle as an artifact. Start another workflow run and supply that prior run ID in **resume_from_run_id** to restore the partial bundle. It refuses to mix translations generated from different source revisions. It retries transient API failures, limits concurrency, validates target script and exact verse coverage per batch, and serializes atomic checkpoints.
+
+## Draft record and review requirements
+
+Each record retains its Sanskrit source verse, IAST, source reference, model identifier, prompt version, generation timestamp, and explicit AI-assisted provenance. All records are initialized with:
+
+- `workflowStatus: draft`
+- `reviewStatus: pending`
+- `isAiAssisted: true`
+- `reviewer: null`
+- `reviewedAt: null`
+
+The audit requires 700 unique references per language and creates a CSV review register. Structural completeness does not establish translation accuracy, Sanskrit correctness, source redistribution rights, or publication readiness.
+
+Native-language reviewers must assess meaning, grammar, fluency, philosophical terminology, consistency, and contextual fidelity. A Sanskrit reviewer should resolve source ambiguities. Page-level source licence evidence and required attribution/share-alike notices must be reviewed independently. Only the existing editorial workflow may authorize publication.
+
+## Failure and cost controls
+
+The workflow requires an explicitly configured API key and model. It uses batches of ten verses, at most two concurrent requests, bounded retries, and a six-hour job timeout. API usage is billed to the API project associated with the configured key. Review the model and account limits before starting. If interrupted, use the partial bundle artifact from that run as the next run's `resume_from_run_id`. Do not resume from an artifact if its source revision differs.

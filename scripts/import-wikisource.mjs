@@ -153,7 +153,7 @@ const bundle = {
     citation:'Sanskrit Wikisource, Bhagavad Gita; ' + evidence + '; retrieved ' + generatedAt + '.',
     license:'Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0), subject to final page-level rights review',
     licenseUrl:manifest.source.licenseUrl, attribution:manifest.source.attribution,
-    rightsEvidence:'User-approved source decision; pinned revision manifest. Rights approval remains pending in editorial workflow.'
+    rightsEvidence:'Project approval to prepare unpublished draft content; page-level source rights and attribution review remain pending.'
   },
   edition: {
     slug:'sanskrit-wikisource-digital-transcription', title:'Bhagavad Gita — Sanskrit Wikisource digital transcription',

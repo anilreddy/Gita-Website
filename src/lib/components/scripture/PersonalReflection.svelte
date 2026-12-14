@@ -34,8 +34,8 @@
   <label class="sr-only" for="personal-reflection">{translate(locale, 'ui.reflection')}</label>
   <textarea id="personal-reflection" bind:value={draft} maxlength="10000" rows="5" />
   <div class="reflection-footer">
-    <p>{translate(locale, 'settings.saved')}</p>
-    <button type="button" disabled={saving} onclick={saveNote}>{saving ? '…' : translate(locale, 'ui.saved')}</button>
+    <p>{translate(locale, 'journey.noteSaved')}</p>
+    <button type="button" disabled={saving} onclick={saveNote}>{saving ? '…' : translate(locale, 'journey.saveNote')}</button>
   </div>
 </section>
 

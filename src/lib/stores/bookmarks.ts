@@ -152,7 +152,7 @@ export async function updateBookmarkDetails(
 }
 
 export async function saveCollection(name: string, id?: string): Promise<BookmarkCollection | null> {
-  const normalized = name.trim().replace(/\\s+/g, ' ').slice(0, 60);
+  const normalized = name.trim().replace(/\s+/g, ' ').slice(0, 60);
   if (!normalized) return null;
   try {
     const db = await database();

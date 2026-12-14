@@ -166,7 +166,7 @@ func (h *handler) dailyWisdom(w http.ResponseWriter, r *http.Request) {
 			writeError(w, r, http.StatusBadRequest, "invalid_date", "Use a date in YYYY-MM-DD format.")
 			return
 		}
-		date = parsed.UTC()
+		date = parsed
 	}
 	if !h.requireRepository(w, r) {
 		return

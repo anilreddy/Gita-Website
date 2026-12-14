@@ -69,7 +69,7 @@
     try {
       await deleteAllPersonalData();
       clearReadingProgress();
-      status = translate(locale, 'ui.saved');
+      status = translate(locale, 'journey.deleted');
     } catch {
       status = translate(locale, 'ui.contentUnavailable');
     } finally {

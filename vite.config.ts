@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => {
         directives: {
           'default-src': ['self'],
           'img-src': ['self', 'data:'],
-          'media-src': ['self', 'https://upload.wikimedia.org'],
+          'media-src': ['self', 'https://commons.wikimedia.org', 'https://upload.wikimedia.org'],
           'font-src': ['self'],
           'style-src': ['self'],
           'script-src': ['self'],

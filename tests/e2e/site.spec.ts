@@ -85,6 +85,28 @@ test('no horizontal overflow at target browser widths on home, chapter, and read
   }
 });
 
+test('dark mode darkens page surfaces and selected theme controls', async ({ page }) => {
+  await page.goto('/en/settings');
+  const darkChoice = page.locator('.theme-options label').filter({ has: page.locator('input[name="theme"][value="dark"]') });
+  await darkChoice.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(darkChoice).toHaveClass(/chosen/);
+
+  const settingsBackground = await page.locator('main.page-surface').evaluate((element) => getComputedStyle(element).backgroundColor);
+  const selectedBackground = await darkChoice.evaluate((element) => getComputedStyle(element).backgroundColor);
+  expect(settingsBackground).toBe('rgb(19, 29, 43)');
+  expect(selectedBackground).toBe('rgb(52, 64, 82)');
+
+  await page.goto('/en');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const homepageSections = await page.evaluate(() => ({
+    chapters: getComputedStyle(document.querySelector('.chapters-section')!).backgroundColor,
+    journey: getComputedStyle(document.querySelector('.journey-section')!).backgroundColor,
+  }));
+  expect(homepageSections.chapters).toBe('rgb(32, 45, 62)');
+  expect(homepageSections.journey).toBe('rgb(27, 41, 58)');
+});
+
 test('reduced-motion preference removes non-essential hero animation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/en');

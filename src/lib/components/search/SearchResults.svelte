@@ -25,7 +25,7 @@
 <style>
   .results-list { display:grid; gap:.65rem; }
   .result { display:flex; align-items:center; gap:1rem; border:1px solid var(--border); border-radius:var(--radius-card); padding:1rem 1.15rem; color:inherit; background:var(--surface-raised); text-decoration:none; transition:border-color var(--motion-base),transform var(--motion-base); }
-  .result:hover { transform:translateY(-2px); border-color:rgba(118,83,60,.4); }
+  .result:hover { transform:translateY(-2px); border-color:var(--color-bronze); }
   .result-icon { display:grid; width:2.6rem; height:2.6rem; flex:0 0 auto; place-items:center; border-radius:50%; color:var(--color-bronze); background:var(--accent-soft); }
   .result-copy { display:grid; flex:1; gap:.15rem; min-width:0; }
   .result-type { color:var(--color-bronze); font-size:.7rem; font-weight:750; letter-spacing:.08em; text-transform:uppercase; }

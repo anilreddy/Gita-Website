@@ -24,8 +24,8 @@
 </a>
 <style>
   .verse-card { display:flex; align-items:center; gap:1rem; border-bottom:1px solid var(--border); padding:.95rem .2rem; color:inherit; text-decoration:none; transition:background var(--motion-fast),padding var(--motion-fast); }
-  .verse-card:hover { padding-inline:.65rem; background:rgba(231,220,201,.36); }
-  .verse-ref { display:grid; min-width:3rem; min-height:3rem; place-items:center; border-radius:50%; color:var(--color-bronze); background:#f1e4cb; font-family:var(--font-display),Georgia,serif; font-size:.9rem; }
+  .verse-card:hover { padding-inline:.65rem; background:var(--surface-highlight); }
+  .verse-ref { display:grid; min-width:3rem; min-height:3rem; place-items:center; border-radius:50%; color:var(--color-bronze); background:var(--surface-highlight); font-family:var(--font-display),Georgia,serif; font-size:.9rem; }
   .verse-copy { display:grid; gap:.12rem; flex:1; min-width:0; }
   strong { font-size:.94rem; font-weight:650; }
   small { overflow:hidden; color:var(--ink-muted); font-size:.78rem; line-height:1.45; text-overflow:ellipsis; }

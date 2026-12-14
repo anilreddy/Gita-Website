@@ -685,18 +685,18 @@
     font-size: 1.25rem;
   }
   .error {
-    border-color: #b96b5e;
-    color: #7b3027;
-    background: #fff4f0;
+    border-color: var(--status-error-border);
+    color: var(--status-error-ink);
+    background: var(--surface-status-error);
   }
   .success {
-    border-color: #6f9878;
-    color: #285b38;
-    background: #f0f8f1;
+    border-color: var(--status-success-border);
+    color: var(--status-success-ink);
+    background: var(--surface-status-success);
   }
   .warning {
     color: var(--ink-muted);
-    background: #fbf5e9;
+    background: var(--surface-status-warning);
   }
   .login-panel {
     max-width: 44rem;
@@ -873,14 +873,14 @@
     border-radius: 999px;
     padding: 0.3rem 0.65rem;
     color: var(--ink-muted);
-    background: #f3eee5;
+    background: var(--surface-status-neutral);
     font-size: 0.7rem;
     font-weight: 750;
     text-transform: capitalize;
   }
   .status.published {
-    color: #285b38;
-    background: #e6f2e7;
+    color: var(--status-success-ink);
+    background: var(--surface-status-success);
   }
   .metadata {
     display: flex;

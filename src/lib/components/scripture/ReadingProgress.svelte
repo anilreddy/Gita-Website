@@ -17,8 +17,8 @@
   .progress-card { border:1px solid var(--border); border-radius:var(--radius-card); padding:1.1rem 1.2rem; background:var(--surface-raised); }
   .progress-heading { display:flex; justify-content:space-between; gap:.8rem; color:var(--ink); font-size:.88rem; font-weight:650; }
   strong { color:var(--color-bronze); }
-  progress { width:100%; height:.45rem; margin:.85rem 0 .2rem; overflow:hidden; border:0; border-radius:999px; background:#ece5d9; accent-color:var(--color-bronze); }
-  progress::-webkit-progress-bar { border-radius:999px; background:#ece5d9; }
+  progress { width:100%; height:.45rem; margin:.85rem 0 .2rem; overflow:hidden; border:0; border-radius:999px; background:var(--surface-track); accent-color:var(--color-bronze); }
+  progress::-webkit-progress-bar { border-radius:999px; background:var(--surface-track); }
   progress::-webkit-progress-value { border-radius:999px; background:linear-gradient(90deg,#b89856,#d7b46a); }
   p { margin:0; color:var(--ink-muted); font-size:.78rem; }
 </style>

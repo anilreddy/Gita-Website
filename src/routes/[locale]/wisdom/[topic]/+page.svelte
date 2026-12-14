@@ -320,7 +320,7 @@
     border-radius: 0.7rem;
     padding: 0.8rem 1rem;
     color: var(--ink-muted);
-    background: #f7efe1;
+    background: var(--surface-status-warning);
   }
   .safety-note p {
     margin: 0;
@@ -355,7 +355,7 @@
     border-radius: 0.8rem;
     padding: 1rem;
     color: var(--ink-muted);
-    background: rgba(255, 253, 248, 0.7);
+    background: var(--surface-inset);
   }
   .editorial-note span {
     display: grid;

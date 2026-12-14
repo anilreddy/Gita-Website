@@ -41,7 +41,7 @@
   .quiz-card>span { color:var(--color-bronze); font-size:1.4rem; }
   .quiz-card h2 { margin:.6rem 0; font-size:1.2rem; }
   .quiz-card p { color:var(--ink-muted); font-size:.85rem; line-height:1.65; }
-  .quiz-card button { width:100%; min-height:2.6rem; border:1px solid var(--border); border-radius:999px; color:var(--ink-soft); background:#f1ede5; }
+  .quiz-card button { width:100%; min-height:2.6rem; border:1px solid var(--border); border-radius:999px; color:var(--ink-soft); background:var(--surface); }
   @media (max-width:950px) { .learning-layout { grid-template-columns:1fr; } .learning-aside { position:static; grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media (max-width:640px) { .learning-aside { grid-template-columns:1fr; } .section-title { align-items:flex-start; } }
 </style>

@@ -65,7 +65,7 @@
 </header>
 
 <style>
-  .site-header { position:relative; z-index:30; border-bottom:1px solid var(--border); color:var(--ink); background:rgba(255,253,248,.96); backdrop-filter:blur(14px); }
+  .site-header { position:relative; z-index:30; border-bottom:1px solid var(--border); color:var(--ink); background:var(--header-surface); backdrop-filter:blur(14px); }
   .header--home { border-color:rgba(245,239,228,.12); color:var(--color-ivory); background:rgba(17,30,48,.92); }
   .header-inner { display:flex; min-height:var(--header-height); align-items:center; justify-content:space-between; gap:1.5rem; }
   .desktop-nav { display:flex; align-items:center; gap:clamp(.85rem,1.6vw,1.55rem); margin-left:auto; }

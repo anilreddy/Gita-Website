@@ -7,9 +7,9 @@ const containsResidualVerseMarker = (value) => /[॥।]\s*[०-९0-9]+\s*[-–
 const containsSourcePreamble = (value) => /^ॐ\s*श्रीपरमात्मने\s*नमः|^अथ\s+.*?अध्यायः/u.test(value.trim());
 const startsWithSpeakerLabel = (value) => {
   const withoutPagePreamble = value.trim()
-    .replace(/^ॐ\\s*श्रीपरमात्मने\\s*नमः\\s*/u, '')
-    .replace(/^अथ\\s+.*?अध्यायः\\s*/u, '');
-  return /^(?:धृतराष्ट्र|सञ्जय|संजय|अर्जुन|श्रीभगवान|भीष्म)\\s*उवाच/u.test(withoutPagePreamble);
+    .replace(/^ॐ\s*श्रीपरमात्मने\s*नमः\s*/u, '')
+    .replace(/^अथ\s+.*?अध्यायः\s*/u, '');
+  return /^(?:धृतराष्ट्र|सञ्जय|संजय|अर्जुन|श्रीभगवान|भीष्म)\s*उवाच/u.test(withoutPagePreamble);
 };
 
 function normalizeForDuplicateCheck(value) {

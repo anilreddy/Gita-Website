@@ -86,7 +86,7 @@
     :global(.header-cta) { display:none; }
     :global(.brand-line) { display:none; }
   }
-  @media (max-width:900px) {
+  @media (max-width:1150px) {
     .desktop-nav,.header-tools { display:none; }
     .menu-toggle { display:grid; }
     .mobile-navigation { position:absolute; top:100%; right:0; left:0; display:grid; gap:.2rem; padding:.75rem max(1rem,calc((100vw - 80rem)/2)); border-bottom:1px solid var(--border); color:var(--ink); background:var(--surface-raised); box-shadow:var(--shadow-lift); animation:menu-in .18s var(--motion-ease) both; }

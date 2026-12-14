@@ -40,7 +40,7 @@ if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 4) throw 
 const sourceBundle = JSON.parse(await readFile(inputPath, 'utf8'));
 const sourceVerses = Array.isArray(sourceBundle?.verses) ? sourceBundle.verses : [];
 if (sourceVerses.length !== 700) throw new Error('Sanskrit source must contain exactly 700 verse records; found ' + sourceVerses.length + '.');
-const sourceHash = createHash('sha256').update(JSON.stringify(sourceBundle)).digest('hex');
+const sourceFingerprint = {\n  sourceUrl: sourceBundle?.source?.url ?? '',\n  sourceLicense: sourceBundle?.source?.license ?? '',\n  sourceRevision: sourceBundle?.edition?.sourceRevision ?? sourceBundle?.source?.citation ?? '',\n  verses: sourceVerses\n};\nconst sourceHash = createHash('sha256').update(JSON.stringify(sourceFingerprint)).digest('hex');
 const sourceByReference = new Map();
 for (const verse of sourceVerses) {
   const key = verse.chapter + '.' + verse.verse;

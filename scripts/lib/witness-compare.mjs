@@ -29,6 +29,28 @@ function normalizeOrthography(value) {
     .replace(/़/gu, '');
 }
 
+function validateWitnessMetadata(witness) {
+  const errors = [];
+  const required = [
+    'slug', 'title', 'publisher', 'editionStatement', 'sourceRevision',
+    'textualBasis', 'numberingConvention', 'licenseOrPermission',
+    'rightsEvidence', 'accessedAt'
+  ];
+  for (const field of required) {
+    if (!String(witness?.[field] ?? '').trim()) errors.push('independent witness metadata requires ' + field);
+  }
+  try {
+    const parsed = new URL(String(witness?.sourceUrl ?? ''));
+    if (parsed.protocol !== 'https:') errors.push('independent witness sourceUrl must use HTTPS');
+  } catch {
+    errors.push('independent witness sourceUrl must be an absolute HTTPS URL');
+  }
+  if (witness?.accessedAt && Number.isNaN(Date.parse(witness.accessedAt))) {
+    errors.push('independent witness accessedAt must be a valid date');
+  }
+  return errors;
+}
+
 function validateBundle(bundle, label) {
   const errors = [];
   if (!bundle || typeof bundle !== 'object' || !Array.isArray(bundle.verses)) {
@@ -74,7 +96,7 @@ function classify(left, right) {
 export function compareWitnessBundles(primaryBundle, witnessBundle) {
   const primary = validateBundle(primaryBundle, 'primary bundle');
   const witness = validateBundle(witnessBundle, 'independent witness');
-  const errors = [...primary.errors, ...witness.errors];
+  const errors = [...primary.errors, ...witness.errors, ...validateWitnessMetadata(witnessBundle?.witness)];
   const comparisons = [];
 
   if (errors.length === 0) {

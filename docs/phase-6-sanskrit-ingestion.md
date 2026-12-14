@@ -16,7 +16,14 @@ go run ./cmd/scripture-import validate --input ../data/scripture/wikisource-700.
 
 The extractor reads the pinned revisions through the Wikisource MediaWiki API, extracts verse paragraphs by their chapter/verse markers, generates IAST mechanically, and refuses to write a bundle unless every canonical reference is present exactly once. If Wikisource markup differs from the expected paragraph/marker structure, extraction stops and reports the chapter; do not weaken the check or fill missing verses manually without documenting the editorial decision.
 
-The same extraction and validation can be run using the manual GitHub Actions workflow **Build Sanskrit corpus bundle**. Its artifact is an unpublished bundle retained for 14 days.
+The same extraction and validation can be run using the manual GitHub Actions workflow **Build Sanskrit corpus bundle**. A successful run uploads an unpublished bundle retained for 14 days. The workflow also runs the Sanskrit editorial audit and its unit tests, then includes the JSON audit and 700-row CSV review register in the same artifact.
+
+To generate the review package locally after extraction:
+
+    node --test scripts/lib/sanskrit-audit.test.mjs
+    node scripts/audit-sanskrit-corpus.mjs --input data/scripture/wikisource-700.bundle.json --out-dir artifacts/sanskrit-review
+
+See [Phase 6 Sanskrit editorial review](phase-6-sanskrit-editorial-review.md) for the review protocol, CSV fields, Chapter 13 concordance, and release gate.
 
 ## Important editorial boundary
 

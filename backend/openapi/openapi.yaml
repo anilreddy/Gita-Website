@@ -1,12 +1,15 @@
 openapi: 3.1.0
 info:
   title: GITA Content API
-  version: 1.1.0
+  version: 1.2.0
   description: >-
-    Public reads return only scripture and editorial content that satisfies the source-rights,
-    edition-verification, per-record review, and publication gates. Protected administrative
-    endpoints validate and stage a provenance-rich Sanskrit bundle; staging never approves rights,
-    verifies text, or publishes content. Structural validation is not legal or textual proof.
+    Supports en, te, hi, kn, ta, and ml with truthful database-driven availability and no language fallback.
+    Public reads return only scripture and editorial content that satisfies source-rights,
+    edition-verification, per-record review, and publication gates. Protected editorial operations
+    enforce distinct authors, explicitly provisioned human language/scriptural reviewers, and publishers.
+    AI-assisted material requires two distinct human approvals. Sanskrit bundle staging never approves rights,
+    verifies text, or publishes content. Structural
+    validation is not legal or textual proof.
 servers:
   - url: /api/v1
     description: Same-origin API proxy or API service base path
@@ -78,6 +81,201 @@ paths:
       responses:
         '200': { description: Published Sanskrit verse and optional reviewed translation for the requested locale., content: { application/json: { schema: { $ref: '#/components/schemas/Verse' } } } }
         '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /languages/completeness:
+    get:
+      summary: Report database-derived coverage and review state for all supported languages
+      responses:
+        '200':
+          description: One truthful coverage record per supported locale; published counts include only content that passes current provenance gates.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LanguageCompletenessList' }
+        '503': { $ref: '#/components/responses/Error' }
+  /languages/{language}/completeness:
+    get:
+      summary: Report database-derived coverage for one supported language
+      parameters: [{ $ref: '#/components/parameters/Language' }]
+      responses:
+        '200': { description: Coverage and editorial state for this locale., content: { application/json: { schema: { $ref: '#/components/schemas/LanguageCompleteness' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /chapters/{number}/translations/{language}:
+    get:
+      summary: Get published chapter metadata in one language
+      parameters:
+        - { $ref: '#/components/parameters/ChapterNumber' }
+        - { $ref: '#/components/parameters/Language' }
+      responses:
+        '200': { description: Versioned, published chapter metadata with source and license., content: { application/json: { schema: { $ref: '#/components/schemas/PublishedChapterTranslation' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { description: No published chapter metadata exists in this language., content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /chapters/{number}/verses/{verse}/translations:
+    get:
+      summary: List published translations for a verse across available languages
+      description: Returns only currently published translations; an empty list is truthful and never falls back to another language.
+      parameters:
+        - { $ref: '#/components/parameters/ChapterNumber' }
+        - { $ref: '#/components/parameters/VerseNumber' }
+      responses:
+        '200': { description: Published language versions with provenance and licensing., content: { application/json: { schema: { $ref: '#/components/schemas/PublishedTranslationList' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+  /chapters/{number}/verses/{verse}/translations/{language}:
+    get:
+      summary: Get one published translation for an exact verse and language
+      parameters:
+        - { $ref: '#/components/parameters/ChapterNumber' }
+        - { $ref: '#/components/parameters/VerseNumber' }
+        - { $ref: '#/components/parameters/Language' }
+      responses:
+        '200': { description: Published version and attribution., content: { application/json: { schema: { $ref: '#/components/schemas/PublishedTranslation' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { description: No published translation exists for this exact locale and reference., content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /chapters/{number}/verses/{verse}/word-meanings/{language}:
+    get:
+      summary: Get published word meanings for a verse in one language
+      parameters:
+        - { $ref: '#/components/parameters/ChapterNumber' }
+        - { $ref: '#/components/parameters/VerseNumber' }
+        - { $ref: '#/components/parameters/Language' }
+      responses:
+        '200': { description: Published word-by-word meanings tied to verified canonical Sanskrit., content: { application/json: { schema: { $ref: '#/components/schemas/PublishedWordMeaningSet' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /chapters/{number}/verses/{verse}/explanations/{language}:
+    get:
+      summary: Get a published explanation for a verse in one language
+      parameters:
+        - { $ref: '#/components/parameters/ChapterNumber' }
+        - { $ref: '#/components/parameters/VerseNumber' }
+        - { $ref: '#/components/parameters/Language' }
+      responses:
+        '200': { description: Published explanation, interpretation type, author, source, and AI-assistance disclosure., content: { application/json: { schema: { $ref: '#/components/schemas/PublishedExplanation' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /editorial/content:
+    get:
+      summary: List editorial work visible to the authenticated user
+      description: Writers see their own records, reviewers see pending independent reviews they can make, publishers see publication and withdrawal records, and administrators see all records.
+      security: [{ EditorialBearer: [] }]
+      parameters:
+        - { name: status, in: query, required: false, schema: { type: string, enum: [draft, submitted_for_review, under_review, revision_requested, approved, published, rejected, archived, unpublished] } }
+        - { name: language, in: query, required: false, schema: { type: string, enum: [en, te, hi, kn, ta, ml] } }
+        - { name: contentType, in: query, required: false, schema: { type: string, enum: [verse_translation, word_meanings, verse_explanation, chapter_translation] } }
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        '200': { description: Role-scoped editorial queue with current payload and source-rights provenance., content: { application/json: { schema: { $ref: '#/components/schemas/EditorialContentList' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+    post:
+      summary: Create an unpublished editorial draft
+      description: Requires a provisioned editorial API key and writer role. Draft creation never publishes content; source rights, license, canonical revision, and reviewer gates are enforced separately.
+      security: [{ EditorialBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EditorialDraftInput' }
+      responses:
+        '201': { description: Unpublished editorial draft., content: { application/json: { schema: { $ref: '#/components/schemas/EditorialContent' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /editorial/content/{contentID}:
+    get:
+      summary: Read an editorial record and its provenance
+      description: Writers may read their own work; reviewers and publishers may read non-draft records. Source-rights evidence and current payload are returned only to authenticated editorial roles.
+      security: [{ EditorialBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/ContentID' }]
+      responses:
+        '200': { description: Current workflow state, content payload, and source-rights provenance., content: { application/json: { schema: { $ref: '#/components/schemas/EditorialContent' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /editorial/content/{contentID}/update:
+    post:
+      summary: Update an unpublished draft without changing its reference identity
+      security: [{ EditorialBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/ContentID' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EditorialDraftInput' }
+      responses:
+        '200': { description: Updated draft with a new immutable history revision., content: { application/json: { schema: { $ref: '#/components/schemas/EditorialContent' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /editorial/content/{contentID}/submit:
+    post:
+      summary: Submit a draft to the independent review workflow
+      security: [{ EditorialBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/ContentID' }]
+      responses:
+        '200': { description: Submitted draft; it remains unpublished., content: { application/json: { schema: { $ref: '#/components/schemas/EditorialContent' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /editorial/content/{contentID}/reviews:
+    post:
+      summary: Record a language or scriptural review decision
+      description: Authors cannot review their own content. Reviewers must be active and explicitly provisioned as human; the two approval types require distinct qualified users and immutable review records.
+      security: [{ EditorialBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/ContentID' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EditorialReviewInput' }
+      responses:
+        '200': { description: Updated workflow state; approval is not publication., content: { application/json: { schema: { $ref: '#/components/schemas/EditorialContent' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /editorial/content/{contentID}/publish:
+    post:
+      summary: Publish content that passed both independent reviews
+      description: Publisher must be a different user from the author, translator, and both reviewers. AI-assisted content still requires two distinct qualified human approvals.
+      security: [{ EditorialBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/ContentID' }]
+      responses:
+        '200': { description: Published editorial content., content: { application/json: { schema: { $ref: '#/components/schemas/EditorialContent' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /editorial/content/{contentID}/archive:
+    post:
+      summary: Archive or explicitly unpublish editorial content
+      security: [{ EditorialBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/ContentID' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EditorialArchiveInput' }
+      responses:
+        '200': { description: Archived or unpublished content., content: { application/json: { schema: { $ref: '#/components/schemas/EditorialContent' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /editorial/content/{contentID}/history:
+    get:
+      summary: Read immutable content revision history
+      security: [{ EditorialBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/ContentID' }]
+      responses:
+        '200': { description: Append-only revision history., content: { application/json: { schema: { $ref: '#/components/schemas/EditorialHistoryList' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
   /wisdom/topics:
     get:
@@ -185,7 +383,26 @@ components:
       type: http
       scheme: bearer
       bearerFormat: opaque
+    EditorialBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque editorial API key
   parameters:
+    Language:
+      name: language
+      in: path
+      required: true
+      schema: { type: string, enum: [en, te, hi, kn, ta, ml] }
+    VerseNumber:
+      name: verse
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1, maximum: 100 }
+    ContentID:
+      name: contentID
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
     Locale:
       name: locale
       in: query
@@ -213,6 +430,31 @@ components:
     LanguageList:
       type: object
       properties: { items: { type: array, items: { $ref: '#/components/schemas/Language' } } }
+      required: [items]
+    LanguageCompleteness:
+      type: object
+      properties:
+        languageCode: { type: string, enum: [en, te, hi, kn, ta, ml] }
+        name: { type: string }
+        nativeName: { type: string }
+        totalVerses: { type: integer, minimum: 0 }
+        translatedVerses: { type: integer, minimum: 0 }
+        reviewedVerses: { type: integer, minimum: 0 }
+        approvedVerses: { type: integer, minimum: 0 }
+        publishedVerses: { type: integer, minimum: 0 }
+        pendingReviews: { type: integer, minimum: 0 }
+        rejectedVerses: { type: integer, minimum: 0 }
+        wordMeaningVerses: { type: integer, minimum: 0 }
+        wordMeaningCoverage: { type: number, minimum: 0, maximum: 100 }
+        explanationVerses: { type: integer, minimum: 0 }
+        explanationCoverage: { type: number, minimum: 0, maximum: 100 }
+        missingSourceRecords: { type: integer, minimum: 0 }
+        licensingIssues: { type: integer, minimum: 0 }
+        lastUpdated: { type: string, format: date-time }
+      required: [languageCode, name, nativeName, totalVerses, translatedVerses, reviewedVerses, approvedVerses, publishedVerses, pendingReviews, rejectedVerses, wordMeaningVerses, wordMeaningCoverage, explanationVerses, explanationCoverage, missingSourceRecords, licensingIssues]
+    LanguageCompletenessList:
+      type: object
+      properties: { items: { type: array, items: { $ref: '#/components/schemas/LanguageCompleteness' } } }
       required: [items]
     Chapter:
       type: object
@@ -275,15 +517,233 @@ components:
     SearchResult:
       type: object
       properties:
-        type: { type: string, enum: [chapter, verse, topic] }
+        type: { type: string, enum: [chapter, verse, topic, word_meaning, verse_explanation] }
         title: { type: string }
         description: { type: string }
         reference: { type: string }
         href: { type: string }
+        language: { type: string, enum: [en, te, hi, kn, ta, ml] }
+        titleLanguage: { type: string }
+        descriptionLanguage: { type: string }
+        translator: { type: string }
+        author: { type: string }
+        source: { type: string }
+        license: { type: string }
       required: [type, title, href]
     SearchResultList:
       type: object
       properties: { items: { type: array, items: { $ref: '#/components/schemas/SearchResult' } } }
+      required: [items]
+    ContentSource:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        authors: { type: array, items: { type: string } }
+        publisher: { type: string }
+        citation: { type: string }
+        url: { type: string, format: uri }
+        license: { type: string }
+        licenseUrl: { type: string, format: uri }
+        attribution: { type: string }
+      required: [id, name, license, attribution]
+    PublishedTranslation:
+      type: object
+      properties:
+        contentId: { type: string, format: uuid }
+        chapter: { type: integer, minimum: 1, maximum: 18 }
+        verse: { type: integer, minimum: 1, maximum: 100 }
+        language: { type: string, enum: [en, te, hi, kn, ta, ml] }
+        text: { type: string, minLength: 1 }
+        version: { type: integer, minimum: 1 }
+        translator: { type: string }
+        isAiAssisted: { type: boolean }
+        licenseReference: { type: string }
+        source: { $ref: '#/components/schemas/ContentSource' }
+        publishedAt: { type: string, format: date-time }
+      required: [contentId, chapter, verse, language, text, version, translator, isAiAssisted, licenseReference, source, publishedAt]
+    PublishedTranslationList:
+      type: object
+      properties: { items: { type: array, items: { $ref: '#/components/schemas/PublishedTranslation' } } }
+      required: [items]
+    PublishedWordMeaning:
+      type: object
+      properties:
+        wordOrder: { type: integer, minimum: 1 }
+        sanskritWord: { type: string }
+        transliteration: { type: string }
+        localizedMeaning: { type: string }
+        grammaticalNotes: { type: string }
+        contextualNotes: { type: string }
+      required: [wordOrder, sanskritWord, localizedMeaning]
+    PublishedWordMeaningSet:
+      type: object
+      properties:
+        contentId: { type: string, format: uuid }
+        chapter: { type: integer }
+        verse: { type: integer }
+        language: { type: string, enum: [en, te, hi, kn, ta, ml] }
+        version: { type: integer }
+        isAiAssisted: { type: boolean }
+        items: { type: array, minItems: 1, items: { $ref: '#/components/schemas/PublishedWordMeaning' } }
+        source: { $ref: '#/components/schemas/ContentSource' }
+        attribution: { type: string }
+        publishedAt: { type: string, format: date-time }
+      required: [contentId, chapter, verse, language, version, isAiAssisted, items, publishedAt]
+    PublishedExplanation:
+      type: object
+      properties:
+        contentId: { type: string, format: uuid }
+        chapter: { type: integer }
+        verse: { type: integer }
+        language: { type: string, enum: [en, te, hi, kn, ta, ml] }
+        text: { type: string, minLength: 1 }
+        interpretationType: { type: string, enum: [simple_explanation, contextual_note, traditional_commentary, practical_interpretation] }
+        version: { type: integer }
+        author: { type: string }
+        isAiAssisted: { type: boolean }
+        source: { $ref: '#/components/schemas/ContentSource' }
+        attribution: { type: string }
+        publishedAt: { type: string, format: date-time }
+      required: [contentId, chapter, verse, language, text, interpretationType, version, author, isAiAssisted, publishedAt]
+    PublishedChapterTranslation:
+      type: object
+      properties:
+        contentId: { type: string, format: uuid }
+        chapter: { type: integer, minimum: 1, maximum: 18 }
+        language: { type: string, enum: [en, te, hi, kn, ta, ml] }
+        title: { type: string }
+        summary: { type: string, minLength: 1 }
+        introduction: { type: string }
+        keyConcepts: { type: array, items: { type: string } }
+        learningObjectives: { type: array, items: { type: string } }
+        version: { type: integer }
+        isAiAssisted: { type: boolean }
+        source: { $ref: '#/components/schemas/ContentSource' }
+        attribution: { type: string }
+        publishedAt: { type: string, format: date-time }
+      required: [contentId, chapter, language, summary, keyConcepts, learningObjectives, version, isAiAssisted, publishedAt]
+    EditorialDraftInput:
+      type: object
+      additionalProperties: false
+      properties:
+        contentType: { type: string, enum: [verse_translation, word_meanings, verse_explanation, chapter_translation] }
+        chapter: { type: integer, minimum: 1, maximum: 18 }
+        verse: { type: integer, minimum: 1, maximum: 100 }
+        language: { type: string, enum: [en, te, hi, kn, ta, ml] }
+        sourceId: { type: integer, format: int64, minimum: 1 }
+        canonicalRevisionId: { type: integer, format: int64, minimum: 1 }
+        licenseReference: { type: string, minLength: 1 }
+        translatorName: { type: string }
+        translatorUserId: { type: string, format: uuid }
+        authorName: { type: string }
+        editorialAttribution: { type: string }
+        isAiAssisted: { type: boolean }
+        payload: { $ref: '#/components/schemas/EditorialPayload' }
+      required: [contentType, chapter, language, sourceId, licenseReference, payload]
+    EditorialPayload:
+      type: object
+      additionalProperties: false
+      properties:
+        translation: { type: string }
+        wordMeanings: { type: array, items: { $ref: '#/components/schemas/WordMeaningDraft' } }
+        explanation: { type: string }
+        interpretationType: { type: string, enum: [simple_explanation, contextual_note, traditional_commentary, practical_interpretation] }
+        chapterTitle: { type: string }
+        chapterSummary: { type: string }
+        introduction: { type: string }
+        keyConcepts: { type: array, items: { type: string } }
+        learningObjectives: { type: array, items: { type: string } }
+    WordMeaningDraft:
+      type: object
+      additionalProperties: false
+      properties:
+        sanskritWord: { type: string, minLength: 1 }
+        transliteration: { type: string }
+        localizedMeaning: { type: string, minLength: 1 }
+        grammaticalNotes: { type: string }
+        contextualNotes: { type: string }
+      required: [sanskritWord, localizedMeaning]
+    EditorialReviewInput:
+      type: object
+      additionalProperties: false
+      properties:
+        reviewType: { type: string, enum: [language, scriptural] }
+        decision: { type: string, enum: [approved, revision_requested, rejected] }
+        comments: { type: string, minLength: 1 }
+      required: [reviewType, decision, comments]
+    EditorialArchiveInput:
+      type: object
+      additionalProperties: false
+      properties:
+        unpublish: { type: boolean, default: false }
+      required: [unpublish]
+    EditorialSource:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        kind: { type: string, enum: [scripture, translation, commentary, editorial, other] }
+        slug: { type: string }
+        name: { type: string }
+        url: { type: string, format: uri, pattern: '^https://' }
+        authors: { type: array, items: { type: string } }
+        publisher: { type: string }
+        citation: { type: string }
+        license: { type: string }
+        licenseUrl: { type: string, format: uri, pattern: '^https://' }
+        attribution: { type: string }
+        rightsStatus: { type: string, enum: [pending, approved, rejected] }
+        rightsEvidence: { type: string }
+        rightsReviewedBy: { type: string }
+        rightsReviewedAt: { type: string, format: date-time }
+        rightsReviewNote: { type: string }
+      required: [id, kind, slug, name, url, authors, publisher, citation, license, attribution, rightsStatus, rightsEvidence]
+    EditorialContent:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        contentType: { type: string, enum: [verse_translation, word_meanings, verse_explanation, chapter_translation] }
+        chapter: { type: integer }
+        verse: { type: integer }
+        language: { type: string, enum: [en, te, hi, kn, ta, ml] }
+        version: { type: integer }
+        status: { type: string, enum: [draft, submitted_for_review, under_review, revision_requested, approved, published, rejected, archived, unpublished] }
+        reviewRound: { type: integer }
+        sourceId: { type: integer, format: int64 }
+        source: { $ref: '#/components/schemas/EditorialSource' }
+        canonicalRevisionId: { type: integer, format: int64 }
+        licenseReference: { type: string }
+        translatorName: { type: string }
+        translatorUserId: { type: string, format: uuid }
+        authorName: { type: string }
+        createdByUserId: { type: string, format: uuid }
+        editorialAttribution: { type: string }
+        isAiAssisted: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        submittedAt: { type: string, format: date-time }
+        approvedAt: { type: string, format: date-time }
+        publishedAt: { type: string, format: date-time }
+        payload: { type: object }
+      required: [id, contentType, chapter, language, version, status, reviewRound, isAiAssisted, createdAt, updatedAt]
+    EditorialContentList:
+      type: object
+      properties: { items: { type: array, items: { $ref: '#/components/schemas/EditorialContent' } } }
+      required: [items]
+    EditorialHistoryItem:
+      type: object
+      properties:
+        revisionId: { type: string, format: uuid }
+        version: { type: integer }
+        revision: { type: integer }
+        snapshot: { type: object }
+        actor: { type: string }
+        changeReason: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [revisionId, version, revision, snapshot, changeReason, createdAt]
+    EditorialHistoryList:
+      type: object
+      properties: { items: { type: array, items: { $ref: '#/components/schemas/EditorialHistoryItem' } } }
       required: [items]
     ContentManifest:
       type: object

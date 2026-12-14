@@ -27,6 +27,36 @@ describe('same-origin API proxy', () => {
     expect(await response.json()).toMatchObject({ error: { code: 'not_found' } });
   });
 
+  it('allows the published multilingual read endpoints but never proxies editorial writes', async () => {
+    process.env.API_INTERNAL_URL = 'https://content.internal:8443';
+    const paths = [
+      'languages/completeness',
+      'languages/te/completeness',
+      'chapters/2/translations/te',
+      'chapters/2/verses/47/translations',
+      'chapters/2/verses/47/translations/te',
+      'chapters/2/verses/47/word-meanings/te',
+      'chapters/2/verses/47/explanations/te'
+    ];
+    const proxiedURLs: string[] = [];
+    const fetchSpy = vi.fn(async (input: URL | RequestInfo) => {
+      proxiedURLs.push(String(input));
+      return Response.json({ items: [] });
+    });
+    vi.stubGlobal('fetch', fetchSpy);
+
+    for (const path of paths) {
+      const response = await request(path);
+      expect(response.status, path).toBe(200);
+    }
+    expect(fetchSpy).toHaveBeenCalledTimes(paths.length);
+    expect(proxiedURLs).toEqual(paths.map((path) => `https://content.internal:8443/api/v1/${path}`));
+
+    const writeResponse = await request('editorial/content');
+    expect(writeResponse.status).toBe(404);
+    expect(fetchSpy).toHaveBeenCalledTimes(paths.length);
+  });
+
   it('proxies only an allowlisted path and preserves the query string', async () => {
     process.env.API_INTERNAL_URL = 'https://content.internal:8443';
     const fetchSpy = vi.fn(async (input: URL | RequestInfo) => {

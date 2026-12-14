@@ -10,10 +10,10 @@
 {#if query}
   {#if results.length}
     <div class="results-list" aria-live="polite">
-      {#each results as result, index (result.href)}
+      {#each results as result, index (result.type + ':' + result.href)}
         <a class="result" href={result.href}>
-          <span class="result-icon" aria-hidden="true">{#if result.type === 'chapter'}<BookOpen size={18} />{:else if result.type === 'verse'}<Sparkles size={18} />{:else}<Compass size={18} />{/if}</span>
-          <span class="result-copy"><span class="result-type">{result.type === 'chapter' ? translate(locale, 'ui.chapter') : result.type === 'verse' ? translate(locale, 'ui.verse') : translate(locale, 'nav.wisdom')}</span><strong lang={result.titleLanguage ?? locale}>{result.title}</strong><small lang={result.descriptionLanguage ?? locale}>{result.description}</small></span>
+          <span class="result-icon" aria-hidden="true">{#if result.type === 'chapter'}<BookOpen size={18} />{:else if result.type === 'topic'}<Compass size={18} />{:else}<Sparkles size={18} />{/if}</span>
+          <span class="result-copy"><span class="result-type">{result.type === 'chapter' ? translate(locale, 'ui.chapter') : result.type === 'topic' ? translate(locale, 'nav.wisdom') : result.type === 'word_meaning' ? translate(locale, 'ui.wordMeaning') : result.type === 'verse_explanation' ? translate(locale, 'ui.explanation') : translate(locale, 'ui.verse')}</span><strong lang={result.titleLanguage ?? locale}>{result.title}</strong><small lang={result.descriptionLanguage ?? locale}>{result.description}</small>{#if result.translator}<small>{translate(locale, 'ui.translator')}: {result.translator}</small>{/if}{#if result.source}<small class="result-source">{translate(locale, 'ui.source')}: {result.source}{#if result.license} · {result.license}{/if}</small>{/if}</span>
           <ArrowUpRight size={18} class="result-arrow" aria-hidden="true" />
         </a>
       {/each}
@@ -31,6 +31,7 @@
   .result-type { color:var(--color-bronze); font-size:.7rem; font-weight:750; letter-spacing:.08em; text-transform:uppercase; }
   strong { font:550 1.1rem/1.35 var(--font-display),Georgia,serif; }
   small { color:var(--ink-muted); font-size:.84rem; line-height:1.5; }
+  small.result-source { font-size:.72rem; }
   :global(.result-arrow) { flex:0 0 auto; color:var(--color-bronze); }
   .no-results { border:1px dashed var(--border-strong); border-radius:var(--radius-card); padding:1.4rem; color:var(--ink-muted); text-align:center; }
 </style>

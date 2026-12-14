@@ -8,10 +8,18 @@ LEFT JOIN chapter_summaries cs ON cs.chapter_number = c.number
   AND cs.verification_status = 'verified' AND cs.reviewed_at IS NOT NULL
   AND cs.verified_by IS NOT NULL AND cs.verified_at IS NOT NULL
   AND cs.verification_method IS NOT NULL AND cs.verification_evidence IS NOT NULL
-  AND ((cs.source_id IS NOT NULL AND EXISTS (
-    SELECT 1 FROM scripture_sources source
-    WHERE source.source_id = cs.source_id AND source.rights_status = 'approved'
-  )) OR (cs.source_id IS NULL AND NULLIF(trim(cs.editorial_attribution), '') IS NOT NULL))
+  AND EXISTS (
+    SELECT 1
+    FROM editorial_content_items editorial
+    JOIN scripture_sources source ON source.source_id = editorial.source_id
+      AND source.rights_status = 'approved'
+      AND (editorial.license_reference = source.license_name
+        OR editorial.license_reference = source.license_url)
+    WHERE editorial.content_id = cs.content_id
+      AND editorial.content_type = 'chapter_translation'
+      AND editorial.workflow_status = 'published'
+      AND editorial.source_id = cs.source_id
+  )
 WHERE c.status = 'published'
 ORDER BY c.number;
 
@@ -25,10 +33,18 @@ LEFT JOIN chapter_summaries cs ON cs.chapter_number = c.number
   AND cs.verification_status = 'verified' AND cs.reviewed_at IS NOT NULL
   AND cs.verified_by IS NOT NULL AND cs.verified_at IS NOT NULL
   AND cs.verification_method IS NOT NULL AND cs.verification_evidence IS NOT NULL
-  AND ((cs.source_id IS NOT NULL AND EXISTS (
-    SELECT 1 FROM scripture_sources source
-    WHERE source.source_id = cs.source_id AND source.rights_status = 'approved'
-  )) OR (cs.source_id IS NULL AND NULLIF(trim(cs.editorial_attribution), '') IS NOT NULL))
+  AND EXISTS (
+    SELECT 1
+    FROM editorial_content_items editorial
+    JOIN scripture_sources source ON source.source_id = editorial.source_id
+      AND source.rights_status = 'approved'
+      AND (editorial.license_reference = source.license_name
+        OR editorial.license_reference = source.license_url)
+    WHERE editorial.content_id = cs.content_id
+      AND editorial.content_type = 'chapter_translation'
+      AND editorial.workflow_status = 'published'
+      AND editorial.source_id = cs.source_id
+  )
 WHERE c.status = 'published' AND c.number = sqlc.arg(chapter_number)::smallint;
 
 -- name: ListPublishedWisdomReferences :many

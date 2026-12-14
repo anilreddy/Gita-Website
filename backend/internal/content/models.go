@@ -96,7 +96,14 @@ type SearchResult struct {
 	Title       string `json:"title"`
 	Description string `json:"description,omitempty"`
 	Reference   string `json:"reference,omitempty"`
-	Href        string `json:"href"`
+	Href                string `json:"href"`
+	Language            string `json:"language,omitempty"`
+	TitleLanguage       string `json:"titleLanguage,omitempty"`
+	DescriptionLanguage string `json:"descriptionLanguage,omitempty"`
+	Translator          string `json:"translator,omitempty"`
+	Author              string `json:"author,omitempty"`
+	Source              string `json:"source,omitempty"`
+	License             string `json:"license,omitempty"`
 }
 
 type Manifest struct {

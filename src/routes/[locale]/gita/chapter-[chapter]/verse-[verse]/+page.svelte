@@ -59,7 +59,16 @@
     </header>
 
     <div class="verse-content">
-      <VerseReader {locale} chapter={chapter.number} {verse} publishedVerse={data.publishedVerse} />
+      <VerseReader
+        {locale}
+        chapter={chapter.number}
+        {verse}
+        publishedVerse={data.publishedVerse}
+        publishedTranslation={data.publishedTranslation}
+        publishedWordMeanings={data.publishedWordMeanings}
+        publishedExplanation={data.publishedExplanation}
+        translationLanguages={data.translationLanguages}
+      />
     </div>
 
     <div class="source-method"><span aria-hidden="true">✦</span><p>{translate(locale, 'wisdom.referenceNote')}</p></div>

@@ -23,6 +23,15 @@ jobs:
         with:
           go-version: '1.23'
 
+      - name: Check source-integrity verifier syntax
+        run: node --check scripts/verify-wikisource-revisions.mjs
+
+      - name: Verify pinned Wikisource revision-to-page mappings
+        run: node scripts/verify-wikisource-revisions.mjs
+
+      - name: Test Wikisource source-integrity checks
+        run: node --test scripts/lib/wikisource-integrity.test.mjs
+
       - name: Check extractor JavaScript syntax
         run: node --check scripts/import-wikisource.mjs
 
@@ -47,6 +56,7 @@ jobs:
           name: gita-sanskrit-wikisource-700-unpublished
           path: |
             data/scripture/wikisource-700.bundle.json
+            artifacts/source-integrity/wikisource-source-integrity.json
             artifacts/sanskrit-review/sanskrit-audit.json
             artifacts/sanskrit-review/sanskrit-verse-review.csv
           if-no-files-found: error

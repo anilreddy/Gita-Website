@@ -61,13 +61,22 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.25'
+          go-version: '1.26.12'
           cache: true
           cache-dependency-path: backend/go.sum
+      - run: go mod tidy
       - run: go mod download
       - run: go test -race ./...
       - run: go vet ./...
       - run: go build ./cmd/api ./cmd/migrate ./cmd/scripture-import ./cmd/healthcheck
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backend-go-module-manifest
+          path: |
+            backend/go.mod
+            backend/go.sum
+          if-no-files-found: error
+          retention-days: 7
 
   security:
     name: Dependency security checks
@@ -83,7 +92,7 @@ jobs:
         run: npm audit --audit-level=high
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.25'
+          go-version: '1.26.12'
           cache: true
           cache-dependency-path: backend/go.sum
       - name: Install govulncheck

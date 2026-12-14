@@ -3,6 +3,7 @@
   "name": "gita-wisdom-website",
   "compatibility_date": "2026-12-14",
   "compatibility_flags": ["nodejs_compat"],
+  "previews": {},
   "assets": {
     "binding": "ASSETS"
   }

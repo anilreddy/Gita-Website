@@ -2,6 +2,10 @@ export function normalizePageTitle(value) {
   return String(value ?? '').normalize('NFC').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
+function seenRevisionId(manifest, revisionId) {
+  return (manifest?.chapters ?? []).some((chapter) => Number(chapter.revision) === revisionId);
+}
+
 function validateManifest(manifest) {
   const errors = [];
   if (!Array.isArray(manifest?.chapters) || manifest.chapters.length !== 18) {
@@ -9,6 +13,14 @@ function validateManifest(manifest) {
   }
   if (!Array.isArray(manifest?.canonicalVerseCounts) || manifest.canonicalVerseCounts.length !== 18) {
     errors.push('manifest must contain 18 canonical verse counts');
+  }
+  try {
+    const sourceUrl = new URL(String(manifest?.source?.url ?? ''));
+    if (sourceUrl.protocol !== 'https:' || sourceUrl.hostname !== 'sa.wikisource.org' || !sourceUrl.pathname.startsWith('/wiki/')) {
+      errors.push('manifest source URL must be an HTTPS Sanskrit Wikisource page URL');
+    }
+  } catch {
+    errors.push('manifest source URL must be an absolute HTTPS Sanskrit Wikisource page URL');
   }
   const chapters = manifest?.chapters ?? [];
   const seenChapters = new Set();
@@ -28,8 +40,9 @@ function validateManifest(manifest) {
     const pageKey = normalizePageTitle(entry.page);
     if (seenPages.has(pageKey)) errors.push('manifest contains duplicate page title ' + pageKey);
     seenPages.add(pageKey);
-    if (Number(manifest?.canonicalVerseCounts?.[entry.chapter - 1]) < 1) {
-      errors.push('chapter ' + entry.chapter + ' has no canonical verse count');
+    const expectedCount = Number(manifest?.canonicalVerseCounts?.[entry.chapter - 1]);
+    if (!Number.isInteger(expectedCount) || expectedCount < 1) {
+      errors.push('chapter ' + entry.chapter + ' has no valid canonical verse count');
     }
   }
   for (let chapter = 1; chapter <= 18; chapter += 1) {
@@ -87,6 +100,7 @@ export function buildIntegrityReport(manifest, apiPages, generatedAt = new Date(
   mappings.sort((a, b) => a.chapter - b.chapter);
   const expectedRootTitle = decodeURIComponent(new URL(manifest.source.url).pathname.split('/wiki/')[1] ?? '').replace(/_/g, ' ');
   const rootRevision = Number(manifest?.source?.rootRevision);
+  if (seenRevisionId(manifest, rootRevision)) errors.push('root revision ID must not duplicate a chapter revision ID');
   const rootMatches = pages.filter((page) =>
     Array.isArray(page?.revisions) && page.revisions.some((revision) => Number(revision.revid) === rootRevision)
   );
@@ -110,6 +124,7 @@ export function buildIntegrityReport(manifest, apiPages, generatedAt = new Date(
       revisionSha1: revision.sha1 ?? null,
       revisionUrl: 'https://sa.wikisource.org/w/index.php?oldid=' + rootRevision
     };
+    if (!revision.timestamp || Number.isNaN(Date.parse(revision.timestamp))) errors.push('root revision timestamp is missing or invalid');
     if (!/^[a-f0-9]{40}$/i.test(String(revision.sha1 ?? ''))) errors.push('root revision SHA-1 is missing or invalid');
   }
   return {

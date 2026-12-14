@@ -23,7 +23,7 @@ The workflow uses the OpenAI Chat Completions API with a strict JSON Schema resp
 4. The workflow verifies the pinned Sanskrit revisions, extracts and validates the 700-verse source, and generates all six language batches.
 5. It creates a **draft pull request** containing `data/translations/drafts.bundle.json` and uploads the audit/review artifacts.
 
-The generator resumes from an existing partial bundle only when its Sanskrit source SHA-256 matches the current source bundle. It refuses to mix translations generated from different source revisions. It retries transient API failures, limits concurrency, validates target script and exact verse coverage per batch, and atomically saves after each batch.
+The generator resumes from an existing partial bundle only when its Sanskrit source SHA-256 matches the current source text and pinned edition revision. If a workflow run is interrupted, its final step uploads the partial bundle as an artifact. Start another workflow run and supply that prior run ID in **resume_from_run_id** to restore the partial bundle. It refuses to mix translations generated from different source revisions. It retries transient API failures, limits concurrency, validates target script and exact verse coverage per batch, and serializes atomic checkpoints.
 
 ## Draft record and review requirements
 
@@ -41,4 +41,4 @@ Native-language reviewers must assess meaning, grammar, fluency, philosophical t
 
 ## Failure and cost controls
 
-The workflow requires an explicitly configured API key and model. It uses batches of ten verses, at most two concurrent requests, bounded retries, and a six-hour job timeout. API usage is billed to the API project associated with the configured key. Review the model and account limits before starting. If interrupted, rerun the workflow to resume from the matching partial bundle.
+The workflow requires an explicitly configured API key and model. It uses batches of ten verses, at most two concurrent requests, bounded retries, and a six-hour job timeout. API usage is billed to the API project associated with the configured key. Review the model and account limits before starting. If interrupted, use the partial bundle artifact from that run as the next run's `resume_from_run_id`. Do not resume from an artifact if its source revision differs.

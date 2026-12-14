@@ -31,7 +31,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
-          go-version: '1.23'
+          go-version: '1.26.12'
 
       - name: Verify required protected configuration
         shell: bash
@@ -78,7 +78,7 @@ jobs:
             --base main \
             --head "$branch" \
             --title "Draft: six-language Bhagavad Gita translation corpus" \
-            --body "## Generated content\n- 4,200 original AI-assisted draft translations (700 references × 6 locales).\n- Source Sanskrit revision hash and verse text are retained per record.\n- Every entry is marked draft/pending and AI-assisted.\n\n## Publication restrictions\n- No content is published or imported into the live database.\n- Source rights remain pending pending page-level review.\n- Native-language and Sanskrit editorial review is required before publication.\n- This PR is a draft corpus for review, not an approved scripture edition."
+            --body "## Generated content\n- 4,200 original AI-assisted draft translations (700 references × 6 locales).\n- Source Sanskrit revision hash and verse text are retained per record.\n- Every entry is marked draft/pending and AI-assisted.\n\n## Publication restrictions\n- No content is published or imported into the live database.\n- Source rights remain pending page-level review.\n- Native-language and Sanskrit editorial review is required before publication.\n- This PR is a draft corpus for review, not an approved scripture edition."
 
       - name: Upload audit and review artifacts
         if: always()

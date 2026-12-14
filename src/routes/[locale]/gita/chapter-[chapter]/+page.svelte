@@ -4,6 +4,7 @@
   import type { Locale } from '$lib/types/locale';
   import { localizePath } from '$lib/types/locale';
   import { chapters } from '$lib/data/chapters';
+  import { getChapterReferences } from '$lib/data/scripture-references';
   import { markChapterVisited } from '$lib/stores/reading-progress';
   import { translate } from '$lib/i18n/messages';
   import { ArrowLeft, ArrowRight } from '@lucide/svelte';
@@ -16,7 +17,7 @@
   export let data: PageData;
   $: locale = data.locale as Locale;
   $: chapter = data.chapter;
-  $: verseNumbers = Array.from({ length: chapter.verseCount }, (_, index) => index + 1);
+  $: chapterReferences = getChapterReferences(chapter.number);
   $: publishedByNumber = new Map(data.publishedVerses.map((item) => [item.verse, item] as const));
   onMount(() => { window.setTimeout(() => markChapterVisited(chapter.number), 0); });
 </script>
@@ -33,9 +34,9 @@
       <ChapterSummary {chapter} {locale} publishedTranslation={data.chapterTranslation} />
       <div class="chapter-notice"><span aria-hidden="true">✦</span><p>{#if locale === 'en'}The chapter guide above is an original editorial draft for early readers. Verse text and translations are not yet available here because source, rights, and review checks are still in progress.{:else}{translate(locale, 'ui.contentPending')}{/if}</p></div>
       <section class="verse-section" aria-labelledby="verse-list-title">
-        <div class="verse-heading"><div><p class="eyebrow">{translate(locale, 'ui.chapter')} {chapter.number}</p><h2 id="verse-list-title">{translate(locale, 'ui.verses')}</h2></div><span class="verse-count">{chapter.verseCount} {translate(locale, 'ui.verses')}</span></div>
+        <div class="verse-heading"><div><p class="eyebrow">{translate(locale, 'ui.chapter')} {chapter.number}</p><h2 id="verse-list-title">{translate(locale, 'ui.verses')}</h2></div><span class="verse-count">{chapterReferences.length} {translate(locale, 'ui.verses')} · 700-reference index</span></div>
         {#if data.publishedVerses.length === 0}<EmptyState compact title={translate(locale, 'ui.notAvailable')} description={translate(locale, 'ui.contentUnavailable')} />{/if}
-        <div class="verse-grid">{#each verseNumbers as verse (verse)}<VerseCard {locale} chapter={chapter.number} {verse} compact publishedContent={publishedByNumber.get(verse) ?? null} />{/each}</div>
+        <div class="verse-grid">{#each chapterReferences as reference (reference.reference)}<VerseCard {locale} chapter={reference.chapter} verse={reference.verse} compact publishedContent={publishedByNumber.get(reference.verse) ?? null} />{/each}</div>
       </section>
       <nav class="chapter-paging" aria-label={translate(locale, 'ui.chapterNavigation')}>
         {#if data.previousChapter}<a href={localizePath(locale, `/gita/chapter-${data.previousChapter.number}`)}><ArrowLeft size={16} /><span><small>{translate(locale, 'ui.previous')}</small><strong>{translate(locale, 'ui.chapter')} {data.previousChapter.number}</strong></span></a>{:else}<span></span>{/if}

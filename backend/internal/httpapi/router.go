@@ -53,6 +53,7 @@ func NewRouter(repo content.Repository, logger *slog.Logger, allowedOrigins []st
 		api.Get("/scripture/edition", h.scriptureEdition)
 		api.Get("/scripture/offline-bundle", h.offlineScriptureBundle)
 		registerMultilingualRoutes(api, h)
+		registerScriptureGovernanceRoutes(api, h)
 		api.Post("/admin/scripture/validate", h.adminValidateScripture)
 		api.Post("/admin/scripture/imports", h.adminStageScriptureImport)
 		api.Get("/admin/scripture/integrity", h.adminScriptureIntegrity)

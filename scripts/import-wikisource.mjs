@@ -78,22 +78,49 @@ function parseVerse(paragraph, chapter) {
   return { chapter, verse, devanagari, roman: toIAST(devanagari) };
 }
 
+const sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
 async function fetchRevision(revision) {
   const url = new URL('https://sa.wikisource.org/w/api.php');
   url.search = new URLSearchParams({action:'parse',oldid:String(revision),prop:'text',format:'json',formatversion:'2'}).toString();
-  const response = await fetch(url, {headers:{'User-Agent':'GitaWebsiteCorpusImporter/1.0 (attribution and editorial review; repository maintainer contact)'}});
-  if (!response.ok) throw new Error('Wikisource revision ' + revision + ': HTTP ' + response.status);
-  const payload = await response.json();
-  if (payload.error) throw new Error('Wikisource revision ' + revision + ': ' + (payload.error.info ?? payload.error.code));
-  if (typeof payload.parse?.text !== 'string') throw new Error('Wikisource revision ' + revision + ': parsed HTML missing');
-  return payload.parse.text;
+  const headers = {
+    'User-Agent':'GitaWebsiteCorpusImporter/1.1 (attribution and editorial review; https://github.com/anilreddy/Gita-Website)',
+    'Accept':'application/json'
+  };
+  const maxAttempts = 6;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    let response;
+    try {
+      response = await fetch(url, {headers});
+    } catch (error) {
+      if (attempt === maxAttempts) throw new Error('Wikisource revision ' + revision + ': network request failed after ' + maxAttempts + ' attempts: ' + error.message);
+      await sleep(Math.min(30000, 2000 * (2 ** (attempt - 1))));
+      continue;
+    }
+    if (response.status === 429 || response.status >= 500) {
+      const retryAfter = Number(response.headers.get('retry-after'));
+      const delay = Number.isFinite(retryAfter) && retryAfter > 0
+        ? Math.min(60000, retryAfter * 1000)
+        : Math.min(60000, 3000 * (2 ** (attempt - 1)));
+      if (attempt === maxAttempts) throw new Error('Wikisource revision ' + revision + ': HTTP ' + response.status + ' after ' + maxAttempts + ' attempts');
+      process.stdout.write('Wikisource throttled revision ' + revision + ' (HTTP ' + response.status + '); retrying in ' + delay + 'ms…\\n');
+      await sleep(delay);
+      continue;
+    }
+    if (!response.ok) throw new Error('Wikisource revision ' + revision + ': HTTP ' + response.status);
+    const payload = await response.json();
+    if (payload.error) throw new Error('Wikisource revision ' + revision + ': ' + (payload.error.info ?? payload.error.code));
+    if (typeof payload.parse?.text !== 'string') throw new Error('Wikisource revision ' + revision + ': parsed HTML missing');
+    return payload.parse.text;
+  }
+  throw new Error('Wikisource revision ' + revision + ': exhausted retry attempts');
 }
 
 const verses = [];
 const revisionEvidence = [];
 for (const chapter of manifest.chapters) {
   process.stdout.write('Fetching chapter ' + chapter.chapter + '/18 revision ' + chapter.revision + '…\n');
-  const html = await fetchRevision(chapter.revision);
+  const html = await fetchRevision(chapter.revision);\n  // Be polite to the volunteer-run Wikisource API and avoid burst requests.\n  if (chapter.chapter < manifest.chapters.length) await sleep(2000);
   const paragraphs = [...html.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => m[1]);
   const found = paragraphs.map((p) => parseVerse(p, chapter.chapter)).filter(Boolean);
   const expected = manifest.canonicalVerseCounts[chapter.chapter - 1];

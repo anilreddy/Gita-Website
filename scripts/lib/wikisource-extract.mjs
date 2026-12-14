@@ -3,7 +3,7 @@
  * in the same paragraph as a numbered verse. These strings are not part of
  * the metrical verse text. Keep this deliberately narrow and regression-tested.
  */
-const SPEAKER_PREFIX = /^(?:धृतराष्ट्र|सञ्जय|संजय|अर्जुन|श्रीभगवान|भीष्म)\s*उवाच\s*/u;
+const SPEAKER_PREFIX = /^(?:श्रीभगवानुवाच|धृतराष्ट्र\s*उवाच|सञ्जय\s*उवाच|संजय\s*उवाच|अर्जुन\s*उवाच|भीष्म\s*उवाच)\s*/u;
 
 export function cleanVerseText(value) {
   let text = String(value ?? '').normalize('NFC').replace(/\s+/gu, ' ').trim();

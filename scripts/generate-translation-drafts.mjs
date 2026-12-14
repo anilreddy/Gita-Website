@@ -160,15 +160,19 @@ async function requestBatch(task) {
   throw new Error('Translation API retries exhausted.');
 }
 
-async function persist() {
-  const records = [...recordsByKey.values()].sort((a, b) =>
-    a.language.localeCompare(b.language) || a.chapter - b.chapter || a.verse - b.verse
-  );
-  const bundle = makeDraftBundle(sourceBundle, sourceHash, records);
-  await mkdir(dirname(outputPath), { recursive: true });
-  const temporaryPath = outputPath + '.tmp';
-  await writeFile(temporaryPath, JSON.stringify(bundle, null, 2) + '\\n', 'utf8');
-  await rename(temporaryPath, outputPath);
+let persistChain = Promise.resolve();
+function persist() {
+  persistChain = persistChain.then(async () => {
+    const records = [...recordsByKey.values()].sort((a, b) =>
+      a.language.localeCompare(b.language) || a.chapter - b.chapter || a.verse - b.verse
+    );
+    const bundle = makeDraftBundle(sourceBundle, sourceHash, records);
+    await mkdir(dirname(outputPath), { recursive: true });
+    const temporaryPath = outputPath + '.tmp';
+    await writeFile(temporaryPath, JSON.stringify(bundle, null, 2) + '\n', 'utf8');
+    await rename(temporaryPath, outputPath);
+  });
+  return persistChain;
 }
 
 async function worker() {

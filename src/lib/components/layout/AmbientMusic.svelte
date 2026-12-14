@@ -21,7 +21,7 @@
   }
 </script>
 
-<div class="ambient-music" aria-label="GITA ambient music player">
+<div class="ambient-music">
   <audio
     bind:this={audioElement}
     preload="none"
@@ -39,7 +39,6 @@
   <button
     class:playing={isPlaying}
     type="button"
-    aria-label={isPlaying ? 'Pause devotional flute music' : 'Play devotional flute music'}
     aria-pressed={isPlaying}
     onclick={togglePlayback}
   >

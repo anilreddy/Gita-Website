@@ -1,18 +1,10 @@
-FROM node:22-alpine AS build
+FROM node:22-alpine
 WORKDIR /app
 ARG PUBLIC_SITE_URL=https://gita.example
-ENV PUBLIC_SITE_URL=${PUBLIC_SITE_URL}
+ENV PUBLIC_SITE_URL=${PUBLIC_SITE_URL} HOST=0.0.0.0 PORT=3000 NODE_ENV=development
 COPY package.json package-lock.json ./
 RUN npm ci
-COPY . .
-RUN npm run build && npm prune --omit=dev
-
-FROM node:22-alpine AS runtime
-WORKDIR /app
-ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000
-COPY --from=build --chown=node:node /app/build ./build
-COPY --from=build --chown=node:node /app/node_modules ./node_modules
-COPY --from=build --chown=node:node /app/package.json ./package.json
+COPY --chown=node:node . .
 USER node
 EXPOSE 3000
-CMD ["node", "build"]
+CMD ["npm", "run", "dev"]

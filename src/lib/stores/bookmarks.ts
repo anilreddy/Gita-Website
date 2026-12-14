@@ -54,19 +54,12 @@ function database(): Promise<BookmarkDatabase> {
   if (!browser) return Promise.reject(new Error('Personal reading data is available in the browser only.'));
   if (!dbPromise) {
     dbPromise = openDB<GitaLocalDatabase>('gita-local', 2, {
-      upgrade(db, oldVersion, _newVersion, transaction) {
+      upgrade(db) {
         if (!db.objectStoreNames.contains('bookmarks')) {
           db.createObjectStore('bookmarks', { keyPath: 'id' });
-        } else if (oldVersion < 2) {
-          const cursorRequest = transaction.objectStore('bookmarks').openCursor();
-          cursorRequest.onsuccess = () => {
-            const cursor = cursorRequest.result;
-            if (!cursor) return;
-            const item = cursor.value as SavedReference;
-            cursor.update({ ...item, collectionIds: item.collectionIds ?? [], labels: item.labels ?? [] });
-            cursor.continue();
-          };
         }
+        // Version 1 bookmark rows are normalized lazily when read. This avoids
+        // awaiting IDB requests inside the versionchange transaction.
         if (!db.objectStoreNames.contains('collections')) {
           db.createObjectStore('collections', { keyPath: 'id' });
         }
@@ -79,13 +72,22 @@ function database(): Promise<BookmarkDatabase> {
   return dbPromise;
 }
 
+function normalizeBookmark(item: SavedReference): SavedReference {
+  return {
+    ...item,
+    collectionIds: Array.isArray(item.collectionIds) ? item.collectionIds : [],
+    labels: Array.isArray(item.labels) ? item.labels : []
+  };
+}
+
 export async function initializeBookmarks(): Promise<void> {
   if (!browser) return;
   try {
     const db = await database();
-    const [bookmarks, collections, notes] = await Promise.all([
+    const [storedBookmarks, collections, notes] = await Promise.all([
       db.getAll('bookmarks'), db.getAll('collections'), db.getAll('notes')
     ]);
+    const bookmarks = storedBookmarks.map(normalizeBookmark);
     bookmarkEntries.set(bookmarks.sort((a, b) => b.savedAt - a.savedAt));
     bookmarkCollections.set(collections.sort((a, b) => a.name.localeCompare(b.name)));
     privateVerseNotes.set(notes.sort((a, b) => b.updatedAt - a.updatedAt));
@@ -139,7 +141,7 @@ export async function updateBookmarkDetails(
     const current = await db.get('bookmarks', id);
     if (!current) return;
     const updated = {
-      ...current,
+      ...normalizeBookmark(current),
       collectionIds: [...new Set(details.collectionIds.filter(Boolean))],
       labels: [...new Set(details.labels.map((label) => label.trim()).filter(Boolean))].slice(0, 20),
       note: details.note?.trim().slice(0, 2000) || undefined
@@ -182,13 +184,14 @@ export async function deleteCollection(id: string): Promise<void> {
     await tx.objectStore('collections').delete(id);
     const store = tx.objectStore('bookmarks');
     const items = await store.getAll();
-    await Promise.all(items.filter((item) => item.collectionIds.includes(id)).map((item) =>
-      store.put({ ...item, collectionIds: item.collectionIds.filter((value) => value !== id) })
-    ));
+    await Promise.all(items.filter((item) => normalizeBookmark(item).collectionIds.includes(id)).map((item) => {
+      const normalized = normalizeBookmark(item);
+      return store.put({ ...normalized, collectionIds: normalized.collectionIds.filter((value) => value !== id) });
+    }));
     await tx.done;
     bookmarkCollections.update((items) => items.filter((item) => item.id !== id));
     bookmarkEntries.update((items) => items.map((item) => ({
-      ...item, collectionIds: item.collectionIds.filter((value) => value !== id)
+      ...normalizeBookmark(item), collectionIds: normalizeBookmark(item).collectionIds.filter((value) => value !== id)
     })));
   } catch {
     bookmarkStorageAvailable.set(false);
@@ -223,10 +226,16 @@ export async function savePrivateNote(chapter: number, verse: number, body: stri
 
 export async function exportPersonalData(): Promise<PersonalDataExport> {
   const db = await database();
-  const [bookmarks, collections, notes] = await Promise.all([
+  const [storedBookmarks, collections, notes] = await Promise.all([
     db.getAll('bookmarks'), db.getAll('collections'), db.getAll('notes')
   ]);
-  return { schemaVersion: 1, exportedAt: new Date().toISOString(), bookmarks, collections, notes };
+  return {
+    schemaVersion: 1,
+    exportedAt: new Date().toISOString(),
+    bookmarks: storedBookmarks.map(normalizeBookmark),
+    collections,
+    notes
+  };
 }
 
 export async function importPersonalData(input: unknown): Promise<{ imported: number; skipped: number }> {

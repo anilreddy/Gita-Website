@@ -11,7 +11,7 @@
     { id: 'work', titleKey: 'path.work.title', bodyKey: 'path.work.body', chapters: [3, 5, 18] },
     { id: 'devotion', titleKey: 'path.devotion.title', bodyKey: 'path.devotion.body', chapters: [7, 9, 12] },
     { id: 'living', titleKey: 'path.choices.title', bodyKey: 'path.choices.body', chapters: [14, 16, 17, 18] }
-  ];
+  ] as const;
 </script>
 
 <section class="paths-section" aria-labelledby="paths-title">
@@ -23,7 +23,7 @@
       {@const completed = path.chapters.filter((chapter) => $readChapters.includes(chapter)).length}
       <article class="path-card">
         <div class="path-top"><span>{path.chapters.length} {translate(locale, 'ui.chapters')}</span><span>{completed}/{path.chapters.length}</span></div>
-        <progress value={completed} max={path.chapters.length} aria-label={translate(locale, 'ui.progress') + ' ' + translate(locale, path.titleKey)} />
+        <progress value={completed} max={path.chapters.length} aria-label={translate(locale, 'ui.progress') + ' ' + translate(locale, path.titleKey)}></progress>
         <h3>{translate(locale, path.titleKey)}</h3>
         <p>{translate(locale, path.bodyKey)}</p>
         <div class="path-chapters" aria-label={translate(locale, 'ui.chapterNavigation')}>

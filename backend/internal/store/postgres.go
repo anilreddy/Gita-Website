@@ -103,7 +103,7 @@ func (p *Postgres) DailyWisdom(ctx context.Context, language string, date time.T
 		  AND (daily.source_id IS NULL OR EXISTS (
 		    SELECT 1 FROM scripture_sources AS daily_source
 		    WHERE daily_source.source_id = daily.source_id AND daily_source.rights_status = 'approved'
-		  ))`, language, date).Scan(
+		  ))`, language, date.Format("2006-01-02")).Scan(
 		&item.Date, &item.Reference.Chapter, &item.Reference.Verse, &item.Sanskrit,
 		&item.Translation, &item.Source, &item.Explanation, &item.Reflection, &item.Language,
 	)

@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - name: Validate Cloudflare Worker deployment bundle
+        run: npx wrangler deploy --dry-run
+
+  e2e:
+    name: Browser end-to-end
+    runs-on: ubuntu-latest
+    needs: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-results
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  backend:
+    name: Go checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.26.12'
+          cache: true
+          cache-dependency-path: backend/go.sum
+      - run: go mod tidy
+      - run: go mod download
+      - run: go test -race ./...
+      - run: go vet ./...
+      - run: go build ./cmd/api ./cmd/migrate ./cmd/scripture-import ./cmd/healthcheck
+      - uses: actions/upload-artifact@v7
+        with:
+          name: backend-go-module-manifest
+          path: |
+            backend/go.mod
+            backend/go.sum
+          if-no-files-found: error
+          retention-days: 7
+
+  security:
+    name: Dependency security checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Audit production npm dependencies
+        run: npm audit --audit-level=high
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.26.12'
+          cache: true
+          cache-dependency-path: backend/go.sum
+      - name: Resolve and verify Go modules
+        working-directory: backend
+        run: go mod tidy && go mod download
+      - name: Install govulncheck
+        run: go install golang.org/x/vuln/cmd/govulncheck@latest
+      - name: Scan Go dependencies and reachable code
+        working-directory: backend
+        run: $(go env GOPATH)/bin/govulncheck ./...
+
+  container-build:
+    name: Container build smoke test
+    runs-on: ubuntu-latest
+    needs: [frontend, backend]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build local web development image
+        run: docker build --build-arg PUBLIC_SITE_URL=https://example.invalid -t gita-web:ci .
+      - name: Build API image
+        run: docker build -t gita-api:ci ./backend

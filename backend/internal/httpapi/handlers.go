@@ -158,14 +158,15 @@ func (h *handler) dailyWisdom(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	date := utcDay(time.Now())
+	india := time.FixedZone("Asia/Kolkata", 5*60*60+30*60)
+	date := dayInLocation(time.Now(), india)
 	if raw := strings.TrimSpace(r.URL.Query().Get("date")); raw != "" {
-		parsed, err := time.Parse("2006-01-02", raw)
+		parsed, err := time.ParseInLocation("2006-01-02", raw, india)
 		if err != nil {
 			writeError(w, r, http.StatusBadRequest, "invalid_date", "Use a date in YYYY-MM-DD format.")
 			return
 		}
-		date = parsed.UTC()
+		date = parsed
 	}
 	if !h.requireRepository(w, r) {
 		return
@@ -252,6 +253,11 @@ func pathNumber(w http.ResponseWriter, r *http.Request, key string, maximum int)
 		return 0, false
 	}
 	return number, true
+}
+
+func dayInLocation(now time.Time, location *time.Location) time.Time {
+	year, month, day := now.In(location).Date()
+	return time.Date(year, month, day, 0, 0, 0, 0, location)
 }
 
 func utcDay(now time.Time) time.Time {

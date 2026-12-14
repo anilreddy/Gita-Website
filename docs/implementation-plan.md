@@ -1,4 +1,6 @@
-# Phase 1 implementation checklist
+# Implementation plan
+
+## Phase 1 — Product foundation
 
 - [x] Audit the clean repository and document the baseline.
 - [x] Establish SvelteKit / TypeScript / Tailwind, design tokens, typography, and original Krishna–Arjuna hero artwork.
@@ -10,18 +12,45 @@
 - [x] Add frontend unit tests, Playwright E2E and accessibility coverage, and Go tests.
 - [x] Run available checks, inspect responsive/accessibility behavior, and record results and remaining work.
 
-## Deferred / follow-up
+## Phase 2 — Scripture engine
 
-- Add CI workflows when repository CI policy and target deployment are known.
-- Run Docker image and PostgreSQL integration tests in an environment with Docker and PostgreSQL available.
-- Publish scripture text, translations, commentary, and daily selections only after source, rights, and editorial review are approved; none are seeded in this phase.
+- [x] Research candidate corpora and record source/edition/license gate outcomes.
+- [x] Add a strict 700-reference bundle schema and validator.
+- [x] Add provenance, immutable revisions, verification audits, and unpublished-by-default import/publication gates.
+- [x] Add local import/report CLI and protected API validation/staging/integrity routes.
+- [x] Route public scripture reads through approved publication records only.
+- [ ] Supply an edition-specific, licensed corpus and complete independent verification. **Blocked:** no corpus is currently safe to publish.
+- [ ] Complete database-backed integration tests and post-approval reader/offline/performance validation.
 
-## Phase 2 — Scripture engine (in progress)
+## Phase 5 — Daily wisdom and personal learning journey
 
-- [x] Research candidate corpora and record the source/edition/license gate outcome in [`scripture-source-review.md`](./scripture-source-review.md).
-- [x] Add a strict 700-reference bundle schema and validator; reject missing/duplicate references, non-NFC text, non-Devanagari text, non-Roman IAST, and incomplete provenance metadata without silently normalizing source text.
-- [x] Add source, edition, import, immutable verse-revision, verification-audit, and publication-gate schema. Imports are transactional, content-hashed, idempotent, and unpublished by default.
-- [x] Add a local import/report CLI and protected API validation/staging/integrity routes. Rights approval, edition verification, and per-verse verification remain explicit gates.
-- [x] Route public verse, search, daily-wisdom, manifest, and offline-bundle reads through approved, verified publication records; do not fall back to legacy unverified verse rows.
-- [ ] Supply an edition-specific, licensed corpus and complete an independent verification review. **Blocked:** see the source review; no content is safe to publish yet.
-- [ ] Complete reader/offline interaction, migration/integration tests on PostgreSQL, six-locale accessibility checks, and performance measurements after a dataset is approved.
+- [x] Add daily wisdom archive and fixed Asia/Kolkata date resolution.
+- [x] Add IndexedDB bookmarks, collections, labels, and private reflections.
+- [x] Add local reading progress, recent references, and My GITA dashboard.
+- [x] Add curated chapter-reference learning paths.
+- [x] Add validated local backup, restore, and delete flows without mandatory accounts or public sync.
+
+## Phase 6 — Multilingual scripture corpus
+
+- [x] Define the six-language content scope and review workflow.
+- [x] Pin the Sanskrit Wikisource source revisions and verify page/revision integrity.
+- [x] Build the 700-reference extraction and validation pipeline.
+- [x] Add Sanskrit editorial audit, independent-witness comparison tooling, and verse-boundary cleanup.
+- [ ] Complete independent Sanskrit and IAST review for all 700 records.
+- [ ] Resolve Chapter 13 concordance and approve page-level source rights.
+- [ ] Create and review original translations and explanations in all six languages.
+- [ ] Publish only after all rights and editorial approval gates pass.
+
+## Phase 7 — Production hardening and launch readiness
+
+- [x] Add CI for Svelte checks, unit tests, production build, Playwright E2E, Go race tests, vet/build, dependency scanning, and container build smoke tests.
+- [x] Configure weekly Dependabot updates for npm, Go modules, and GitHub Actions.
+- [x] Add browser and API security response-header hardening.
+- [x] Add a scratch-compatible API readiness probe and Compose health checks.
+- [x] Document production configuration, deployment boundaries, operations, recovery, and release acceptance.
+- [ ] Run CI successfully on the final Phase 7 pull request and resolve any failures.
+- [ ] Configure Cloudflare production account, DNS, TLS, API hosting, database, secrets, WAF/rate limits, monitoring, and alert routing.
+- [ ] Perform a production backup/restore drill, load/performance test, and independent security review.
+- [ ] Complete legal/privacy review and production accessibility/performance measurement.
+
+Phase 7 implementation details and operator-owned launch gates: [phase-7-production-hardening.md](./phase-7-production-hardening.md).

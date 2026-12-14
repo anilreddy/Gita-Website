@@ -607,6 +607,7 @@ paths:
             name: date,
             in: query,
             required: false,
+            description: Calendar date in Asia/Kolkata (UTC+05:30), formatted as YYYY-MM-DD.
             schema: { type: string, format: date },
           }
       responses:

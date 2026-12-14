@@ -8,6 +8,18 @@ The catalog includes metadata for all 18 chapters and 700 verse references. No v
 
 Phase 2 adds a strict bundle validator, unpublished provenance-aware staging importer, rights/editorial publication gates, protected administration endpoints, and integrity reporting. Bundle validation checks structure; it does not prove license rights or textual correctness. The source/edition review and blocked publication decision are recorded in [`docs/scripture-source-review.md`](docs/scripture-source-review.md). The `scripture-import` CLI validates without a database; its `stage` and `report` commands require `DATABASE_URL`. Protected API imports require a server-side `ADMIN_API_TOKEN`. Only stage a bundle after its exact source and edition are identified and their evidence has been reviewed; staging still records rights approval and verse verification as pending until separate audited decisions, and never publishes. **No corpus is currently approved, so do not stage Gita text yet.**
 
+## Phase 6 — Complete multilingual scripture corpus
+
+The approved product scope is documented in [`docs/phase-6-multilingual-scripture-content.md`](docs/phase-6-multilingual-scripture-content.md). The canonical structure remains 18 chapters and 700 verses, with Sanskrit, IAST transliteration, and original reviewed meanings in English, Telugu, Hindi, Kannada, Tamil, and Malayalam. The plan includes the Chapter 13 numbering concordance, source/rights approval, verse-level verification, independent native-language review, word glosses, contextual explanations, completeness reporting, and rights-cleared offline packs.
+
+**Phase 6 progress:** the pinned Sanskrit Wikisource extraction has produced a structurally validated, unpublished 700-reference artifact. Workflow run [#15](https://github.com/anilreddy/Gita-Website/actions/runs/49265176716) passed the source-integrity, verse-cleanup, extraction, bundle-validation, audit, and witness-comparator checks. The corpus remains unpublished and unapproved: all 700 Sanskrit readings and IAST transliterations await human review, Chapter 13 concordance remains pending, page-level rights remain unapproved, and no translations have been imported. See [Sanskrit ingestion](docs/phase-6-sanskrit-ingestion.md), [Sanskrit editorial review](docs/phase-6-sanskrit-editorial-review.md), and [independent witness comparison](docs/phase-6-independent-witness-comparison.md).
+
+## Phase 7 — Production hardening & launch readiness
+
+Phase 7 adds a pull-request CI pipeline for frontend checks, browser E2E, Go race tests/build/vet, dependency vulnerability scanning, and container build smoke tests. It configures weekly Dependabot updates, strengthens browser/API security headers, adds a scratch-compatible API readiness probe, and makes the Docker Compose web service wait for API readiness.
+
+The operational architecture and release procedure are documented in [`docs/phase-7-production-hardening.md`](docs/phase-7-production-hardening.md). The code changes do not deploy to a live Cloudflare account or provision DNS, API hosting, PostgreSQL, secrets, backups, WAF, monitoring, or external security testing. Those remain explicit operator-owned launch gates. Phase 7 does not open any scripture publication gate.
+
 ## Features
 
 - Localized routes and interface copy for English, Telugu, Hindi, Kannada, Tamil, and Malayalam.
@@ -15,6 +27,20 @@ Phase 2 adds a strict bundle validator, unpublished provenance-aware staging imp
 - Local bookmarks, reading progress, preferences, accessible navigation, and adjustable reading text.
 - Responsive layouts, reduced-motion support, offline application shell, metadata, sitemap, and installable PWA assets.
 - Go HTTP API, PostgreSQL migrations, OpenAPI specification, and Docker Compose scaffolding for content publishing.
+
+## Phase 5 — Daily wisdom and personal learning journey
+
+Phase 5 extends the existing reading experience without introducing mandatory accounts or sending private reading activity to the public API.
+
+- Daily wisdom continues to use the editorially published date selection. The daily page includes date-based archive browsing, and the API resolves dates in a fixed **Asia/Kolkata (UTC+05:30)** timezone, including explicit `YYYY-MM-DD` requests; it never substitutes random or unreviewed scripture.
+- Saved verse references, user-created collections, labels, and private verse reflections are stored locally in IndexedDB. The `gita-local` database is upgraded from version 1 to version 2 without discarding existing bookmarks.
+- Chapter completion and the most recently opened chapter/verse references are stored locally in browser storage. The My GITA dashboard brings progress, recent activity, saved references, collections, and reflections together.
+- Five curated chapter-reference learning paths are available in the learning centre. These paths link to chapter metadata and do not invent or display unpublished verse text.
+- My GITA supports a versioned JSON backup and restore flow for bookmarks, collections, notes, chapter progress, and recent references. Users can also delete local personal data from that dashboard. Imported data is schema-checked and constrained to valid Gita chapter/verse references.
+- Personal reading data is not exposed through public API endpoints. No cross-device sync or account requirement is introduced. Local data remains on the current browser unless the user explicitly exports a backup.
+- The existing service worker and offline application shell remain in place; IndexedDB and local browser storage continue to work without a network connection after the app has loaded.
+
+The new client-side tests cover backup payload validation and reading-progress import/validation. Backend tests cover the India-local calendar boundary for daily wisdom.
 
 ## Frontend development
 
@@ -31,7 +57,7 @@ The protected wisdom editorial desk is available at `/{locale}/editorial/wisdom`
 
 ## Backend and local stack
 
-Requires Go 1.23+ for the API and Docker Compose for the full PostgreSQL stack.
+Requires Go 1.26+ for the API and Docker Compose for the full PostgreSQL stack.
 
 ```sh
 cp .env.example .env
@@ -39,7 +65,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-The web application is served on port 3000. The Compose stack starts PostgreSQL, applies migrations, and then starts the API and frontend. Use strong secrets outside local development. For a frontend-only setup, `PUBLIC_SITE_URL` and `PUBLIC_API_BASE_URL` can be configured in the environment; `PUBLIC_API_BASE_URL` is optional and defaults to the same-origin API route.
+The web application is served on port 3000. The Compose stack starts PostgreSQL, applies migrations, then starts the API and a local Vite development server. This web container is for local development only; production frontend deployments use the Cloudflare Worker adapter and Wrangler. Use strong secrets outside local development. For a frontend-only setup, `PUBLIC_SITE_URL` and `PUBLIC_API_BASE_URL` can be configured in the environment; `PUBLIC_API_BASE_URL` is optional and defaults to the same-origin API route.
 
 Go unit tests do not require a database:
 

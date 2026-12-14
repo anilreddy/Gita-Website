@@ -48,6 +48,7 @@ export function buildTranslationMessages(languageCode, verses) {
       content: JSON.stringify({
         task: 'Translate each Sanskrit verse into ' + language.name + '.',
         targetLanguage: language.name,
+        targetLanguageNativeName: language.nativeName,
         targetLanguageCode: language.code,
         verses: source
       })

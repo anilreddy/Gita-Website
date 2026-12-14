@@ -1,7 +1,13 @@
 import { error } from '@sveltejs/kit';
 import { chapters, getChapter } from '$lib/data/chapters';
 import type { Locale } from '$lib/types/locale';
-import { fetchPublishedVerse } from '$lib/server/published-content';
+import {
+  fetchPublishedExplanation,
+  fetchPublishedTranslation,
+  fetchPublishedVerse,
+  fetchPublishedVerseTranslationLanguages,
+  fetchPublishedWordMeanings
+} from '$lib/server/published-content';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ fetch, params }) => {
@@ -23,6 +29,23 @@ export const load: PageServerLoad = async ({ fetch, params }) => {
       ? { chapter: chapterNumber + 1, verse: 1 }
       : null;
 
-  const publishedVerse = await fetchPublishedVerse(chapterNumber, verseNumber, params.locale as Locale, fetch);
-  return { chapter, verse: verseNumber, previous, next, publishedVerse };
+  const locale = params.locale as Locale;
+  const [publishedVerse, publishedTranslation, publishedWordMeanings, publishedExplanation, translationLanguages] = await Promise.all([
+    fetchPublishedVerse(chapterNumber, verseNumber, locale, fetch),
+    fetchPublishedTranslation(chapterNumber, verseNumber, locale, fetch),
+    fetchPublishedWordMeanings(chapterNumber, verseNumber, locale, fetch),
+    fetchPublishedExplanation(chapterNumber, verseNumber, locale, fetch),
+    fetchPublishedVerseTranslationLanguages(chapterNumber, verseNumber, fetch)
+  ]);
+  return {
+    chapter,
+    verse: verseNumber,
+    previous,
+    next,
+    publishedVerse,
+    publishedTranslation,
+    publishedWordMeanings,
+    publishedExplanation,
+    translationLanguages
+  };
 };

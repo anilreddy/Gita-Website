@@ -35,14 +35,22 @@ JOIN scripture_sources AS source
 LEFT JOIN LATERAL (
   SELECT translation.translation, translation.source_name
   FROM verse_translations AS translation
+  JOIN editorial_content_items AS editorial
+    ON editorial.content_id = translation.content_id
+   AND editorial.content_type = 'verse_translation'
+   AND editorial.workflow_status = 'published'
+   AND editorial.canonical_revision_id = revision.revision_id
   JOIN scripture_sources AS translation_source
     ON translation_source.source_id = translation.source_id
    AND translation_source.rights_status = 'approved'
+   AND (editorial.license_reference = translation_source.license_name
+     OR editorial.license_reference = translation_source.license_url)
   WHERE translation.chapter_number = revision.chapter_number
     AND translation.verse_number = revision.verse_number
     AND translation.language_code = $1::text
     AND translation.status = 'published'
     AND translation.verification_status = 'verified'
+    AND translation.reviewed_at IS NOT NULL
   LIMIT 1
 ) AS translation ON TRUE
 WHERE publication.status = 'published'

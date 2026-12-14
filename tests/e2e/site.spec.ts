@@ -26,6 +26,8 @@ test('language switching retains the chapter and verse reference without an Engl
 
 test('chapter exploration and localized navigation work', async ({ page }) => {
   await page.goto('/te/gita');
+  await expect(page.getByRole('heading', { name: 'ప్రచురితమైన అనువాదాల ప్రగతి' })).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('భాషల వారీ పూర్తి స్థితి ప్రస్తుతం అందుబాటులో లేదు.');
   await expect(page.locator('.chapter-card')).toHaveCount(18);
   await page.locator('.chapter-card').nth(1).click();
   await expect(page).toHaveURL(/\/te\/gita\/chapter-2$/);

@@ -106,9 +106,16 @@ func (p *Postgres) DailyWisdom(ctx context.Context, language string, date time.T
 		JOIN verse_translations AS translation
 		  ON translation.chapter_number = daily.chapter_number AND translation.verse_number = daily.verse_number
 		 AND translation.language_code = daily.language_code AND translation.status = 'published'
-		 AND translation.verification_status = 'verified'
+		 AND translation.verification_status = 'verified' AND translation.reviewed_at IS NOT NULL
+		JOIN editorial_content_items AS translation_item
+		  ON translation_item.content_id = translation.content_id
+		 AND translation_item.content_type = 'verse_translation'
+		 AND translation_item.workflow_status = 'published'
+		 AND translation_item.canonical_revision_id = revision.revision_id
 		JOIN scripture_sources AS translation_source
 		  ON translation_source.source_id = translation.source_id AND translation_source.rights_status = 'approved'
+		 AND (translation_item.license_reference = translation_source.license_name
+		   OR translation_item.license_reference = translation_source.license_url)
 		WHERE daily.status = 'published' AND daily.verification_status = 'verified'
 		  AND daily.reviewed_at IS NOT NULL AND daily.language_code = $1::text
 		  AND daily.publication_date = $2::date
@@ -129,7 +136,15 @@ func (p *Postgres) DailyWisdom(ctx context.Context, language string, date time.T
 }
 
 func (p *Postgres) Search(ctx context.Context, language, query string) ([]content.SearchResult, error) {
-	return p.searchPublishedContent(ctx, language, query)
+	baseResults, err := p.searchPublishedContent(ctx, language, query)
+	if err != nil {
+		return nil, err
+	}
+	editorialResults, err := p.SearchPublishedContent(ctx, language, query)
+	if err != nil {
+		return nil, err
+	}
+	return append(baseResults, editorialResults...), nil
 }
 
 func (p *Postgres) ContentManifest(ctx context.Context) (content.Manifest, error) {
@@ -153,11 +168,16 @@ func (p *Postgres) ContentManifest(ctx context.Context) (content.Manifest, error
 		  AND import_record.chapter_number = translation.chapter_number AND import_record.verse_number = translation.verse_number
 		JOIN scripture_verse_revisions AS revision ON revision.revision_id = import_record.revision_id
 		  AND revision.verification_status = 'verified'
+		JOIN editorial_content_items AS editorial ON editorial.content_id = translation.content_id
+		  AND editorial.content_type = 'verse_translation' AND editorial.workflow_status = 'published'
+		  AND editorial.canonical_revision_id = revision.revision_id
+		  AND (editorial.license_reference = source.license_name OR editorial.license_reference = source.license_url)
 		JOIN scripture_editions AS edition ON edition.edition_id = publication.edition_id
 		  AND edition.verification_status = 'verified'
 		JOIN scripture_sources AS edition_source ON edition_source.source_id = edition.source_id
 		  AND edition_source.rights_status = 'approved'
 		WHERE translation.status = 'published' AND translation.verification_status = 'verified'
+		  AND translation.reviewed_at IS NOT NULL
 		GROUP BY translation.language_code ORDER BY translation.language_code`)
 	if err != nil {
 		return content.Manifest{}, err

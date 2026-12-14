@@ -1,7 +1,16 @@
 import type { DailyWisdomSelection, SearchResult } from '$lib/content/models';
-import { gitaApi, type ApiChapter, type ApiVerse } from '$lib/services/api';
+import {
+  gitaApi,
+  type ApiChapter,
+  type ApiLanguageCompleteness,
+  type ApiPublishedChapterTranslation,
+  type ApiPublishedExplanation,
+  type ApiPublishedTranslation,
+  type ApiPublishedWordMeaningSet,
+  type ApiVerse
+} from '$lib/services/api';
 import { translate } from '$lib/i18n/messages';
-import type { Locale } from '$lib/types/locale';
+import { SUPPORTED_LOCALES, type Locale } from '$lib/types/locale';
 
 /** Only attempt server-side content fetches when a backend is configured. */
 function backendConfigured(): boolean {
@@ -60,7 +69,124 @@ export async function fetchPublishedVerse(
   try {
     const published = await gitaApi.verse(chapter, verse, locale, fetcher);
     if (published.chapter !== chapter || published.verse !== verse || published.language !== locale) return null;
-    return published;
+    return {
+      chapter: published.chapter,
+      verse: published.verse,
+      sanskrit: published.sanskrit,
+      transliteration: published.transliteration,
+      translation: null,
+      language: published.language,
+      source: null
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchPublishedTranslation(
+  chapter: number,
+  verse: number,
+  locale: Locale,
+  fetcher: typeof fetch
+): Promise<ApiPublishedTranslation | null> {
+  if (!backendConfigured()) return null;
+  try {
+    const translation = await gitaApi.translation(chapter, verse, locale, fetcher);
+    return translation.chapter === chapter && translation.verse === verse && translation.language === locale
+      ? translation
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchPublishedWordMeanings(
+  chapter: number,
+  verse: number,
+  locale: Locale,
+  fetcher: typeof fetch
+): Promise<ApiPublishedWordMeaningSet | null> {
+  if (!backendConfigured()) return null;
+  try {
+    const meanings = await gitaApi.wordMeanings(chapter, verse, locale, fetcher);
+    return meanings.chapter === chapter && meanings.verse === verse && meanings.language === locale
+      ? meanings
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchPublishedExplanation(
+  chapter: number,
+  verse: number,
+  locale: Locale,
+  fetcher: typeof fetch
+): Promise<ApiPublishedExplanation | null> {
+  if (!backendConfigured()) return null;
+  try {
+    const explanation = await gitaApi.explanation(chapter, verse, locale, fetcher);
+    return explanation.chapter === chapter && explanation.verse === verse && explanation.language === locale
+      ? explanation
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchPublishedVerseTranslationLanguages(
+  chapter: number,
+  verse: number,
+  fetcher: typeof fetch
+): Promise<Locale[]> {
+  if (!backendConfigured()) return [];
+  try {
+    const response = await gitaApi.verseTranslations(chapter, verse, fetcher);
+    const available = new Set(response.items
+      .filter((item) => item.chapter === chapter && item.verse === verse && SUPPORTED_LOCALES.includes(item.language))
+      .map((item) => item.language));
+    return SUPPORTED_LOCALES.filter((language) => available.has(language));
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchPublishedChapterTranslation(
+  number: number,
+  locale: Locale,
+  fetcher: typeof fetch
+): Promise<ApiPublishedChapterTranslation | null> {
+  if (!backendConfigured()) return null;
+  try {
+    const translation = await gitaApi.chapterTranslation(number, locale, fetcher);
+    return translation.chapter === number && translation.language === locale ? translation : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchLanguageCompleteness(
+  fetcher: typeof fetch
+): Promise<ApiLanguageCompleteness[] | null> {
+  if (!backendConfigured()) return null;
+  try {
+    const response = await gitaApi.languageCompleteness(fetcher);
+    const byLanguage = new Map(response.items.map((item) => [item.languageCode, item] as const));
+    return SUPPORTED_LOCALES.flatMap((language) => {
+      const item = byLanguage.get(language);
+      const hasCoherentCounts = item && Number.isInteger(item.totalVerses) && item.totalVerses > 0
+        && Number.isInteger(item.publishedVerses) && item.publishedVerses >= 0
+        && item.publishedVerses <= item.totalVerses;
+      const hasCoherentCoverage = item && Number.isFinite(item.wordMeaningCoverage)
+        && item.wordMeaningCoverage >= 0 && item.wordMeaningCoverage <= 100
+        && Number.isFinite(item.explanationCoverage)
+        && item.explanationCoverage >= 0 && item.explanationCoverage <= 100;
+      const hasLocalizedNames = item && typeof item.name === 'string' && item.name.trim().length > 0
+        && typeof item.nativeName === 'string' && item.nativeName.trim().length > 0;
+      return item && item.languageCode === language && hasCoherentCounts && hasCoherentCoverage && hasLocalizedNames
+        ? [item]
+        : [];
+    });
   } catch {
     return null;
   }
@@ -83,12 +209,18 @@ export async function fetchPublishedSearchResults(
           : item.title,
         description: item.type === 'verse'
           ? translate(locale, 'wisdom.referenceNote')
-          : item.description?.trim() || translate(locale, item.type === 'chapter' ? 'ui.summaryPending' : 'ui.contentUnavailable'),
+          : item.type === 'verse_explanation' && item.author
+            ? `${translate(locale, 'ui.author')}: ${item.author}`
+            : item.description?.trim() || translate(locale, item.type === 'chapter' ? 'ui.summaryPending' : 'ui.contentUnavailable'),
         href: item.href,
         reference: item.reference,
-        titleLanguage: item.type === 'chapter' && locale !== 'en' ? 'sa' : locale,
-        descriptionLanguage: locale,
-        contentPublished: item.type === 'verse'
+        titleLanguage: item.titleLanguage ?? (item.type === 'chapter' && locale !== 'en' ? 'sa' : locale),
+        descriptionLanguage: item.descriptionLanguage ?? locale,
+        translator: item.translator,
+        author: item.author,
+        source: item.source,
+        license: item.license,
+        contentPublished: item.type === 'verse' || item.type === 'word_meaning' || item.type === 'verse_explanation'
       }));
   } catch {
     return null;

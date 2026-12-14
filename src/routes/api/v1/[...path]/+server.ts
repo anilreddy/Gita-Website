@@ -1,6 +1,10 @@
 import type { RequestHandler } from '@sveltejs/kit';
 
-const allowedPath = /^(?:health|ready|languages|chapters(?:\/(?:[1-9]|1[0-8])(?:\/verses)?)?|verses\/(?:[1-9]|1[0-8])\/\d{1,3}|wisdom\/topics|daily-wisdom|search|content\/manifest)$/;
+const chapterPath = '(?:[1-9]|1[0-8])';
+const localePath = '(?:en|te|hi|kn|ta|ml)';
+const allowedPath = new RegExp(
+  `^(?:health|ready|languages(?:/completeness|/${localePath}/completeness)?|chapters(?:/${chapterPath}(?:/verses(?:/\\d{1,3}/(?:translations(?:/${localePath})?|word-meanings/${localePath}|explanations/${localePath}))?|/translations/${localePath})?)?|verses/${chapterPath}/\\d{1,3}|wisdom/topics|daily-wisdom|search|content/manifest)$`
+);
 const fallbackApiOrigin = 'http://127.0.0.1:8080';
 
 export const GET: RequestHandler = async ({ params, url }) => {

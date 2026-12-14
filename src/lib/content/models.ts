@@ -12,13 +12,17 @@ export interface PublishedVerse {
 }
 
 export interface SearchResult {
-  type: 'chapter' | 'topic' | 'verse';
+  type: 'chapter' | 'topic' | 'verse' | 'word_meaning' | 'verse_explanation';
   title: string;
   description: string;
   href: string;
   reference?: string;
   titleLanguage?: string;
   descriptionLanguage?: string;
+  translator?: string;
+  author?: string;
+  source?: string;
+  license?: string;
   contentPublished: boolean;
 }
 

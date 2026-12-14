@@ -30,7 +30,7 @@
       <nav class="chapter-nav" aria-label={translate(locale, 'ui.chapterNavigation')}><h2>{translate(locale, 'ui.chapters')}</h2>{#each chapters as item (item.number)}<a class:current={item.number === chapter.number} aria-current={item.number === chapter.number ? 'page' : undefined} href={localizePath(locale, `/gita/chapter-${item.number}`)}><span>{String(item.number).padStart(2, '0')}</span><span lang="sa">{item.sanskritTitle}</span></a>{/each}</nav>
     </aside>
     <article class="chapter-main">
-      <ChapterSummary {chapter} {locale} />
+      <ChapterSummary {chapter} {locale} publishedTranslation={data.chapterTranslation} />
       <div class="chapter-notice"><span aria-hidden="true">✦</span><p>{translate(locale, 'ui.contentPending')}</p></div>
       <section class="verse-section" aria-labelledby="verse-list-title">
         <div class="verse-heading"><div><p class="eyebrow">{translate(locale, 'ui.chapter')} {chapter.number}</p><h2 id="verse-list-title">{translate(locale, 'ui.verses')}</h2></div><span class="verse-count">{chapter.verseCount} {translate(locale, 'ui.verses')}</span></div>

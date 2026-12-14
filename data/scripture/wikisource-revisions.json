@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "title": "भगवद्गीता — Sanskrit Wikisource",
+    "url": "https://sa.wikisource.org/wiki/भगवद्गीता",
+    "rootRevision": 407843,
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Sanskrit Wikisource contributors, Bhagavad Gita (भगवद्गीता); retain chapter revision IDs, retrieval date, licence link, and change notice."
+  },
+  "canonicalVerseCounts": [
+    47,
+    72,
+    43,
+    42,
+    29,
+    47,
+    30,
+    28,
+    34,
+    42,
+    55,
+    20,
+    34,
+    27,
+    20,
+    24,
+    28,
+    78
+  ],
+  "chapters": [
+    {
+      "chapter": 1,
+      "title": "अर्जुनविषादयोगः",
+      "revision": 343151,
+      "page": "भगवद्गीता/अर्जुनविषादयोगः"
+    },
+    {
+      "chapter": 2,
+      "title": "सांख्ययोगः",
+      "revision": 408369,
+      "page": "भगवद्गीता/सांख्ययोगः"
+    },
+    {
+      "chapter": 3,
+      "title": "कर्मयोगः",
+      "revision": 216838,
+      "page": "भगवद्गीता/कर्मयोगः"
+    },
+    {
+      "chapter": 4,
+      "title": "ज्ञानकर्मसंन्यासयोगः",
+      "revision": 335464,
+      "page": "भगवद्गीता/ज्ञानकर्मसंन्यासयोगः"
+    },
+    {
+      "chapter": 5,
+      "title": "कर्मसंन्यासयोगः",
+      "revision": 413698,
+      "page": "भगवद्गीता/कर्मसंन्यासयोगः"
+    },
+    {
+      "chapter": 6,
+      "title": "आत्मसंयमयोगः",
+      "revision": 216842,
+      "page": "भगवद्गीता/आत्मसंयमयोगः"
+    },
+    {
+      "chapter": 7,
+      "title": "ज्ञानविज्ञानयोगः",
+      "revision": 416795,
+      "page": "भगवद्गीता/ज्ञानविज्ञानयोगः"
+    },
+    {
+      "chapter": 8,
+      "title": "अक्षरब्रह्मयोगः",
+      "revision": 417779,
+      "page": "भगवद्गीता/अक्षरब्रह्मयोगः"
+    },
+    {
+      "chapter": 9,
+      "title": "राजविद्याराजगुह्ययोगः",
+      "revision": 334069,
+      "page": "भगवद्गीता/राजविद्याराजगुह्ययोगः"
+    },
+    {
+      "chapter": 10,
+      "title": "विभूतियोगः",
+      "revision": 333448,
+      "page": "भगवद्गीता/विभूतियोगः"
+    },
+    {
+      "chapter": 11,
+      "title": "विश्वरूपदर्शनयोगः",
+      "revision": 333355,
+      "page": "भगवद्गीता/विश्वरूपदर्शनयोगः"
+    },
+    {
+      "chapter": 12,
+      "title": "भक्तियोगः",
+      "revision": 333675,
+      "page": "भगवद्गीता/भक्तियोगः"
+    },
+    {
+      "chapter": 13,
+      "title": "क्षेत्रक्षेत्रज्ञविभागयोगः",
+      "revision": 216831,
+      "page": "भगवद्गीता/क्षेत्रक्षेत्रज्ञविभागयोगः"
+    },
+    {
+      "chapter": 14,
+      "title": "गुणत्रयविभागयोगः",
+      "revision": 333879,
+      "page": "भगवद्गीता/गुणत्रयविभागयोगः"
+    },
+    {
+      "chapter": 15,
+      "title": "पुरुषोत्तमयोगः",
+      "revision": 371660,
+      "page": "भगवद्गीता/पुरुषोत्तमयोगः"
+    },
+    {
+      "chapter": 16,
+      "title": "दैवासुरसंपद्विभागयोगः",
+      "revision": 216848,
+      "page": "भगवद्गीता/दैवासुरसंपद्विभागयोगः"
+    },
+    {
+      "chapter": 17,
+      "title": "श्रद्धात्रयविभागयोगः",
+      "revision": 216849,
+      "page": "भगवद्गीता/श्रद्धात्रयविभागयोगः"
+    },
+    {
+      "chapter": 18,
+      "title": "मोक्षसंन्यासयोगः",
+      "revision": 216850,
+      "page": "भगवद्गीता/मोक्षसंन्यासयोगः"
+    }
+  ]
+}

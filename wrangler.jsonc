@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "gita-wisdom-website",
+  "name": "gita-website",
   "compatibility_date": "2026-12-14",
   "compatibility_flags": ["nodejs_compat"],
   "observability": {

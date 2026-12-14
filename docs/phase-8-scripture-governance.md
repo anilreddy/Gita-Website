@@ -12,6 +12,17 @@ The repository already contains PostgreSQL source, edition, import, verse-revisi
 
 The missing operational surface is the source/edition and Sanskrit verification workflow. The wisdom editorial UI is not a substitute for this workflow.
 
+## Implementation status — 2026-12-14
+
+**Phase 8.1 backend registry slice committed to `main`:**
+- Authenticated editorial routes now list and register scripture sources and editions, and record separate rights and edition review decisions.
+- New source and edition registrations are always pending; edition registration requires an already rights-approved source.
+- Rights and edition review require the scriptural-reviewer role (or administrator through the existing role model), a different actor from the registrant, and non-empty rationale/evidence. Edition decisions also require a method.
+- The implementation uses the existing immutable provenance tables and database audit triggers; provenance metadata is not edited in place.
+- Added store validation tests for HTTPS provenance URLs, pinned source revision, and IAST metadata.
+
+**Not yet implemented:** Phase 8.2 concordance/verse verification, Phase 8.3 localized editorial dashboard, Phase 8.4 reports and full authorization/integration/Playwright validation. No source rights or edition decisions have been made by this code change, and no scripture has been imported or published.
+
 ## Phase 8.1 — Source and edition registry
 
 - List and inspect registered sources and editions, including provenance, immutable source revision, retrieval date, digest, license, attribution, rights evidence, and review state.

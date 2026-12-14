@@ -56,7 +56,7 @@ func run(logger *slog.Logger) error {
 
 	server := &http.Server{
 		Addr:              cfg.Address,
-		Handler:           httpapi.NewRouter(repository, logger, cfg.AllowedOrigins),
+		Handler:           httpapi.NewRouter(repository, logger, cfg.AllowedOrigins, cfg.AdminAPIToken),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      20 * time.Second,

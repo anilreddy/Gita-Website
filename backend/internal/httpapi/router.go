@@ -12,11 +12,11 @@ import (
 	"github.com/go-chi/cors"
 )
 
-func NewRouter(repo content.Repository, logger *slog.Logger, allowedOrigins []string) http.Handler {
+func NewRouter(repo content.Repository, logger *slog.Logger, allowedOrigins []string, adminToken string) http.Handler {
 	if logger == nil {
 		logger = slog.Default()
 	}
-	h := &handler{repo: repo, logger: logger}
+	h := &handler{repo: repo, logger: logger, adminToken: adminToken}
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
 	r.Use(middleware.RealIP)
@@ -28,8 +28,8 @@ func NewRouter(repo content.Repository, logger *slog.Logger, allowedOrigins []st
 	if len(allowedOrigins) > 0 {
 		r.Use(cors.Handler(cors.Options{
 			AllowedOrigins:   allowedOrigins,
-			AllowedMethods:   []string{http.MethodGet, http.MethodOptions},
-			AllowedHeaders:   []string{"Accept", "Content-Type", "X-Request-ID"},
+			AllowedMethods:   []string{http.MethodGet, http.MethodPost, http.MethodOptions},
+			AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "X-Admin-Actor", "X-Request-ID"},
 			MaxAge:           300,
 			AllowCredentials: false,
 		}))
@@ -47,6 +47,11 @@ func NewRouter(repo content.Repository, logger *slog.Logger, allowedOrigins []st
 		api.Get("/daily-wisdom", h.dailyWisdom)
 		api.Get("/search", h.search)
 		api.Get("/content/manifest", h.manifest)
+		api.Get("/scripture/edition", h.scriptureEdition)
+		api.Get("/scripture/offline-bundle", h.offlineScriptureBundle)
+		api.Post("/admin/scripture/validate", h.adminValidateScripture)
+		api.Post("/admin/scripture/imports", h.adminStageScriptureImport)
+		api.Get("/admin/scripture/integrity", h.adminScriptureIntegrity)
 	})
 	return r
 }
@@ -57,8 +62,8 @@ func requestBounds(next http.Handler) http.Handler {
 			writeError(w, r, http.StatusRequestURITooLong, "request_uri_too_long", "The request URL is too long.")
 			return
 		}
-		if r.Method != http.MethodGet && r.Method != http.MethodOptions {
-			writeError(w, r, http.StatusMethodNotAllowed, "method_not_allowed", "This endpoint supports read-only requests.")
+		if r.Method != http.MethodGet && r.Method != http.MethodPost && r.Method != http.MethodOptions {
+			writeError(w, r, http.StatusMethodNotAllowed, "method_not_allowed", "Only reads and protected administrative POST requests are supported.")
 			return
 		}
 		next.ServeHTTP(w, r)

@@ -6,6 +6,8 @@ A responsive, multilingual Bhagavad Gita reading and learning experience, with a
 
 The catalog includes metadata for all 18 chapters and 700 verse references. No verse text, translations, commentary, or daily-wisdom selections have been seeded: scripture-facing views intentionally show a pending-content state until material is reviewed and approved for publication. The frontend can use published API content when configured and retains safe local fallbacks when it is unavailable.
 
+Phase 2 adds a strict bundle validator, unpublished provenance-aware staging importer, rights/editorial publication gates, protected administration endpoints, and integrity reporting. Bundle validation checks structure; it does not prove license rights or textual correctness. The source/edition review and blocked publication decision are recorded in [`docs/scripture-source-review.md`](docs/scripture-source-review.md). The `scripture-import` CLI validates without a database; its `stage` and `report` commands require `DATABASE_URL`. Protected API imports require a server-side `ADMIN_API_TOKEN`. Only stage a bundle after its exact source and edition are identified and their evidence has been reviewed; staging still records rights approval and verse verification as pending until separate audited decisions, and never publishes. **No corpus is currently approved, so do not stage Gita text yet.**
+
 ## Features
 
 - Localized routes and interface copy for English, Telugu, Hindi, Kannada, Tamil, and Malayalam.

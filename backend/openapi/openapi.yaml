@@ -1,10 +1,12 @@
 openapi: 3.1.0
 info:
   title: GITA Content API
-  version: 1.0.0
+  version: 1.1.0
   description: >-
-    Read-only API for reviewed Gita content and editorial discovery metadata.
-    Verse text and translations are returned only when their individual publication status is published.
+    Public reads return only scripture and editorial content that satisfies the source-rights,
+    edition-verification, per-record review, and publication gates. Protected administrative
+    endpoints validate and stage a provenance-rich Sanskrit bundle; staging never approves rights,
+    verifies text, or publishes content. Structural validation is not legal or textual proof.
 servers:
   - url: /api/v1
     description: Same-origin API proxy or API service base path
@@ -107,8 +109,82 @@ paths:
     get:
       summary: Published-content and offline availability manifest
       responses:
-        '200': { description: Current counts; downloadable content remains false until an approved edition is packaged., content: { application/json: { schema: { $ref: '#/components/schemas/ContentManifest' } } } }
+        '200': { description: Current rights-gated counts and optional published edition metadata., content: { application/json: { schema: { $ref: '#/components/schemas/ContentManifest' } } } }
+        '503': { $ref: '#/components/responses/Error' }
+  /scripture/edition:
+    get:
+      summary: Get the currently published scripture edition and source citation
+      responses:
+        '200': { description: Approved source and verified edition metadata., content: { application/json: { schema: { $ref: '#/components/schemas/ScriptureEdition' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /scripture/offline-bundle:
+    get:
+      summary: Download the complete published Sanskrit bundle for offline reading
+      description: Available only when all 700 canonical references have approved rights, verified edition metadata, and verified verse revisions. Responses are non-cacheable.
+      responses:
+        '200': { description: Complete verified bundle with per-verse provenance., content: { application/json: { schema: { $ref: '#/components/schemas/OfflineScriptureBundle' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /admin/scripture/validate:
+    post:
+      summary: Structurally validate a Sanskrit-only 700-reference bundle
+      description: Requires the server-side ADMIN_API_TOKEN. Validation checks bundle structure only and cannot approve rights, verify a textual witness, or publish content.
+      security: [{ ScriptureAdmin: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ScriptureBundle' }
+      responses:
+        '200': { description: Bundle passed structural validation., content: { application/json: { schema: { $ref: '#/components/schemas/ScriptureValidationReport' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '422': { description: Bundle failed structural validation., content: { application/json: { schema: { $ref: '#/components/schemas/ScriptureValidationReport' } } } }
+        '503': { $ref: '#/components/responses/Error' }
+  /admin/scripture/imports:
+    post:
+      summary: Stage a structurally valid bundle as unpublished revisions
+      description: Requires the server-side ADMIN_API_TOKEN. The actor header is an operator-supplied audit label, not an independently authenticated identity. Staging never approves rights, verifies text, or publishes.
+      security: [{ ScriptureAdmin: [] }]
+      parameters:
+        - name: X-Admin-Actor
+          in: header
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ScriptureBundle' }
+      responses:
+        '201': { description: New unpublished staging import., content: { application/json: { schema: { $ref: '#/components/schemas/ScriptureStageResult' } } } }
+        '200': { description: Idempotent result for an already staged bundle., content: { application/json: { schema: { $ref: '#/components/schemas/ScriptureStageResult' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '422': { description: Bundle failed structural validation., content: { application/json: { schema: { $ref: '#/components/schemas/ScriptureValidationReport' } } } }
+        '503': { $ref: '#/components/responses/Error' }
+  /admin/scripture/integrity:
+    get:
+      summary: Report import coverage, review gates, and publication state
+      security: [{ ScriptureAdmin: [] }]
+      parameters:
+        - name: importId
+          in: query
+          required: false
+          schema: { type: integer, format: int64, minimum: 1 }
+      responses:
+        '200': { description: Structural coverage and review-gate status; not independent legal or textual proof., content: { application/json: { schema: { $ref: '#/components/schemas/ScriptureIntegrityReport' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
 components:
+  securitySchemes:
+    ScriptureAdmin:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
   parameters:
     Locale:
       name: locale
@@ -161,7 +237,8 @@ components:
         transliteration: { type: string }
         translation: { type: string, description: Null/omitted when no published translation exists for the requested locale. }
         language: { type: string, enum: [en, te, hi, kn, ta, ml] }
-        source: { type: string }
+        source: { type: string, description: Optional translation source name. }
+        provenance: { $ref: '#/components/schemas/VerseProvenance' }
       required: [chapter, verse, sanskrit, language]
     VerseList:
       type: object
@@ -214,8 +291,192 @@ components:
         schemaVersion: { type: integer }
         publishedVerses: { type: integer }
         publishedTranslations: { type: object, additionalProperties: { type: integer } }
+        scriptureEdition: { $ref: '#/components/schemas/ScriptureEdition' }
         downloadable: { type: boolean }
       required: [schemaVersion, publishedVerses, publishedTranslations, downloadable]
+    ScriptureSource:
+      type: object
+      properties:
+        title: { type: string }
+        url: { type: string, format: uri, pattern: '^https://' }
+        publisher: { type: string }
+        authors: { type: array, items: { type: string } }
+        citation: { type: string }
+        license: { type: string }
+        licenseUrl: { type: string, format: uri, pattern: '^https://' }
+        attribution: { type: string }
+      required: [title, url, publisher, authors, citation, license, attribution]
+    ScriptureEdition:
+      type: object
+      properties:
+        slug: { type: string }
+        title: { type: string }
+        editionStatement: { type: string }
+        publisher: { type: string }
+        publicationYear: { type: integer }
+        reference: { type: string }
+        referenceUrl: { type: string, format: uri, pattern: '^https://' }
+        sourceRevision: { type: string }
+        textualBasis: { type: string }
+        numberingConvention: { type: string }
+        transliterationScheme: { const: IAST }
+        source: { $ref: '#/components/schemas/ScriptureSource' }
+      required: [slug, title, editionStatement, publisher, reference, sourceRevision, textualBasis, numberingConvention, transliterationScheme, source]
+    VerseProvenance:
+      type: object
+      properties:
+        edition: { $ref: '#/components/schemas/ScriptureEdition' }
+        sourceReference: { type: string }
+        verificationMethod: { type: string }
+        verifiedBy: { type: string }
+        verifiedAt: { type: string, format: date-time }
+      required: [edition, verificationMethod, verifiedBy, verifiedAt]
+    ScriptureOfflineVerse:
+      type: object
+      additionalProperties: false
+      properties:
+        chapter: { type: integer }
+        verse: { type: integer }
+        sanskrit: { type: string }
+        transliteration: { type: string, description: IAST transliteration. }
+        provenance: { $ref: '#/components/schemas/VerseProvenance' }
+      required: [chapter, verse, sanskrit, transliteration, provenance]
+    OfflineScriptureBundle:
+      type: object
+      properties:
+        schemaVersion: { const: 1 }
+        edition: { $ref: '#/components/schemas/ScriptureEdition' }
+        items: { type: array, minItems: 700, maxItems: 700, items: { $ref: '#/components/schemas/ScriptureOfflineVerse' } }
+      required: [schemaVersion, edition, items]
+    ScriptureBundle:
+      type: object
+      additionalProperties: false
+      properties:
+        schemaVersion: { const: 1 }
+        source: { $ref: '#/components/schemas/ScriptureBundleSource' }
+        edition: { $ref: '#/components/schemas/ScriptureBundleEdition' }
+        verification: { $ref: '#/components/schemas/ScriptureVerificationClaim' }
+        verses: { type: array, minItems: 700, maxItems: 700, items: { $ref: '#/components/schemas/ScriptureBundleVerse' } }
+      required: [schemaVersion, source, edition, verification, verses]
+    ScriptureBundleSource:
+      type: object
+      additionalProperties: false
+      properties:
+        slug: { type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$' }
+        title: { type: string, minLength: 1 }
+        url: { type: string, format: uri, pattern: '^https://' }
+        publisher: { type: string, minLength: 1 }
+        authors: { type: array, items: { type: string, minLength: 1 } }
+        citation: { type: string, minLength: 1 }
+        license: { type: string, minLength: 1 }
+        licenseUrl: { type: string, format: uri, pattern: '^https://' }
+        attribution: { type: string, minLength: 1 }
+        rightsEvidence: { type: string, minLength: 1 }
+      required: [slug, title, url, publisher, authors, citation, license, attribution, rightsEvidence]
+    ScriptureBundleEdition:
+      type: object
+      additionalProperties: false
+      properties:
+        slug: { type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$' }
+        title: { type: string, minLength: 1 }
+        editionStatement: { type: string, minLength: 1 }
+        publisher: { type: string, minLength: 1 }
+        publicationYear: { type: integer, minimum: 0 }
+        reference: { type: string, minLength: 1 }
+        referenceUrl: { type: string, format: uri, pattern: '^https://' }
+        sourceRevision: { type: string, minLength: 1 }
+        textualBasis: { type: string, minLength: 1 }
+        numberingConvention: { type: string, minLength: 1 }
+        transliterationScheme: { const: IAST }
+      required: [slug, title, editionStatement, publisher, reference, sourceRevision, textualBasis, numberingConvention, transliterationScheme]
+    ScriptureVerificationClaim:
+      type: object
+      additionalProperties: false
+      properties:
+        method: { type: string, minLength: 1 }
+        claimedVerifier: { type: string, minLength: 1 }
+        claimedVerifiedAt: { type: string, format: date-time }
+        evidenceReference: { type: string, minLength: 1 }
+        reportSha256: { type: string, pattern: '^[a-f0-9]{64}$' }
+      required: [method, claimedVerifier, claimedVerifiedAt, evidenceReference]
+    ScriptureBundleVerse:
+      type: object
+      additionalProperties: false
+      properties:
+        chapter: { type: integer, minimum: 1, maximum: 18 }
+        verse: { type: integer, minimum: 1, maximum: 100 }
+        devanagari: { type: string, minLength: 1 }
+        roman: { type: string, minLength: 1 }
+        sourceReference: { type: string }
+      required: [chapter, verse, devanagari, roman]
+    BundleReference:
+      type: object
+      properties:
+        chapter: { type: integer }
+        verse: { type: integer }
+      required: [chapter, verse]
+    ScriptureChapterCoverage:
+      type: object
+      properties:
+        chapter: { type: integer }
+        expected: { type: integer }
+        received: { type: integer }
+        missing: { type: integer }
+      required: [chapter, expected, received, missing]
+    ScriptureValidationReport:
+      type: object
+      properties:
+        valid: { type: boolean }
+        expectedReferences: { type: integer, const: 700 }
+        receivedRecords: { type: integer }
+        uniqueReferences: { type: integer }
+        chapterCoverage: { type: array, items: { $ref: '#/components/schemas/ScriptureChapterCoverage' } }
+        missingReferences: { type: array, items: { $ref: '#/components/schemas/BundleReference' } }
+        duplicateReferences: { type: array, items: { $ref: '#/components/schemas/BundleReference' } }
+        invalidReferences: { type: array, items: { $ref: '#/components/schemas/BundleReference' } }
+        emptyText: { type: array, items: { $ref: '#/components/schemas/BundleReference' } }
+        nonNfcText: { type: array, items: { $ref: '#/components/schemas/BundleReference' } }
+        missingDevanagari: { type: array, items: { $ref: '#/components/schemas/BundleReference' } }
+        invalidDevanagari: { type: array, items: { $ref: '#/components/schemas/BundleReference' } }
+        invalidRoman: { type: array, items: { $ref: '#/components/schemas/BundleReference' } }
+        errors: { type: array, items: { type: string } }
+      required: [valid, expectedReferences, receivedRecords, uniqueReferences, chapterCoverage]
+    ScriptureStageResult:
+      type: object
+      properties:
+        importId: { type: integer, format: int64 }
+        bundleSha256: { type: string, pattern: '^[a-f0-9]{64}$' }
+        recordCount: { type: integer }
+        status: { type: string, enum: [staged, validated, rejected] }
+        alreadyStaged: { type: boolean }
+        published: { type: boolean, const: false }
+      required: [importId, bundleSha256, recordCount, status, alreadyStaged, published]
+    ScriptureChapterIntegrity:
+      type: object
+      properties:
+        chapter: { type: integer }
+        expected: { type: integer }
+        received: { type: integer }
+        missing: { type: integer }
+      required: [chapter, expected, received, missing]
+    ScriptureIntegrityReport:
+      type: object
+      properties:
+        status: { type: string, enum: [no_import, blocked, rejected, incomplete_import, ready_for_review, published] }
+        importId: { type: integer, format: int64 }
+        editionSlug: { type: string }
+        importStatus: { type: string, enum: [staged, validated, rejected] }
+        editionVerified: { type: boolean }
+        expectedReferences: { type: integer, const: 700 }
+        receivedRecords: { type: integer }
+        uniqueReferences: { type: integer }
+        publishedReferences: { type: integer }
+        unverifiedRecords: { type: integer }
+        rightsApproved: { type: boolean }
+        missingReferences: { type: array, items: { $ref: '#/components/schemas/BundleReference' } }
+        chapterCoverage: { type: array, items: { $ref: '#/components/schemas/ScriptureChapterIntegrity' } }
+        startedAt: { type: string, format: date-time }
+      required: [status, expectedReferences, receivedRecords, uniqueReferences, publishedReferences, unverifiedRecords, rightsApproved, missingReferences, chapterCoverage]
     Error:
       type: object
       properties:

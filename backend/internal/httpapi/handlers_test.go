@@ -56,7 +56,7 @@ func (s stubRepository) ContentManifest(context.Context) (content.Manifest, erro
 
 func testRouter(repo content.Repository) http.Handler {
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-	return NewRouter(repo, logger, nil)
+	return NewRouter(repo, logger, nil, "test-admin-token")
 }
 
 func TestHealthWorksWithoutDatabase(t *testing.T) {

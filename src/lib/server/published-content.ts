@@ -22,10 +22,11 @@ export async function fetchPublishedDailyWisdom(
   locale: Locale,
   fetcher: typeof fetch,
   bindings?: RuntimeBindings,
+  date?: string,
 ): Promise<DailyWisdomSelection | null> {
   if (!backendConfigured(bindings)) return null;
   try {
-    const selection = await gitaApi.dailyWisdom(locale, fetcher);
+    const selection = await gitaApi.dailyWisdom(locale, fetcher, date);
     if (selection.language !== locale) return null;
     return selection;
   } catch {

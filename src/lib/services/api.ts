@@ -338,9 +338,9 @@ export const gitaApi = {
       `chapters/${chapter}/verses/${verse}/explanations/${encodeURIComponent(locale)}`,
       fetcher,
     ),
-  dailyWisdom: (locale: Locale, fetcher?: typeof fetch) =>
+  dailyWisdom: (locale: Locale, fetcher?: typeof fetch, date?: string) =>
     request<DailyWisdomSelection>(
-      `daily-wisdom?locale=${encodeURIComponent(locale)}`,
+      `daily-wisdom?locale=${encodeURIComponent(locale)}${date ? `&date=${encodeURIComponent(date)}` : ''}`,
       fetcher,
     ),
   wisdomCategories: (locale: Locale, fetcher?: typeof fetch) =>

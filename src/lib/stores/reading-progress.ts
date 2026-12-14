@@ -40,7 +40,7 @@ export function markChapterVisited(chapter: number): void {
   if (!Number.isInteger(chapter) || chapter < 1 || chapter > 18) return;
   readChapters.update((current) => {
     const next = [...new Set([...current, chapter])].sort((a, b) => a - b);
-    if (browser) localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    if (browser) safeSetItem(STORAGE_KEY, JSON.stringify(next));
     return next;
   });
   recordRecentlyViewed({ chapter });
@@ -53,15 +53,15 @@ export function markVerseVisited(chapter: number, verse: number): void {
 
 export function clearRecentlyViewed(): void {
   recentlyViewed.set([]);
-  if (browser) localStorage.removeItem(RECENT_KEY);
+  if (browser) safeRemoveItem(RECENT_KEY);
 }
 
 export function clearReadingProgress(): void {
   readChapters.set([]);
   recentlyViewed.set([]);
   if (browser) {
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(RECENT_KEY);
+    safeRemoveItem(STORAGE_KEY);
+    safeRemoveItem(RECENT_KEY);
   }
 }
 
@@ -84,8 +84,8 @@ export function importReadingProgress(value: unknown): boolean {
   readChapters.set(chapters);
   recentlyViewed.set(recent);
   if (browser) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(chapters));
-    localStorage.setItem(RECENT_KEY, JSON.stringify(recent));
+    safeSetItem(STORAGE_KEY, JSON.stringify(chapters));
+    safeSetItem(RECENT_KEY, JSON.stringify(recent));
   }
   return true;
 }
@@ -95,7 +95,7 @@ function recordRecentlyViewed(reference: Omit<RecentReference, 'viewedAt'>): voi
   recentlyViewed.update((current) => {
     const key = (value: RecentReference) => `${value.chapter}:${value.verse ?? ''}`;
     const next = [item, ...current.filter((value) => key(value) !== key(item))].slice(0, MAX_RECENT);
-    if (browser) localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+    if (browser) safeSetItem(RECENT_KEY, JSON.stringify(next));
     return next;
   });
 }
@@ -111,4 +111,12 @@ function isRecentReference(value: unknown): value is RecentReference {
 function isValidReference(chapter: number, verse: number): boolean {
   return Number.isInteger(chapter) && chapter >= 1 && chapter <= 18 &&
     Number.isInteger(verse) && verse >= 1 && verse <= 100;
+}
+
+function safeSetItem(key: string, value: string): void {
+  try { localStorage.setItem(key, value); } catch { /* Keep the in-memory journey usable when storage is blocked. */ }
+}
+
+function safeRemoveItem(key: string): void {
+  try { localStorage.removeItem(key); } catch { /* Storage may be unavailable in restricted browser contexts. */ }
 }

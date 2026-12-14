@@ -29,6 +29,7 @@
     "@fontsource/noto-sans-malayalam": "^5.3.1",
     "@fontsource/noto-sans-tamil": "^5.3.1",
     "@fontsource/noto-sans-telugu": "^5.3.1",
+    "@fontsource/noto-serif-devanagari": "^5.3.1",
     "@lucide/svelte": "^1.91.0",
     "@sveltejs/kit": "^3.5.2",
     "idb": "^8.0.3",

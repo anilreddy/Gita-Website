@@ -16,6 +16,28 @@ A repository-wide software license, an ancient-work public-domain claim, or a re
 
 ## Findings recorded on 2026-12-14
 
+## Phase 6 source decision — Sanskrit Wikisource
+
+**User-approved starting source:** Sanskrit Wikisource's Bhagavad Gita transcription, pinned to the page revision `oldid=407843` (the page identifies its last edit as 2025-03-24). The source page lists all 18 chapter links and states that the text is available under the Creative Commons Attribution-ShareAlike licence. The project will use **CC BY-SA 4.0** attribution/share-alike handling for this transcription, subject to confirmation of the exact licence version and applicable page-level terms at bundle creation.
+
+- Source page: <https://sa.wikisource.org/wiki/भगवद्गीता>
+- Pinned revision: <https://sa.wikisource.org/w/index.php?title=भगवद्गीता&oldid=407843>
+- Licence: <https://creativecommons.org/licenses/by-sa/4.0/>
+- Attribution to retain: Sanskrit Wikisource contributors; Bhagavad Gita (भगवद्गीता); pinned page revision and each chapter page revision used; retrieval date; CC BY-SA 4.0; link to licence; note any changes.
+- This is a **digital transcription**, not a claim that Wikisource itself is a critical printed edition. The source text remains subject to the same share-alike obligations when adapted. The site's own original translations and explanations must be separately authored and their licence/provenance recorded.
+
+### Conditions before importing or publishing
+
+1. Fetch and pin the revision IDs for all 18 chapter pages; do not rely on the mutable current page.
+2. Extract verse text only (exclude navigation, commentary, page notes, and colophons) while preserving source attribution and exact wording.
+3. Produce a deterministic source-to-canonical concordance for the site's existing 700 references. Explicitly record how the Chapter 13 opening/numbering is represented; never silently discard or renumber a source passage.
+4. Compare the complete 700-reference corpus against an independent textual witness and log every discrepancy. A structural count alone is insufficient.
+5. Run the existing bundle validator and retain its report and SHA-256 digest.
+6. Stage as unpublished content. Rights approval, edition verification, and per-verse editorial verification remain separate audited decisions; no automatic publication.
+
+**Current status:** the user has approved this source as the starting transcription. No verses have yet been fetched, imported, verified, or published by this decision record. The publication gate remains blocked pending the conditions above.
+
+
 ### `gita/gita`
 
 - Repository: <https://github.com/gita/gita>

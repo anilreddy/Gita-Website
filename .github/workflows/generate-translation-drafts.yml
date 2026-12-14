@@ -2,8 +2,14 @@ name: Generate six-language translation drafts
 
 on:
   workflow_dispatch:
+    inputs:
+      resume_from_run_id:
+        description: 'Optional prior run ID containing a partial draft-bundle artifact'
+        required: false
+        type: string
 
 permissions:
+  actions: read
   contents: write
   pull-requests: write
 
@@ -49,9 +55,19 @@ jobs:
         working-directory: backend
         run: go run ./cmd/scripture-import validate --input ../data/scripture/wikisource-700.bundle.json
 
+      - name: Restore a previous partial draft bundle
+        if: inputs.resume_from_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: gita-six-language-translation-draft-review
+          run-id: ${{ inputs.resume_from_run_id }}
+          github-token: ${{ github.token }}
+          path: .
+
       - name: Test translation generation and draft validation
         run: |
-          node --check scripts/generate-translation-drafts.mjs\n          node --test scripts/lib/translation-draft-generator.test.mjs
+          node --check scripts/generate-translation-drafts.mjs
+          node --test scripts/lib/translation-draft-generator.test.mjs
           node --test scripts/lib/translation-draft-audit.test.mjs
 
       - name: Generate or resume all 4,200 translation drafts

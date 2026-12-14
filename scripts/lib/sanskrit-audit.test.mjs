@@ -52,3 +52,12 @@ test('CSV escapes commas, quotes and newlines', () => {
   assert.ok(csv.includes('"श्लोक, ""पाठ"""'));
   assert.ok(csv.includes('"line one\nline two"'));
 });
+
+test('flags source preambles and leading speaker labels retained in verse text', () => {
+  const bundle = fixture();
+  bundle.verses[0].devanagari = 'ॐ श्रीपरमात्मने नमः अथ प्रथमोऽध्यायः धृतराष्ट्र उवाच धर्मक्षेत्रे कुरुक्षेत्रे';
+  bundle.verses[0].roman = 'oṃ śrīparamātmane namaḥ dhṛtarāṣṭra uvāca dharmakṣetre';
+  const report = auditBundle(bundle);
+  assert.ok(report.reviewRows[0].automatedFlags.includes('SOURCE_PREAMBLE_RESIDUE'));
+  assert.ok(report.reviewRows[0].automatedFlags.includes('SPEAKER_LABEL_RESIDUE'));
+});

@@ -16,7 +16,7 @@ The audit writes:
 - sanskrit-audit.json: machine-readable coverage, anomaly flags, limitations, and review totals.
 - sanskrit-verse-review.csv: one row for each canonical reference, with source text, mechanical IAST, anomaly flags, independent-witness fields, reviewer fields, and explicit pending statuses.
 
-The audit fails on incomplete/duplicate canonical coverage. It flags missing script content, missing Latin transliteration, non-NFC text, residual HTML/entities or verse markers, unusual text lengths, duplicate text for human inspection, and all Chapter 13 references for concordance review. A duplicate-text flag is a prompt for inspection, not an automatic claim of error.
+The audit fails on incomplete/duplicate canonical coverage. It flags missing script content, missing Latin transliteration, non-NFC text, residual HTML/entities or verse markers, source preambles or speaker labels accidentally retained in verse text, unusual text lengths, duplicate text for human inspection, and all Chapter 13 references for concordance review. The extractor removes the known chapter-opening invocation, chapter heading, and leading speaker attribution before generating IAST; regression tests protect these boundaries. This cleanup is structural only and does not establish textual accuracy. A duplicate-text flag is a prompt for inspection, not an automatic claim of error.
 
 ## Editorial workflow
 

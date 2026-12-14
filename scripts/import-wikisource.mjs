@@ -7,6 +7,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cleanVerseText } from './lib/wikisource-extract.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const manifest = JSON.parse(await readFile(resolve(root, 'data/scripture/wikisource-revisions.json'), 'utf8'));
@@ -73,7 +74,7 @@ function parseVerse(paragraph, chapter) {
   const markerChapter = Number(toAscii(marker[1]));
   const verse = Number(toAscii(marker[2]));
   if (markerChapter !== chapter || !Number.isInteger(verse)) return null;
-  const devanagari = text.slice(0, marker.index).trim().replace(/[|।॥]+$/u, '').trim();
+  const devanagari = cleanVerseText(text.slice(0, marker.index).trim().replace(/[|।॥]+$/u, '').trim());
   if (!devanagari || !/\p{Script=Devanagari}/u.test(devanagari)) return null;
   return { chapter, verse, devanagari, roman: toIAST(devanagari) };
 }

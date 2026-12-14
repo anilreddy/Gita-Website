@@ -32,6 +32,9 @@ jobs:
       - name: Test Wikisource source-integrity checks
         run: node --test scripts/lib/wikisource-integrity.test.mjs
 
+      - name: Test Wikisource verse text cleanup
+        run: node --test scripts/lib/wikisource-extract.test.mjs
+
       - name: Check extractor JavaScript syntax
         run: node --check scripts/import-wikisource.mjs
 

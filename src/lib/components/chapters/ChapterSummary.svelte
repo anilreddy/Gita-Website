@@ -6,6 +6,7 @@
   import type { ApiPublishedChapterTranslation } from '$lib/services/api';
   import Badge from '$lib/components/ui/Badge.svelte';
   import ContentProvenance from '$lib/components/scripture/ContentProvenance.svelte';
+  import ChapterLearningPreview from './ChapterLearningPreview.svelte';
   export let chapter: Chapter;
   export let locale: Locale;
   export let publishedTranslation: ApiPublishedChapterTranslation | null = null;
@@ -24,6 +25,9 @@
   <p class="sanskrit" lang="sa">{chapter.sanskritTitle}</p>
   <p class="transliteration" lang="sa-Latn">{chapter.transliteration}</p>
   {#if summary}<p class="description" lang={publishedTranslation ? locale : locale === 'en' ? 'en' : undefined}>{summary}</p>{:else}<p class="description" lang={locale}>{translate(locale, 'ui.summaryPending')}</p>{/if}
+  {#if locale === 'en' && !publishedTranslation}
+    <ChapterLearningPreview {chapter} />
+  {/if}
   {#if introduction}
     <h2>{translate(locale, 'ui.introduction')}</h2>
     <p class="description" lang={locale}>{introduction}</p>

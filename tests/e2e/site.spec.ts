@@ -12,6 +12,30 @@ test('homepage renders the cinematic GITA experience and all 18 chapter markers'
   await expect(page.getByText('Publication note:', { exact: false })).toBeVisible();
 });
 
+test.describe('ambient music player', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('announces audio failures and retries the same-origin source', async ({ page }) => {
+    let audioRequests = 0;
+    await page.route('**/audio/flute.mp3', async (route) => {
+      audioRequests += 1;
+      await route.fulfill({ status: 502, contentType: 'text/plain', body: 'audio unavailable' });
+    });
+
+    await page.goto('/en');
+    const playButton = page.getByRole('button', { name: /Play divine flute/ });
+    await playButton.click();
+
+    const errorMessage = page.getByRole('status').filter({ hasText: 'Music could not be loaded.' });
+    await expect(errorMessage).toContainText('Please try again.');
+    await expect(page.getByRole('link', { name: 'Flute: Bansuri.arvind · CC BY-SA 3.0' })).toBeVisible();
+
+    await playButton.click();
+    await expect.poll(() => audioRequests).toBe(2);
+    await expect(errorMessage).toBeVisible();
+  });
+});
+
 test('language switching retains the chapter and verse reference without an English fallback', async ({ page }) => {
   await page.goto('/en/gita/chapter-2/verse-47');
   await page.getByRole('combobox', { name: 'Language' }).selectOption('te');

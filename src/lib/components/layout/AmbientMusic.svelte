@@ -11,8 +11,12 @@
       return;
     }
 
+    const retryingAfterError = playbackError;
+    playbackError = false;
+
     try {
-      playbackError = false;
+      // Reset the media element so a failed source selection can be retried.
+      if (retryingAfterError) audioElement.load();
       await audioElement.play();
     } catch {
       playbackError = true;

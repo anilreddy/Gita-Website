@@ -12,7 +12,7 @@ function bundle() {
   return { edition: { slug: 'primary' }, verses };
 }
 function witnessFrom(primary) {
-  return { witness: { slug: 'test-witness', title: 'Test witness', sourceUrl: 'https://example.org/witness', editionStatement: 'Fixture only', rightsStatus: 'test-only' }, verses: primary.verses.map((row) => ({ ...row })) };
+  return { witness: { slug: 'test-witness', title: 'Test witness', sourceUrl: 'https://example.org/witness', editionStatement: 'Fixture only', publisher: 'Fixture publisher', sourceRevision: 'fixture-revision', textualBasis: 'Synthetic test data', numberingConvention: 'Website canonical 700 references', licenseOrPermission: 'Test fixture only', rightsEvidence: 'Not a real witness; tests only', accessedAt: '2026-12-14T00:00:00Z' }, verses: primary.verses.map((row) => ({ ...row })) };
 }
 
 test('compares all 700 references and leaves every disposition pending', () => {
@@ -31,7 +31,8 @@ test('distinguishes punctuation, orthographic, and textual differences', () => {
   const primary = bundle();
   const witness = witnessFrom(primary);
   witness.verses[0].devanagari = 'धर्मक्षेत्रे, कुरुक्षेत्रे समवेता युयुत्सवः';
-  witness.verses[1].devanagari = 'धर्मक्षेत्रे कुरुक्षेत्रे समवेतां युयुत्सवः';
+  primary.verses[1].devanagari = 'कं';
+  witness.verses[1].devanagari = 'कँ';
   witness.verses[2].devanagari = 'धर्मक्षेत्रे कुरुक्षेत्रे समवेता योद्धारः';
   const report = compareWitnessBundles(primary, witness);
   assert.equal(report.comparisons[0].classification, 'punctuation_or_spacing_only');

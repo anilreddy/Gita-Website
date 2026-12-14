@@ -45,7 +45,8 @@ const sourceFingerprint = {
   sourceLicense: sourceBundle?.source?.license ?? '',
   sourceRevision: sourceBundle?.edition?.sourceRevision ?? sourceBundle?.source?.citation ?? '',
   verses: sourceVerses
-};\nconst sourceHash = createHash('sha256').update(JSON.stringify(sourceFingerprint)).digest('hex');
+};
+const sourceHash = createHash('sha256').update(JSON.stringify(sourceFingerprint)).digest('hex');
 const sourceByReference = new Map();
 for (const verse of sourceVerses) {
   const key = verse.chapter + '.' + verse.verse;

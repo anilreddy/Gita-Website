@@ -11,19 +11,19 @@ type LanguageCompleteness struct {
 	Name                 string     `json:"name"`
 	NativeName           string     `json:"nativeName"`
 	TotalVerses          int        `json:"totalVerses"`
-	TranslatedVerses      int        `json:"translatedVerses"`
-	ReviewedVerses        int        `json:"reviewedVerses"`
-	ApprovedVerses        int        `json:"approvedVerses"`
-	PublishedVerses       int        `json:"publishedVerses"`
-	PendingReviews        int        `json:"pendingReviews"`
-	RejectedVerses        int        `json:"rejectedVerses"`
-	WordMeaningVerses     int        `json:"wordMeaningVerses"`
-	WordMeaningCoverage   float64    `json:"wordMeaningCoverage"`
-	ExplanationVerses     int        `json:"explanationVerses"`
-	ExplanationCoverage   float64    `json:"explanationCoverage"`
-	MissingSourceRecords  int        `json:"missingSourceRecords"`
-	LicensingIssues       int        `json:"licensingIssues"`
-	LastUpdated           *time.Time `json:"lastUpdated,omitempty"`
+	TranslatedVerses     int        `json:"translatedVerses"`
+	ReviewedVerses       int        `json:"reviewedVerses"`
+	ApprovedVerses       int        `json:"approvedVerses"`
+	PublishedVerses      int        `json:"publishedVerses"`
+	PendingReviews       int        `json:"pendingReviews"`
+	RejectedVerses       int        `json:"rejectedVerses"`
+	WordMeaningVerses    int        `json:"wordMeaningVerses"`
+	WordMeaningCoverage  float64    `json:"wordMeaningCoverage"`
+	ExplanationVerses    int        `json:"explanationVerses"`
+	ExplanationCoverage  float64    `json:"explanationCoverage"`
+	MissingSourceRecords int        `json:"missingSourceRecords"`
+	LicensingIssues      int        `json:"licensingIssues"`
+	LastUpdated          *time.Time `json:"lastUpdated,omitempty"`
 }
 
 type ContentSource struct {
@@ -75,44 +75,44 @@ type PublishedWordMeaningSet struct {
 }
 
 type PublishedExplanation struct {
-	ContentID          string        `json:"contentId"`
-	Chapter            int           `json:"chapter"`
-	Verse              int           `json:"verse"`
-	Language           string        `json:"language"`
-	Text               string        `json:"text"`
-	InterpretationType string        `json:"interpretationType"`
-	Version            int           `json:"version"`
-	Author             string        `json:"author"`
-	IsAIAssisted       bool          `json:"isAiAssisted"`
+	ContentID          string         `json:"contentId"`
+	Chapter            int            `json:"chapter"`
+	Verse              int            `json:"verse"`
+	Language           string         `json:"language"`
+	Text               string         `json:"text"`
+	InterpretationType string         `json:"interpretationType"`
+	Version            int            `json:"version"`
+	Author             string         `json:"author"`
+	IsAIAssisted       bool           `json:"isAiAssisted"`
 	Source             *ContentSource `json:"source,omitempty"`
-	Attribution        string        `json:"attribution,omitempty"`
-	PublishedAt        time.Time     `json:"publishedAt"`
+	Attribution        string         `json:"attribution,omitempty"`
+	PublishedAt        time.Time      `json:"publishedAt"`
 }
 
 type PublishedChapterTranslation struct {
-	ContentID          string        `json:"contentId"`
-	Chapter            int           `json:"chapter"`
-	Language           string        `json:"language"`
-	Title              string        `json:"title,omitempty"`
-	Summary            string        `json:"summary"`
-	Introduction       string        `json:"introduction,omitempty"`
-	KeyConcepts        []string      `json:"keyConcepts"`
-	LearningObjectives []string      `json:"learningObjectives"`
-	Version            int           `json:"version"`
-	IsAIAssisted       bool          `json:"isAiAssisted"`
+	ContentID          string         `json:"contentId"`
+	Chapter            int            `json:"chapter"`
+	Language           string         `json:"language"`
+	Title              string         `json:"title,omitempty"`
+	Summary            string         `json:"summary"`
+	Introduction       string         `json:"introduction,omitempty"`
+	KeyConcepts        []string       `json:"keyConcepts"`
+	LearningObjectives []string       `json:"learningObjectives"`
+	Version            int            `json:"version"`
+	IsAIAssisted       bool           `json:"isAiAssisted"`
 	Source             *ContentSource `json:"source,omitempty"`
-	Attribution        string        `json:"attribution,omitempty"`
-	PublishedAt        time.Time     `json:"publishedAt"`
+	Attribution        string         `json:"attribution,omitempty"`
+	PublishedAt        time.Time      `json:"publishedAt"`
 }
 
 type EditorialRole string
 
 const (
-	RoleWriter              EditorialRole = "writer"
-	RoleLanguageReviewer    EditorialRole = "language_reviewer"
-	RoleScripturalReviewer  EditorialRole = "scriptural_reviewer"
-	RolePublisher           EditorialRole = "publisher"
-	RoleAdministrator       EditorialRole = "administrator"
+	RoleWriter             EditorialRole = "writer"
+	RoleLanguageReviewer   EditorialRole = "language_reviewer"
+	RoleScripturalReviewer EditorialRole = "scriptural_reviewer"
+	RolePublisher          EditorialRole = "publisher"
+	RoleAdministrator      EditorialRole = "administrator"
 )
 
 type EditorialIdentity struct {
@@ -134,10 +134,12 @@ func (identity EditorialIdentity) HasRole(role EditorialRole) bool {
 type EditorialContentType string
 
 const (
-	ContentTypeVerseTranslation  EditorialContentType = "verse_translation"
-	ContentTypeWordMeanings      EditorialContentType = "word_meanings"
-	ContentTypeVerseExplanation  EditorialContentType = "verse_explanation"
+	ContentTypeVerseTranslation   EditorialContentType = "verse_translation"
+	ContentTypeWordMeanings       EditorialContentType = "word_meanings"
+	ContentTypeVerseExplanation   EditorialContentType = "verse_explanation"
 	ContentTypeChapterTranslation EditorialContentType = "chapter_translation"
+	ContentTypeWisdomCategory     EditorialContentType = "wisdom_category"
+	ContentTypeWisdomTopic        EditorialContentType = "wisdom_topic"
 )
 
 type EditorialStatus string
@@ -150,8 +152,8 @@ const (
 	EditorialApproved          EditorialStatus = "approved"
 	EditorialPublished         EditorialStatus = "published"
 	EditorialRejected          EditorialStatus = "rejected"
-	EditorialArchived         EditorialStatus = "archived"
-	EditorialUnpublished      EditorialStatus = "unpublished"
+	EditorialArchived          EditorialStatus = "archived"
+	EditorialUnpublished       EditorialStatus = "unpublished"
 )
 
 type EditorialReviewInput struct {
@@ -168,22 +170,37 @@ type WordMeaningDraft struct {
 	ContextualNotes  string `json:"contextualNotes"`
 }
 
+type WisdomReferenceDraft struct {
+	Chapter             int    `json:"chapter"`
+	Verse               int    `json:"verse"`
+	CanonicalRevisionID *int64 `json:"canonicalRevisionId,omitempty"`
+	SourceReference     string `json:"sourceReference,omitempty"`
+	MappingRationale    string `json:"mappingRationale"`
+}
+
 type EditorialPayload struct {
-	Translation        string             `json:"translation,omitempty"`
-	WordMeanings       []WordMeaningDraft `json:"wordMeanings,omitempty"`
-	Explanation        string             `json:"explanation,omitempty"`
-	InterpretationType string             `json:"interpretationType,omitempty"`
-	ChapterTitle       string             `json:"chapterTitle,omitempty"`
-	ChapterSummary     string             `json:"chapterSummary,omitempty"`
-	Introduction       string             `json:"introduction,omitempty"`
-	KeyConcepts        []string           `json:"keyConcepts,omitempty"`
-	LearningObjectives []string           `json:"learningObjectives,omitempty"`
+	Translation        string                 `json:"translation,omitempty"`
+	WordMeanings       []WordMeaningDraft     `json:"wordMeanings,omitempty"`
+	Explanation        string                 `json:"explanation,omitempty"`
+	InterpretationType string                 `json:"interpretationType,omitempty"`
+	ChapterTitle       string                 `json:"chapterTitle,omitempty"`
+	ChapterSummary     string                 `json:"chapterSummary,omitempty"`
+	Introduction       string                 `json:"introduction,omitempty"`
+	KeyConcepts        []string               `json:"keyConcepts,omitempty"`
+	LearningObjectives []string               `json:"learningObjectives,omitempty"`
+	WisdomTitle        string                 `json:"wisdomTitle,omitempty"`
+	WisdomSummary      string                 `json:"wisdomSummary,omitempty"`
+	WisdomBody         string                 `json:"wisdomBody,omitempty"`
+	WisdomSafetyNote   string                 `json:"wisdomSafetyNote,omitempty"`
+	WisdomReferences   []WisdomReferenceDraft `json:"references,omitempty"`
 }
 
 type EditorialDraftInput struct {
 	ContentType          EditorialContentType `json:"contentType"`
-	Chapter              int                  `json:"chapter"`
+	Chapter              int                  `json:"chapter,omitempty"`
 	Verse                *int                 `json:"verse,omitempty"`
+	CategorySlug         string               `json:"categorySlug,omitempty"`
+	TopicSlug            string               `json:"topicSlug,omitempty"`
 	Language             string               `json:"language"`
 	SourceID             *int64               `json:"sourceId,omitempty"`
 	CanonicalRevisionID  *int64               `json:"canonicalRevisionId,omitempty"`
@@ -216,30 +233,32 @@ type EditorialSource struct {
 }
 
 type EditorialContent struct {
-	ID                  string               `json:"id"`
-	ContentType         EditorialContentType `json:"contentType"`
-	Chapter             int                  `json:"chapter"`
-	Verse               *int                 `json:"verse,omitempty"`
-	Language            string               `json:"language"`
-	Version             int                  `json:"version"`
-	Status              EditorialStatus      `json:"status"`
-	ReviewRound         int                  `json:"reviewRound"`
-	SourceID            *int64               `json:"sourceId,omitempty"`
-	Source              *EditorialSource     `json:"source,omitempty"`
-	CanonicalRevisionID *int64               `json:"canonicalRevisionId,omitempty"`
-	LicenseReference    string               `json:"licenseReference,omitempty"`
-	TranslatorName      string               `json:"translatorName,omitempty"`
-	TranslatorUserID    *string              `json:"translatorUserId,omitempty"`
+	ID                   string               `json:"id"`
+	ContentType          EditorialContentType `json:"contentType"`
+	Chapter              int                  `json:"chapter,omitempty"`
+	Verse                *int                 `json:"verse,omitempty"`
+	CategorySlug         string               `json:"categorySlug,omitempty"`
+	TopicSlug            string               `json:"topicSlug,omitempty"`
+	Language             string               `json:"language"`
+	Version              int                  `json:"version"`
+	Status               EditorialStatus      `json:"status"`
+	ReviewRound          int                  `json:"reviewRound"`
+	SourceID             *int64               `json:"sourceId,omitempty"`
+	Source               *EditorialSource     `json:"source,omitempty"`
+	CanonicalRevisionID  *int64               `json:"canonicalRevisionId,omitempty"`
+	LicenseReference     string               `json:"licenseReference,omitempty"`
+	TranslatorName       string               `json:"translatorName,omitempty"`
+	TranslatorUserID     *string              `json:"translatorUserId,omitempty"`
 	AuthorName           string               `json:"authorName,omitempty"`
 	CreatedByUserID      *string              `json:"createdByUserId,omitempty"`
 	EditorialAttribution string               `json:"editorialAttribution,omitempty"`
-	IsAIAssisted        bool                 `json:"isAiAssisted"`
-	CreatedAt           time.Time            `json:"createdAt"`
-	UpdatedAt           time.Time            `json:"updatedAt"`
-	SubmittedAt         *time.Time           `json:"submittedAt,omitempty"`
-	ApprovedAt          *time.Time           `json:"approvedAt,omitempty"`
-	PublishedAt         *time.Time           `json:"publishedAt,omitempty"`
-	Payload             json.RawMessage      `json:"payload,omitempty"`
+	IsAIAssisted         bool                 `json:"isAiAssisted"`
+	CreatedAt            time.Time            `json:"createdAt"`
+	UpdatedAt            time.Time            `json:"updatedAt"`
+	SubmittedAt          *time.Time           `json:"submittedAt,omitempty"`
+	ApprovedAt           *time.Time           `json:"approvedAt,omitempty"`
+	PublishedAt          *time.Time           `json:"publishedAt,omitempty"`
+	Payload              json.RawMessage      `json:"payload,omitempty"`
 }
 
 type EditorialListFilter struct {
@@ -250,13 +269,13 @@ type EditorialListFilter struct {
 }
 
 type EditorialHistoryItem struct {
-	RevisionID string          `json:"revisionId"`
-	Version    int             `json:"version"`
-	Revision   int             `json:"revision"`
-	Snapshot   json.RawMessage `json:"snapshot"`
-	Actor      string          `json:"actor,omitempty"`
-	ChangeReason string        `json:"changeReason"`
-	CreatedAt  time.Time       `json:"createdAt"`
+	RevisionID   string          `json:"revisionId"`
+	Version      int             `json:"version"`
+	Revision     int             `json:"revision"`
+	Snapshot     json.RawMessage `json:"snapshot"`
+	Actor        string          `json:"actor,omitempty"`
+	ChangeReason string          `json:"changeReason"`
+	CreatedAt    time.Time       `json:"createdAt"`
 }
 
 type MultilingualReader interface {

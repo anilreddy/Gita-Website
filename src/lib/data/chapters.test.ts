@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { chapters, TOTAL_VERSES } from './chapters';
-import { wisdomTopics } from './topics';
+import { wisdomCategories, wisdomTopics } from './topics';
 
 describe('curated Gita metadata', () => {
   it('contains 18 chapters and the conventional 700-verse total', () => {
@@ -9,15 +9,17 @@ describe('curated Gita metadata', () => {
     expect(TOTAL_VERSES).toBe(700);
   });
 
-  it('keeps topic references inside the published chapter numbering range', () => {
+  it('defines eight categories and 24 stable topic labels without bundling verse mappings', () => {
+    expect(wisdomCategories).toHaveLength(8);
+    expect(wisdomTopics).toHaveLength(24);
+    expect(new Set(wisdomCategories.map((category) => category.slug)).size).toBe(8);
+    expect(new Set(wisdomTopics.map((topic) => topic.slug)).size).toBe(24);
+
+    const categorySlugs = new Set(wisdomCategories.map((category) => category.slug));
     for (const topic of wisdomTopics) {
-      expect(topic.references.length).toBeGreaterThan(0);
-      for (const reference of topic.references) {
-        expect(reference.chapter).toBeGreaterThanOrEqual(1);
-        expect(reference.chapter).toBeLessThanOrEqual(18);
-        expect(reference.verse).toBeGreaterThanOrEqual(1);
-        expect(reference.verse).toBeLessThanOrEqual(chapters[reference.chapter - 1].verseCount);
-      }
+      expect(categorySlugs.has(topic.categorySlug)).toBe(true);
+      expect('references' in topic).toBe(false);
+      expect('descriptionEn' in topic).toBe(false);
     }
   });
 

@@ -1,4 +1,4 @@
-import type { DailyWisdomSelection, SearchResult } from '$lib/content/models';
+import type { DailyWisdomSelection, SearchResult } from "$lib/content/models";
 import {
   gitaApi,
   type ApiChapter,
@@ -7,21 +7,23 @@ import {
   type ApiPublishedExplanation,
   type ApiPublishedTranslation,
   type ApiPublishedWordMeaningSet,
-  type ApiVerse
-} from '$lib/services/api';
-import { translate } from '$lib/i18n/messages';
-import { SUPPORTED_LOCALES, type Locale } from '$lib/types/locale';
+  type ApiVerse,
+} from "$lib/services/api";
+import { translate } from "$lib/i18n/messages";
+import { SUPPORTED_LOCALES, type Locale } from "$lib/types/locale";
+import { apiInternalURL, type RuntimeBindings } from "./runtime-env";
 
 /** Only attempt server-side content fetches when a backend is configured. */
-function backendConfigured(): boolean {
-  return Boolean(process.env.API_INTERNAL_URL?.trim());
+function backendConfigured(bindings?: RuntimeBindings): boolean {
+  return Boolean(apiInternalURL(bindings));
 }
 
 export async function fetchPublishedDailyWisdom(
   locale: Locale,
-  fetcher: typeof fetch
+  fetcher: typeof fetch,
+  bindings?: RuntimeBindings,
 ): Promise<DailyWisdomSelection | null> {
-  if (!backendConfigured()) return null;
+  if (!backendConfigured(bindings)) return null;
   try {
     const selection = await gitaApi.dailyWisdom(locale, fetcher);
     if (selection.language !== locale) return null;
@@ -34,9 +36,10 @@ export async function fetchPublishedDailyWisdom(
 export async function fetchPublishedChapter(
   number: number,
   locale: Locale,
-  fetcher: typeof fetch
+  fetcher: typeof fetch,
+  bindings?: RuntimeBindings,
 ): Promise<ApiChapter | null> {
-  if (!backendConfigured()) return null;
+  if (!backendConfigured(bindings)) return null;
   try {
     const chapter = await gitaApi.chapter(number, locale, fetcher);
     return chapter.number === number ? chapter : null;
@@ -48,12 +51,15 @@ export async function fetchPublishedChapter(
 export async function fetchPublishedChapterVerses(
   number: number,
   locale: Locale,
-  fetcher: typeof fetch
+  fetcher: typeof fetch,
+  bindings?: RuntimeBindings,
 ): Promise<ApiVerse[]> {
-  if (!backendConfigured()) return [];
+  if (!backendConfigured(bindings)) return [];
   try {
     const response = await gitaApi.chapterVerses(number, locale, fetcher);
-    return response.items.filter((verse) => verse.chapter === number && verse.language === locale);
+    return response.items.filter(
+      (verse) => verse.chapter === number && verse.language === locale,
+    );
   } catch {
     return [];
   }
@@ -63,12 +69,18 @@ export async function fetchPublishedVerse(
   chapter: number,
   verse: number,
   locale: Locale,
-  fetcher: typeof fetch
+  fetcher: typeof fetch,
+  bindings?: RuntimeBindings,
 ): Promise<ApiVerse | null> {
-  if (!backendConfigured()) return null;
+  if (!backendConfigured(bindings)) return null;
   try {
     const published = await gitaApi.verse(chapter, verse, locale, fetcher);
-    if (published.chapter !== chapter || published.verse !== verse || published.language !== locale) return null;
+    if (
+      published.chapter !== chapter ||
+      published.verse !== verse ||
+      published.language !== locale
+    )
+      return null;
     return {
       chapter: published.chapter,
       verse: published.verse,
@@ -76,7 +88,7 @@ export async function fetchPublishedVerse(
       transliteration: published.transliteration,
       translation: null,
       language: published.language,
-      source: null
+      source: null,
     };
   } catch {
     return null;
@@ -87,12 +99,20 @@ export async function fetchPublishedTranslation(
   chapter: number,
   verse: number,
   locale: Locale,
-  fetcher: typeof fetch
+  fetcher: typeof fetch,
+  bindings?: RuntimeBindings,
 ): Promise<ApiPublishedTranslation | null> {
-  if (!backendConfigured()) return null;
+  if (!backendConfigured(bindings)) return null;
   try {
-    const translation = await gitaApi.translation(chapter, verse, locale, fetcher);
-    return translation.chapter === chapter && translation.verse === verse && translation.language === locale
+    const translation = await gitaApi.translation(
+      chapter,
+      verse,
+      locale,
+      fetcher,
+    );
+    return translation.chapter === chapter &&
+      translation.verse === verse &&
+      translation.language === locale
       ? translation
       : null;
   } catch {
@@ -104,12 +124,20 @@ export async function fetchPublishedWordMeanings(
   chapter: number,
   verse: number,
   locale: Locale,
-  fetcher: typeof fetch
+  fetcher: typeof fetch,
+  bindings?: RuntimeBindings,
 ): Promise<ApiPublishedWordMeaningSet | null> {
-  if (!backendConfigured()) return null;
+  if (!backendConfigured(bindings)) return null;
   try {
-    const meanings = await gitaApi.wordMeanings(chapter, verse, locale, fetcher);
-    return meanings.chapter === chapter && meanings.verse === verse && meanings.language === locale
+    const meanings = await gitaApi.wordMeanings(
+      chapter,
+      verse,
+      locale,
+      fetcher,
+    );
+    return meanings.chapter === chapter &&
+      meanings.verse === verse &&
+      meanings.language === locale
       ? meanings
       : null;
   } catch {
@@ -121,12 +149,20 @@ export async function fetchPublishedExplanation(
   chapter: number,
   verse: number,
   locale: Locale,
-  fetcher: typeof fetch
+  fetcher: typeof fetch,
+  bindings?: RuntimeBindings,
 ): Promise<ApiPublishedExplanation | null> {
-  if (!backendConfigured()) return null;
+  if (!backendConfigured(bindings)) return null;
   try {
-    const explanation = await gitaApi.explanation(chapter, verse, locale, fetcher);
-    return explanation.chapter === chapter && explanation.verse === verse && explanation.language === locale
+    const explanation = await gitaApi.explanation(
+      chapter,
+      verse,
+      locale,
+      fetcher,
+    );
+    return explanation.chapter === chapter &&
+      explanation.verse === verse &&
+      explanation.language === locale
       ? explanation
       : null;
   } catch {
@@ -137,14 +173,22 @@ export async function fetchPublishedExplanation(
 export async function fetchPublishedVerseTranslationLanguages(
   chapter: number,
   verse: number,
-  fetcher: typeof fetch
+  fetcher: typeof fetch,
+  bindings?: RuntimeBindings,
 ): Promise<Locale[]> {
-  if (!backendConfigured()) return [];
+  if (!backendConfigured(bindings)) return [];
   try {
     const response = await gitaApi.verseTranslations(chapter, verse, fetcher);
-    const available = new Set(response.items
-      .filter((item) => item.chapter === chapter && item.verse === verse && SUPPORTED_LOCALES.includes(item.language))
-      .map((item) => item.language));
+    const available = new Set(
+      response.items
+        .filter(
+          (item) =>
+            item.chapter === chapter &&
+            item.verse === verse &&
+            SUPPORTED_LOCALES.includes(item.language),
+        )
+        .map((item) => item.language),
+    );
     return SUPPORTED_LOCALES.filter((language) => available.has(language));
   } catch {
     return [];
@@ -154,36 +198,62 @@ export async function fetchPublishedVerseTranslationLanguages(
 export async function fetchPublishedChapterTranslation(
   number: number,
   locale: Locale,
-  fetcher: typeof fetch
+  fetcher: typeof fetch,
+  bindings?: RuntimeBindings,
 ): Promise<ApiPublishedChapterTranslation | null> {
-  if (!backendConfigured()) return null;
+  if (!backendConfigured(bindings)) return null;
   try {
-    const translation = await gitaApi.chapterTranslation(number, locale, fetcher);
-    return translation.chapter === number && translation.language === locale ? translation : null;
+    const translation = await gitaApi.chapterTranslation(
+      number,
+      locale,
+      fetcher,
+    );
+    return translation.chapter === number && translation.language === locale
+      ? translation
+      : null;
   } catch {
     return null;
   }
 }
 
 export async function fetchLanguageCompleteness(
-  fetcher: typeof fetch
+  fetcher: typeof fetch,
+  bindings?: RuntimeBindings,
 ): Promise<ApiLanguageCompleteness[] | null> {
-  if (!backendConfigured()) return null;
+  if (!backendConfigured(bindings)) return null;
   try {
     const response = await gitaApi.languageCompleteness(fetcher);
-    const byLanguage = new Map(response.items.map((item) => [item.languageCode, item] as const));
+    const byLanguage = new Map(
+      response.items.map((item) => [item.languageCode, item] as const),
+    );
     return SUPPORTED_LOCALES.flatMap((language) => {
       const item = byLanguage.get(language);
-      const hasCoherentCounts = item && Number.isInteger(item.totalVerses) && item.totalVerses > 0
-        && Number.isInteger(item.publishedVerses) && item.publishedVerses >= 0
-        && item.publishedVerses <= item.totalVerses;
-      const hasCoherentCoverage = item && Number.isFinite(item.wordMeaningCoverage)
-        && item.wordMeaningCoverage >= 0 && item.wordMeaningCoverage <= 100
-        && Number.isFinite(item.explanationCoverage)
-        && item.explanationCoverage >= 0 && item.explanationCoverage <= 100;
-      const hasLocalizedNames = item && typeof item.name === 'string' && item.name.trim().length > 0
-        && typeof item.nativeName === 'string' && item.nativeName.trim().length > 0;
-      return item && item.languageCode === language && hasCoherentCounts && hasCoherentCoverage && hasLocalizedNames
+      const hasCoherentCounts =
+        item &&
+        Number.isInteger(item.totalVerses) &&
+        item.totalVerses > 0 &&
+        Number.isInteger(item.publishedVerses) &&
+        item.publishedVerses >= 0 &&
+        item.publishedVerses <= item.totalVerses;
+      const hasCoherentCoverage =
+        item &&
+        Number.isFinite(item.wordMeaningCoverage) &&
+        item.wordMeaningCoverage >= 0 &&
+        item.wordMeaningCoverage <= 100 &&
+        Number.isFinite(item.explanationCoverage) &&
+        item.explanationCoverage >= 0 &&
+        item.explanationCoverage <= 100;
+      const hasLocalizedNames =
+        item &&
+        typeof item.name === "string" &&
+        item.name.trim().length > 0 &&
+        typeof item.nativeName === "string" &&
+        item.nativeName.trim().length > 0;
+      return item &&
+        item.languageCode === language &&
+        hasCoherentCounts &&
+        hasCoherentCoverage &&
+        hasLocalizedNames
         ? [item]
         : [];
     });
@@ -195,32 +265,46 @@ export async function fetchLanguageCompleteness(
 export async function fetchPublishedSearchResults(
   query: string,
   locale: Locale,
-  fetcher: typeof fetch
+  fetcher: typeof fetch,
+  bindings?: RuntimeBindings,
 ): Promise<SearchResult[] | null> {
-  if (!backendConfigured() || !query.trim()) return null;
+  if (!backendConfigured(bindings) || !query.trim()) return null;
   try {
     const response = await gitaApi.search(query, locale, fetcher);
     return response.items
       .filter((item) => item.href.startsWith(`/${locale}/`))
       .map((item) => ({
         type: item.type,
-        title: item.type === 'verse' && item.reference
-          ? `${translate(locale, 'search.reference')} ${item.reference}`
-          : item.title,
-        description: item.type === 'verse'
-          ? translate(locale, 'wisdom.referenceNote')
-          : item.type === 'verse_explanation' && item.author
-            ? `${translate(locale, 'ui.author')}: ${item.author}`
-            : item.description?.trim() || translate(locale, item.type === 'chapter' ? 'ui.summaryPending' : 'ui.contentUnavailable'),
+        title:
+          item.type === "verse" && item.reference
+            ? `${translate(locale, "search.reference")} ${item.reference}`
+            : item.title,
+        description:
+          item.type === "verse"
+            ? translate(locale, "wisdom.referenceNote")
+            : item.type === "verse_explanation" && item.author
+              ? `${translate(locale, "ui.author")}: ${item.author}`
+              : item.description?.trim() ||
+                translate(
+                  locale,
+                  item.type === "chapter"
+                    ? "ui.summaryPending"
+                    : "ui.contentUnavailable",
+                ),
         href: item.href,
         reference: item.reference,
-        titleLanguage: item.titleLanguage ?? (item.type === 'chapter' && locale !== 'en' ? 'sa' : locale),
+        titleLanguage:
+          item.titleLanguage ??
+          (item.type === "chapter" && locale !== "en" ? "sa" : locale),
         descriptionLanguage: item.descriptionLanguage ?? locale,
         translator: item.translator,
         author: item.author,
         source: item.source,
         license: item.license,
-        contentPublished: item.type === 'verse' || item.type === 'word_meaning' || item.type === 'verse_explanation'
+        contentPublished:
+          item.type === "verse" ||
+          item.type === "word_meaning" ||
+          item.type === "verse_explanation",
       }));
   } catch {
     return null;

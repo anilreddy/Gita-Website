@@ -51,6 +51,47 @@ func TestPostgresMigrationsExposeMetadataButNoUnapprovedVerses(t *testing.T) {
 	if manifest.PublishedVerses != 0 {
 		t.Fatalf("published verse count = %d, want 0", manifest.PublishedVerses)
 	}
+	categories, err := repo.ListWisdomCategories(ctx, "en")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(categories) != 8 {
+		t.Fatalf("wisdom category count = %d, want 8", len(categories))
+	}
+	topicCount := 0
+	for _, category := range categories {
+		if category.ContentPublished {
+			t.Errorf("category %q is marked published before editorial review", category.Slug)
+		}
+		topicCount += len(category.Topics)
+	}
+	if topicCount != 24 {
+		t.Fatalf("wisdom topic count = %d, want 24", topicCount)
+	}
+	topics, err := repo.ListWisdomTopics(ctx, "en")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(topics) != 24 {
+		t.Fatalf("wisdom topic list count = %d, want 24", len(topics))
+	}
+	for _, topic := range topics {
+		if topic.ContentPublished || len(topic.References) != 0 {
+			t.Errorf("topic %q exposed unreviewed copy or inferred references", topic.Slug)
+		}
+	}
+	localized, err := repo.ListWisdomTopics(ctx, "te")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, topic := range localized {
+		if topic.Title != "" || topic.ContentPublished {
+			t.Errorf("topic %q silently substituted a non-Telugu title or content", topic.Slug)
+		}
+	}
+	if _, err := repo.GetWisdomCategory(ctx, "not-a-category", "en"); err != content.ErrNotFound {
+		t.Fatalf("unknown wisdom category error = %v, want ErrNotFound", err)
+	}
 	if daily, err := repo.DailyWisdom(ctx, "en", time.Now().UTC()); err != content.ErrNotFound {
 		t.Fatalf("DailyWisdom = %v, %v; want no published daily entry", daily, err)
 	}

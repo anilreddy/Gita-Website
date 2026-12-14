@@ -64,25 +64,6 @@ func (p *Postgres) GetVerse(ctx context.Context, chapter, verse int, language st
 	return verses[0], nil
 }
 
-func (p *Postgres) ListWisdomTopics(ctx context.Context, language string) ([]content.WisdomTopic, error) {
-	rows, err := p.queries.ListPublishedWisdomReferences(ctx, language)
-	if err != nil {
-		return nil, err
-	}
-	topics := make([]content.WisdomTopic, 0, 12)
-	positions := make(map[string]int, 12)
-	for _, row := range rows {
-		position, exists := positions[row.Slug]
-		if !exists {
-			position = len(topics)
-			positions[row.Slug] = position
-			topics = append(topics, content.WisdomTopic{Slug: row.Slug, Title: row.Title, Summary: row.Summary, References: make([]content.VerseReference, 0, 3)})
-		}
-		topics[position].References = append(topics[position].References, content.VerseReference{Chapter: int(row.ChapterNumber), Verse: int(row.VerseNumber)})
-	}
-	return topics, nil
-}
-
 func (p *Postgres) DailyWisdom(ctx context.Context, language string, date time.Time) (content.DailyWisdom, error) {
 	var item content.DailyWisdom
 	err := p.pool.QueryRow(ctx, `
@@ -144,7 +125,16 @@ func (p *Postgres) Search(ctx context.Context, language, query string) ([]conten
 	if err != nil {
 		return nil, err
 	}
-	return append(baseResults, editorialResults...), nil
+	wisdomResults, err := p.searchWisdomDiscovery(ctx, language, query)
+	if err != nil {
+		return nil, err
+	}
+	results := append(baseResults, editorialResults...)
+	results = append(results, wisdomResults...)
+	if len(results) > 50 {
+		results = results[:50]
+	}
+	return results, nil
 }
 
 func (p *Postgres) ContentManifest(ctx context.Context) (content.Manifest, error) {

@@ -3,17 +3,16 @@
   import { translate } from '$lib/i18n/messages';
   import { LOCALE_NATIVE_NAMES, localizePath, type Locale } from '$lib/types/locale';
   import { chapters } from '$lib/data/chapters';
-  import { wisdomTopics } from '$lib/data/topics';
   import Button from '$lib/components/ui/Button.svelte';
   import ChapterGrid from '$lib/components/chapters/ChapterGrid.svelte';
-  import WisdomGrid from '$lib/components/wisdom/WisdomGrid.svelte';
+  import WisdomCategoryGrid from '$lib/components/wisdom/WisdomCategoryGrid.svelte';
   import DailyWisdom from '$lib/components/wisdom/DailyWisdom.svelte';
   import Seo from '$lib/components/layout/Seo.svelte';
 
   export let data: PageData;
   $: locale = data.locale as Locale;
   const chapterPreview = chapters.slice(0, 6);
-  const topicPreview = wisdomTopics.slice(0, 6);
+  $: categoryPreview = data.wisdomCategories.slice(0, 6);
 </script>
 
 <Seo title={translate(locale, 'nav.home')} description={translate(locale, 'home.subtitle')} {locale} path={`/${locale}`} />
@@ -78,10 +77,10 @@
   <section class="wisdom-section page-section" aria-labelledby="wisdom-title">
     <div class="page-width">
       <div class="section-head">
-        <div><p class="eyebrow">KRISHNA'S WISDOM · THEMES</p><h2 id="wisdom-title" class="section-heading">{translate(locale, 'home.topicsTitle')}</h2><p class="section-copy">{translate(locale, 'home.topicsBody')}</p></div>
+        <div><p class="eyebrow">{translate(locale, 'nav.wisdom')}</p><h2 id="wisdom-title" class="section-heading">{translate(locale, 'home.topicsTitle')}</h2><p class="section-copy">{translate(locale, 'home.topicsBody')}</p></div>
         <Button href={localizePath(locale, '/wisdom')} variant="outline">{translate(locale, 'ui.viewAll')} <span aria-hidden="true">↗</span></Button>
       </div>
-      <WisdomGrid topics={topicPreview} {locale} compact />
+      <WisdomCategoryGrid categories={categoryPreview} {locale} />
     </div>
   </section>
 

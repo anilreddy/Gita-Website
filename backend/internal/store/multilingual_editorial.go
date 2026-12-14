@@ -91,21 +91,43 @@ func validateEditorialDraft(input content.EditorialDraftInput) error {
 	if !content.IsLanguage(input.Language) {
 		return errors.New("unsupported language")
 	}
-	if input.Chapter < 1 || input.Chapter > 18 {
-		return errors.New("chapter reference must be between 1 and 18")
-	}
 	if input.ContentType != content.ContentTypeVerseTranslation &&
 		input.ContentType != content.ContentTypeWordMeanings &&
 		input.ContentType != content.ContentTypeVerseExplanation &&
-		input.ContentType != content.ContentTypeChapterTranslation {
+		input.ContentType != content.ContentTypeChapterTranslation &&
+		input.ContentType != content.ContentTypeWisdomCategory &&
+		input.ContentType != content.ContentTypeWisdomTopic {
 		return errors.New("unsupported content type")
 	}
-	if input.ContentType == content.ContentTypeChapterTranslation {
-		if input.Verse != nil || input.CanonicalRevisionID != nil {
-			return errors.New("chapter translations cannot contain a verse or verse revision")
+	isWisdom := input.ContentType == content.ContentTypeWisdomCategory || input.ContentType == content.ContentTypeWisdomTopic
+	if isWisdom {
+		if input.Chapter != 0 || input.Verse != nil || input.CanonicalRevisionID != nil {
+			return errors.New("wisdom editorial records use a category or topic target, not a chapter or canonical revision")
 		}
-	} else if input.Verse == nil || *input.Verse < 1 || *input.Verse > 100 {
-		return errors.New("a valid verse reference is required")
+		if strings.TrimSpace(input.AuthorName) == "" {
+			return errors.New("wisdom content requires author attribution")
+		}
+		if input.ContentType == content.ContentTypeWisdomCategory {
+			if strings.TrimSpace(input.CategorySlug) == "" || strings.TrimSpace(input.TopicSlug) != "" {
+				return errors.New("a category slug is required and a topic slug must be omitted")
+			}
+		} else if strings.TrimSpace(input.TopicSlug) == "" || strings.TrimSpace(input.CategorySlug) != "" {
+			return errors.New("a topic slug is required and a category slug must be omitted")
+		}
+	} else {
+		if input.Chapter < 1 || input.Chapter > 18 {
+			return errors.New("chapter reference must be between 1 and 18")
+		}
+		if strings.TrimSpace(input.CategorySlug) != "" || strings.TrimSpace(input.TopicSlug) != "" {
+			return errors.New("chapter and verse editorial records cannot contain wisdom taxonomy targets")
+		}
+		if input.ContentType == content.ContentTypeChapterTranslation {
+			if input.Verse != nil || input.CanonicalRevisionID != nil {
+				return errors.New("chapter translations cannot contain a verse or verse revision")
+			}
+		} else if input.Verse == nil || *input.Verse < 1 || *input.Verse > 100 {
+			return errors.New("a valid verse reference is required")
+		}
 	}
 	if input.SourceID == nil || *input.SourceID < 1 {
 		return errors.New("a registered, rights-approved source is required")
@@ -144,6 +166,43 @@ func validateEditorialDraft(input content.EditorialDraftInput) error {
 		if strings.TrimSpace(input.Payload.ChapterSummary) == "" {
 			return errors.New("chapter summary is required")
 		}
+	case content.ContentTypeWisdomCategory:
+		if strings.TrimSpace(input.Payload.WisdomTitle) == "" || strings.TrimSpace(input.Payload.WisdomSummary) == "" {
+			return errors.New("category title and description are required")
+		}
+	case content.ContentTypeWisdomTopic:
+		if strings.TrimSpace(input.Payload.WisdomTitle) == "" ||
+			strings.TrimSpace(input.Payload.WisdomSummary) == "" ||
+			strings.TrimSpace(input.Payload.WisdomBody) == "" ||
+			strings.TrimSpace(input.Payload.WisdomSafetyNote) == "" {
+			return errors.New("topic title, summary, interpretation, and safety note are required")
+		}
+		if !validInterpretationType(input.Payload.InterpretationType) {
+			return errors.New("unsupported interpretation type")
+		}
+		if len(input.Payload.WisdomReferences) == 0 {
+			return errors.New("at least one explicit scripture mapping is required")
+		}
+		seenReferences := make(map[string]struct{}, len(input.Payload.WisdomReferences))
+		for _, reference := range input.Payload.WisdomReferences {
+			if reference.Chapter < 1 || reference.Chapter > 18 || reference.Verse < 1 || reference.Verse > 100 {
+				return errors.New("scripture mappings must use a valid chapter and verse")
+			}
+			if strings.TrimSpace(reference.MappingRationale) == "" {
+				return errors.New("each scripture mapping requires an editorial rationale")
+			}
+			if reference.CanonicalRevisionID != nil && *reference.CanonicalRevisionID < 1 {
+				return errors.New("canonical revision IDs must be positive")
+			}
+			if reference.SourceReference != "" && strings.TrimSpace(reference.SourceReference) == "" {
+				return errors.New("source references cannot contain only whitespace")
+			}
+			key := fmt.Sprintf("%d:%d", reference.Chapter, reference.Verse)
+			if _, exists := seenReferences[key]; exists {
+				return errors.New("duplicate scripture mappings are not allowed")
+			}
+			seenReferences[key] = struct{}{}
+		}
 	}
 	return nil
 }
@@ -161,8 +220,10 @@ func validEditorialSourceKind(contentType content.EditorialContentType, sourceKi
 	switch contentType {
 	case content.ContentTypeVerseTranslation, content.ContentTypeChapterTranslation:
 		return sourceKind == "translation" || sourceKind == "editorial" || sourceKind == "other"
-	case content.ContentTypeWordMeanings, content.ContentTypeVerseExplanation:
+	case content.ContentTypeWordMeanings, content.ContentTypeVerseExplanation, content.ContentTypeWisdomTopic:
 		return sourceKind == "commentary" || sourceKind == "editorial" || sourceKind == "other"
+	case content.ContentTypeWisdomCategory:
+		return sourceKind == "editorial" || sourceKind == "other"
 	default:
 		return false
 	}
@@ -189,6 +250,26 @@ func (p *Postgres) validateEditorialSource(ctx context.Context, tx pgx.Tx, input
 	}
 	if input.LicenseReference != licenseName && (!licenseURL.Valid || input.LicenseReference != licenseURL.String) {
 		return errors.New("license reference must match the registered source license name or URL")
+	}
+	if input.ContentType == content.ContentTypeWisdomCategory {
+		var exists bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM wisdom_categories WHERE slug = $1)`, input.CategorySlug).Scan(&exists); err != nil {
+			return fmt.Errorf("validate wisdom category target: %w", err)
+		}
+		if !exists {
+			return errors.New("wisdom category does not exist")
+		}
+		return nil
+	}
+	if input.ContentType == content.ContentTypeWisdomTopic {
+		var exists bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM wisdom_topics WHERE slug = $1 AND status = 'published')`, input.TopicSlug).Scan(&exists); err != nil {
+			return fmt.Errorf("validate wisdom topic target: %w", err)
+		}
+		if !exists {
+			return errors.New("wisdom topic does not exist")
+		}
+		return nil
 	}
 	var validChapter bool
 	if input.Verse == nil {
@@ -248,11 +329,25 @@ func nullableUUID(value *string) any {
 }
 
 func editorialKeyForInput(input content.EditorialDraftInput) string {
+	if input.ContentType == content.ContentTypeWisdomCategory {
+		return fmt.Sprintf("%s:%s:%s", input.ContentType, input.CategorySlug, input.Language)
+	}
+	if input.ContentType == content.ContentTypeWisdomTopic {
+		return fmt.Sprintf("%s:%s:%s", input.ContentType, input.TopicSlug, input.Language)
+	}
 	verse := "chapter"
 	if input.Verse != nil {
 		verse = fmt.Sprint(*input.Verse)
 	}
 	return fmt.Sprintf("%s:%d:%s:%s", input.ContentType, input.Chapter, verse, input.Language)
+}
+
+func nullableChapter(input content.EditorialDraftInput) *int16 {
+	if input.Chapter < 1 {
+		return nil
+	}
+	value := int16(input.Chapter)
+	return &value
 }
 
 func (p *Postgres) CreateEditorialDraft(ctx context.Context, identity content.EditorialIdentity, input content.EditorialDraftInput) (content.EditorialContent, error) {
@@ -284,25 +379,33 @@ func (p *Postgres) CreateEditorialDraft(ctx context.Context, identity content.Ed
 	var version int
 	err = tx.QueryRow(ctx, `SELECT COALESCE(max(version), 0) + 1
 		FROM editorial_content_items
-		WHERE content_type = $1::editorial_content_type AND chapter_number = $2
-		  AND verse_number IS NOT DISTINCT FROM $3::smallint AND language_code = $4`,
-		string(input.ContentType), int16(input.Chapter), nullableSmallint(input.Verse), input.Language).Scan(&version)
+		WHERE content_type = $1::editorial_content_type
+		  AND chapter_number IS NOT DISTINCT FROM $2::smallint
+		  AND verse_number IS NOT DISTINCT FROM $3::smallint
+		  AND wisdom_category_slug IS NOT DISTINCT FROM NULLIF($4::text, '')
+		  AND wisdom_topic_slug IS NOT DISTINCT FROM NULLIF($5::text, '')
+		  AND language_code = $6`,
+		string(input.ContentType), nullableChapter(input), nullableSmallint(input.Verse),
+		input.CategorySlug, input.TopicSlug, input.Language).Scan(&version)
 	if err != nil {
 		return content.EditorialContent{}, fmt.Errorf("allocate editorial version: %w", err)
 	}
 	var itemID string
 	err = tx.QueryRow(ctx, `
 		INSERT INTO editorial_content_items
-		(content_type, chapter_number, verse_number, language_code, version, workflow_status,
-		 source_id, canonical_revision_id, license_reference, translator_name, translator_user_id,
-		 author_name, editorial_attribution, is_ai_assisted, created_by_user_id, updated_by_user_id)
-		VALUES ($1::editorial_content_type, $2, $3, $4, $5, 'draft', $6, $7, $8,
-		        NULLIF($9, ''), $10::uuid, NULLIF($11, ''), NULLIF($12, ''), $13, $14::uuid, $14::uuid)
+		(content_type, chapter_number, verse_number, wisdom_category_slug, wisdom_topic_slug,
+		 language_code, version, workflow_status, source_id, canonical_revision_id,
+		 license_reference, translator_name, translator_user_id, author_name,
+		 editorial_attribution, is_ai_assisted, created_by_user_id, updated_by_user_id)
+		VALUES ($1::editorial_content_type, $2, $3, NULLIF($4::text, ''), NULLIF($5::text, ''),
+		        $6, $7, 'draft', $8, $9, $10, NULLIF($11, ''), $12::uuid,
+		        NULLIF($13, ''), NULLIF($14, ''), $15, $16::uuid, $16::uuid)
 		RETURNING content_id::text`,
-		string(input.ContentType), int16(input.Chapter), nullableSmallint(input.Verse), input.Language,
-		version, *input.SourceID, input.CanonicalRevisionID, input.LicenseReference,
-		input.TranslatorName, nullableUUID(input.TranslatorUserID), input.AuthorName,
-		input.EditorialAttribution, input.IsAIAssisted, identity.ID,
+		string(input.ContentType), nullableChapter(input), nullableSmallint(input.Verse),
+		input.CategorySlug, input.TopicSlug, input.Language, version, *input.SourceID,
+		input.CanonicalRevisionID, input.LicenseReference, input.TranslatorName,
+		nullableUUID(input.TranslatorUserID), input.AuthorName, input.EditorialAttribution,
+		input.IsAIAssisted, identity.ID,
 	).Scan(&itemID)
 	if err != nil {
 		return content.EditorialContent{}, fmt.Errorf("create editorial content record: %w", err)
@@ -407,6 +510,51 @@ func insertEditorialPayload(ctx context.Context, tx pgx.Tx, id string, input con
 			WHERE item.content_id = $1::uuid AND item.content_type = 'chapter_translation'`,
 			id, input.Payload.ChapterSummary, input.Payload.Introduction, concepts,
 			objectives, input.Payload.ChapterTitle)
+	case content.ContentTypeWisdomCategory:
+		tag, err = tx.Exec(ctx, `
+			INSERT INTO wisdom_category_content
+			(content_id, category_slug, language_code, version, title, description,
+			 source_id, status, verification_status)
+			SELECT item.content_id, item.wisdom_category_slug, item.language_code, item.version,
+			       $2, $3, item.source_id, 'draft', 'pending'
+			FROM editorial_content_items AS item
+			WHERE item.content_id = $1::uuid AND item.content_type = 'wisdom_category'`,
+			id, input.Payload.WisdomTitle, input.Payload.WisdomSummary)
+	case content.ContentTypeWisdomTopic:
+		tag, err = tx.Exec(ctx, `
+			INSERT INTO wisdom_topic_content
+			(content_id, topic_slug, language_code, version, title, summary, body,
+			 safety_note, interpretation_type, source_id, status, verification_status)
+			SELECT item.content_id, item.wisdom_topic_slug, item.language_code, item.version,
+			       $2, $3, $4, $5, $6::interpretation_type, item.source_id, 'draft', 'pending'
+			FROM editorial_content_items AS item
+			WHERE item.content_id = $1::uuid AND item.content_type = 'wisdom_topic'`,
+			id, input.Payload.WisdomTitle, input.Payload.WisdomSummary, input.Payload.WisdomBody,
+			input.Payload.WisdomSafetyNote, input.Payload.InterpretationType)
+		if err != nil {
+			return fmt.Errorf("insert wisdom topic draft: %w", err)
+		}
+		if tag.RowsAffected() != 1 {
+			return errors.New("wisdom topic draft was not linked to its editorial record")
+		}
+		for sequence, reference := range input.Payload.WisdomReferences {
+			referenceTag, insertErr := tx.Exec(ctx, `
+				INSERT INTO wisdom_topic_content_references
+				(content_id, sequence, chapter_number, verse_number, canonical_revision_id,
+				 source_reference, mapping_rationale)
+				SELECT item.content_id, $2, $3, $4, $5, NULLIF($6, ''), $7
+				FROM editorial_content_items AS item
+				WHERE item.content_id = $1::uuid AND item.content_type = 'wisdom_topic'`,
+				id, int16(sequence+1), int16(reference.Chapter), int16(reference.Verse),
+				reference.CanonicalRevisionID, reference.SourceReference, reference.MappingRationale)
+			if insertErr != nil {
+				return fmt.Errorf("insert wisdom scripture mapping: %w", insertErr)
+			}
+			if referenceTag.RowsAffected() != 1 {
+				return errors.New("wisdom scripture mapping was not linked to its editorial record")
+			}
+		}
+		return nil
 	}
 	if err != nil {
 		return fmt.Errorf("insert typed editorial draft: %w", err)
@@ -448,14 +596,15 @@ func (p *Postgres) UpdateEditorialDraft(ctx context.Context, identity content.Ed
 		return content.EditorialContent{}, err
 	}
 	var authorID, storedType, storedLanguage string
-	var chapter int16
-	var storedVerse pgtype.Int2
+	var chapter, storedVerse pgtype.Int2
+	var storedCategorySlug, storedTopicSlug pgtype.Text
 	err = tx.QueryRow(ctx, `
 		SELECT created_by_user_id::text, content_type::text, chapter_number,
-		       verse_number, language_code
+		       verse_number, wisdom_category_slug, wisdom_topic_slug, language_code
 		FROM editorial_content_items
 		WHERE content_id = $1::uuid AND workflow_status IN ('draft', 'revision_requested')
-		FOR UPDATE`, id).Scan(&authorID, &storedType, &chapter, &storedVerse, &storedLanguage)
+		FOR UPDATE`, id).Scan(&authorID, &storedType, &chapter, &storedVerse,
+		&storedCategorySlug, &storedTopicSlug, &storedLanguage)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return content.EditorialContent{}, content.ErrNotFound
 	}
@@ -465,10 +614,13 @@ func (p *Postgres) UpdateEditorialDraft(ctx context.Context, identity content.Ed
 	if authorID != identity.ID && !identity.HasRole(content.RoleAdministrator) {
 		return content.EditorialContent{}, errors.New("only the draft author or administrator may edit this content")
 	}
-	if storedType != string(input.ContentType) || int(chapter) != input.Chapter || storedLanguage != input.Language ||
-		(storedVerse.Valid != (input.Verse != nil)) ||
-		(storedVerse.Valid && int(storedVerse.Int16) != *input.Verse) {
-		return content.EditorialContent{}, errors.New("content type, verse reference, and language are immutable; create a new version")
+	chapterMatches := chapter.Valid == (input.Chapter > 0) && (!chapter.Valid || int(chapter.Int16) == input.Chapter)
+	verseMatches := storedVerse.Valid == (input.Verse != nil) && (!storedVerse.Valid || int(storedVerse.Int16) == *input.Verse)
+	categoryMatches := storedCategorySlug.Valid == (input.CategorySlug != "") && (!storedCategorySlug.Valid || storedCategorySlug.String == input.CategorySlug)
+	topicMatches := storedTopicSlug.Valid == (input.TopicSlug != "") && (!storedTopicSlug.Valid || storedTopicSlug.String == input.TopicSlug)
+	if storedType != string(input.ContentType) || !chapterMatches || !verseMatches ||
+		!categoryMatches || !topicMatches || storedLanguage != input.Language {
+		return content.EditorialContent{}, errors.New("content type, taxonomy or scripture target, and language are immutable; create a new version")
 	}
 	_, err = tx.Exec(ctx, `UPDATE editorial_content_items SET
 		source_id = $2, canonical_revision_id = $3, license_reference = $4,
@@ -482,7 +634,10 @@ func (p *Postgres) UpdateEditorialDraft(ctx context.Context, identity content.Ed
 	if err != nil {
 		return content.EditorialContent{}, fmt.Errorf("update editorial metadata: %w", err)
 	}
-	for _, table := range []string{"verse_translations", "verse_word_meanings", "commentaries", "chapter_summaries"} {
+	for _, table := range []string{
+		"verse_translations", "verse_word_meanings", "commentaries", "chapter_summaries",
+		"wisdom_topic_content_references", "wisdom_topic_content", "wisdom_category_content",
+	} {
 		if _, err := tx.Exec(ctx, fmt.Sprintf("DELETE FROM %s WHERE content_id = $1::uuid", table), id); err != nil {
 			return content.EditorialContent{}, fmt.Errorf("replace typed editorial draft: %w", err)
 		}
@@ -507,12 +662,13 @@ func loadEditorialContent(ctx context.Context, tx pgx.Tx, id string, includePayl
 	var item content.EditorialContent
 	var status string
 	var submittedAt, approvedAt, publishedAt pgtype.Timestamptz
-	var verseNumber pgtype.Int2
+	var chapterNumber, verseNumber pgtype.Int2
+	var categorySlug, topicSlug, translatorUserID, createdByUserID pgtype.Text
 	var sourceID, canonicalRevisionID pgtype.Int8
-	var translatorUserID, createdByUserID pgtype.Text
 	var sourceJSON []byte
 	err := tx.QueryRow(ctx, `
 		SELECT item.content_id::text, item.content_type::text, item.chapter_number, item.verse_number,
+		       item.wisdom_category_slug, item.wisdom_topic_slug,
 		       item.language_code, item.version, item.workflow_status::text, item.review_round,
 		       item.source_id, item.canonical_revision_id, COALESCE(item.license_reference, ''),
 		       COALESCE(item.translator_name, ''), item.translator_user_id::text,
@@ -530,7 +686,8 @@ func loadEditorialContent(ctx context.Context, tx pgx.Tx, id string, includePayl
 		FROM editorial_content_items AS item
 		LEFT JOIN scripture_sources AS source ON source.source_id = item.source_id
 		WHERE item.content_id = $1::uuid`, id).Scan(
-		&item.ID, &item.ContentType, &item.Chapter, &verseNumber, &item.Language,
+		&item.ID, &item.ContentType, &chapterNumber, &verseNumber,
+		&categorySlug, &topicSlug, &item.Language,
 		&item.Version, &status, &item.ReviewRound, &sourceID, &canonicalRevisionID,
 		&item.LicenseReference, &item.TranslatorName, &translatorUserID, &item.AuthorName,
 		&createdByUserID, &item.EditorialAttribution, &item.IsAIAssisted,
@@ -542,9 +699,18 @@ func loadEditorialContent(ctx context.Context, tx pgx.Tx, id string, includePayl
 		return content.EditorialContent{}, fmt.Errorf("load editorial content: %w", err)
 	}
 	item.Status = content.EditorialStatus(status)
+	if chapterNumber.Valid {
+		item.Chapter = int(chapterNumber.Int16)
+	}
 	if verseNumber.Valid {
 		value := int(verseNumber.Int16)
 		item.Verse = &value
+	}
+	if categorySlug.Valid {
+		item.CategorySlug = categorySlug.String
+	}
+	if topicSlug.Valid {
+		item.TopicSlug = topicSlug.String
 	}
 	if sourceID.Valid {
 		value := sourceID.Int64
@@ -600,6 +766,28 @@ func loadEditorialContent(ctx context.Context, tx pgx.Tx, id string, includePayl
 			'introduction', COALESCE(introduction, ''), 'keyConcepts', key_concepts,
 			'learningObjectives', learning_objectives)
 			FROM chapter_summaries WHERE content_id = $1::uuid`, id).Scan(&payload)
+	case content.ContentTypeWisdomCategory:
+		err = tx.QueryRow(ctx, `SELECT jsonb_build_object(
+			'wisdomTitle', title, 'wisdomSummary', description)
+			FROM wisdom_category_content WHERE content_id = $1::uuid`, id).Scan(&payload)
+	case content.ContentTypeWisdomTopic:
+		err = tx.QueryRow(ctx, `SELECT jsonb_build_object(
+			'wisdomTitle', topic.title,
+			'wisdomSummary', topic.summary,
+			'wisdomBody', topic.body,
+			'wisdomSafetyNote', topic.safety_note,
+			'interpretationType', topic.interpretation_type::text,
+			'references', COALESCE(jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
+			  'chapter', reference.chapter_number,
+			  'verse', reference.verse_number,
+			  'canonicalRevisionId', reference.canonical_revision_id,
+			  'sourceReference', reference.source_reference,
+			  'mappingRationale', reference.mapping_rationale
+		)) ORDER BY reference.sequence) FILTER (WHERE reference.content_id IS NOT NULL), '[]'::jsonb))
+			FROM wisdom_topic_content AS topic
+			LEFT JOIN wisdom_topic_content_references AS reference ON reference.content_id = topic.content_id
+			WHERE topic.content_id = $1::uuid
+			GROUP BY topic.title, topic.summary, topic.body, topic.safety_note, topic.interpretation_type`, id).Scan(&payload)
 	}
 	if err != nil {
 		return content.EditorialContent{}, fmt.Errorf("load editorial payload: %w", err)
@@ -622,7 +810,8 @@ func editorialStatusValid(status content.EditorialStatus) bool {
 func editorialContentTypeValid(contentType content.EditorialContentType) bool {
 	switch contentType {
 	case content.ContentTypeVerseTranslation, content.ContentTypeWordMeanings,
-		content.ContentTypeVerseExplanation, content.ContentTypeChapterTranslation:
+		content.ContentTypeVerseExplanation, content.ContentTypeChapterTranslation,
+		content.ContentTypeWisdomCategory, content.ContentTypeWisdomTopic:
 		return true
 	default:
 		return false
@@ -968,14 +1157,25 @@ func (p *Postgres) PublishEditorialDraft(ctx context.Context, identity content.E
 		return content.EditorialContent{}, errors.New("publication requires two distinct qualified reviewers")
 	}
 	var rightsApproved, licenseMatches bool
+	var sourceKind string
 	err = tx.QueryRow(ctx, `SELECT rights_status = 'approved',
-		($2 = license_name OR COALESCE($2 = license_url, false))
-		FROM scripture_sources WHERE source_id = $1`, sourceID, licenseReference).Scan(&rightsApproved, &licenseMatches)
+		($2 = license_name OR COALESCE($2 = license_url, false)), source_kind::text
+		FROM scripture_sources WHERE source_id = $1`, sourceID, licenseReference).Scan(&rightsApproved, &licenseMatches, &sourceKind)
 	if err != nil {
 		return content.EditorialContent{}, fmt.Errorf("validate publication rights: %w", err)
 	}
-	if !rightsApproved || !licenseMatches {
-		return content.EditorialContent{}, errors.New("publication source rights or license reference is not approved")
+	if !rightsApproved || !licenseMatches || !validEditorialSourceKind(content.EditorialContentType(contentType), sourceKind) {
+		return content.EditorialContent{}, errors.New("publication source rights, kind, or license reference is not approved")
+	}
+	var languageReviewerName, scripturalReviewerName string
+	err = tx.QueryRow(ctx, `
+		SELECT language_user.display_name, scriptural_user.display_name
+		FROM editorial_users AS language_user
+		JOIN editorial_users AS scriptural_user ON scriptural_user.user_id = $2::uuid
+		WHERE language_user.user_id = $1::uuid`, languageReviewer, scripturalReviewer).
+		Scan(&languageReviewerName, &scripturalReviewerName)
+	if err != nil {
+		return content.EditorialContent{}, fmt.Errorf("load reviewer attribution: %w", err)
 	}
 	if aiAssisted {
 		var distinctHumanApprovals bool
@@ -996,13 +1196,15 @@ func (p *Postgres) PublishEditorialDraft(ctx context.Context, identity content.E
 	if err != nil {
 		return content.EditorialContent{}, fmt.Errorf("publish editorial content: %w", err)
 	}
-	verificationEvidence := fmt.Sprintf("Language reviewer %s and scriptural reviewer %s approved this version.", languageReviewer, scripturalReviewer)
-	reviewerAttribution := fmt.Sprintf("%s / %s", languageReviewer, scripturalReviewer)
+	verificationEvidence := fmt.Sprintf("Language reviewer %s and scriptural reviewer %s approved this version.", languageReviewerName, scripturalReviewerName)
+	reviewerAttribution := fmt.Sprintf("%s / %s", languageReviewerName, scripturalReviewerName)
 	publishedTable := map[string]string{
-		string(content.ContentTypeVerseTranslation):  "verse_translations",
-		string(content.ContentTypeWordMeanings):      "verse_word_meanings",
-		string(content.ContentTypeVerseExplanation):  "commentaries",
+		string(content.ContentTypeVerseTranslation):   "verse_translations",
+		string(content.ContentTypeWordMeanings):       "verse_word_meanings",
+		string(content.ContentTypeVerseExplanation):   "commentaries",
 		string(content.ContentTypeChapterTranslation): "chapter_summaries",
+		string(content.ContentTypeWisdomCategory):     "wisdom_category_content",
+		string(content.ContentTypeWisdomTopic):        "wisdom_topic_content",
 	}[contentType]
 	if publishedTable == "" {
 		return content.EditorialContent{}, errors.New("unsupported editorial content type")
@@ -1011,7 +1213,7 @@ func (p *Postgres) PublishEditorialDraft(ctx context.Context, identity content.E
 		reviewed_at = now(), verified_by = $2, verified_at = now(),
 		verification_method = 'independent_language_and_scriptural_review',
 		verification_evidence = $3 WHERE content_id = $1::uuid`, publishedTable)
-		tag, err := tx.Exec(ctx, query, id, reviewerAttribution, verificationEvidence)
+	tag, err := tx.Exec(ctx, query, id, reviewerAttribution, verificationEvidence)
 	if err != nil {
 		return content.EditorialContent{}, fmt.Errorf("publish typed %s record: %w", publishedTable, err)
 	}
@@ -1073,7 +1275,10 @@ func (p *Postgres) ArchiveEditorialContent(ctx context.Context, identity content
 		return content.EditorialContent{}, fmt.Errorf("change editorial content state: %w", err)
 	}
 	if status == "published" && unpublish {
-		for _, table := range []string{"verse_translations", "verse_word_meanings", "commentaries", "chapter_summaries"} {
+		for _, table := range []string{
+			"verse_translations", "verse_word_meanings", "commentaries", "chapter_summaries",
+			"wisdom_category_content", "wisdom_topic_content",
+		} {
 			query := fmt.Sprintf("UPDATE %s SET status = 'withdrawn' WHERE content_id = $1::uuid", table)
 			if _, err := tx.Exec(ctx, query, id); err != nil {
 				return content.EditorialContent{}, fmt.Errorf("withdraw typed %s record: %w", table, err)

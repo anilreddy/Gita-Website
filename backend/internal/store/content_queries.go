@@ -86,19 +86,6 @@ func (p *Postgres) searchPublishedContent(ctx context.Context, language, query s
 		    OR revision.roman_text ILIKE '%' || $2::text || '%'
 		    OR translation.translation ILIKE '%' || $2::text || '%'
 		  )
-		  UNION ALL
-		  SELECT 'topic'::text, topic.slug, topic_translation.title,
-		         COALESCE(topic_translation.summary, '')::text, ''::text,
-		         ('/' || $1::text || '/wisdom/' || topic.slug)::text
-		  FROM wisdom_topics AS topic
-		  JOIN wisdom_topic_translations AS topic_translation
-		    ON topic_translation.topic_slug = topic.slug
-		   AND topic_translation.language_code = $1::text
-		   AND topic_translation.status = 'published'
-		  WHERE topic.status = 'published' AND (
-		    topic_translation.title ILIKE '%' || $2::text || '%'
-		    OR topic_translation.summary ILIKE '%' || $2::text || '%'
-		  )
 		) AS published_results
 		ORDER BY result_type, result_key
 		LIMIT 50`, language, query)

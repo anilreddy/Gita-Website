@@ -1,0 +1,229 @@
+openapi: 3.1.0
+info:
+  title: GITA Content API
+  version: 1.0.0
+  description: >-
+    Read-only API for reviewed Gita content and editorial discovery metadata.
+    Verse text and translations are returned only when their individual publication status is published.
+servers:
+  - url: /api/v1
+    description: Same-origin API proxy or API service base path
+security: []
+paths:
+  /health:
+    get:
+      summary: Liveness check
+      responses:
+        '200':
+          description: Service process is alive.
+          content:
+            application/json:
+              schema: { type: object, properties: { status: { const: ok }, service: { type: string } }, required: [status, service] }
+  /ready:
+    get:
+      summary: Database readiness check
+      responses:
+        '200': { description: Database is ready. }
+        '503': { $ref: '#/components/responses/Error' }
+  /languages:
+    get:
+      summary: Supported interface and content locales
+      responses:
+        '200':
+          description: Supported languages.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LanguageList' }
+  /chapters:
+    get:
+      summary: List approved chapter metadata
+      parameters: [{ $ref: '#/components/parameters/Locale' }]
+      responses:
+        '200':
+          description: Published chapter metadata. Non-English title and summary fields are omitted unless reviewed in that locale.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChapterList' }
+        '400': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /chapters/{number}:
+    get:
+      summary: Get chapter metadata
+      parameters:
+        - { $ref: '#/components/parameters/ChapterNumber' }
+        - { $ref: '#/components/parameters/Locale' }
+      responses:
+        '200': { description: Chapter metadata, content: { application/json: { schema: { $ref: '#/components/schemas/Chapter' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /chapters/{number}/verses:
+    get:
+      summary: List published verses for a chapter
+      parameters:
+        - { $ref: '#/components/parameters/ChapterNumber' }
+        - { $ref: '#/components/parameters/Locale' }
+      responses:
+        '200': { description: Only published Sanskrit verses are returned; translations are joined only for the requested locale and published status., content: { application/json: { schema: { $ref: '#/components/schemas/VerseList' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /verses/{chapter}/{verse}:
+    get:
+      summary: Get one published verse
+      parameters:
+        - { name: chapter, in: path, required: true, schema: { type: integer, minimum: 1, maximum: 18 } }
+        - { name: verse, in: path, required: true, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { $ref: '#/components/parameters/Locale' }
+      responses:
+        '200': { description: Published Sanskrit verse and optional reviewed translation for the requested locale., content: { application/json: { schema: { $ref: '#/components/schemas/Verse' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /wisdom/topics:
+    get:
+      summary: List approved wisdom topics and their verse references
+      parameters: [{ $ref: '#/components/parameters/Locale' }]
+      responses:
+        '200': { description: Published topic labels only for the requested locale., content: { application/json: { schema: { $ref: '#/components/schemas/WisdomTopicList' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+  /daily-wisdom:
+    get:
+      summary: Get a curated, reviewed daily selection
+      parameters:
+        - { $ref: '#/components/parameters/Locale' }
+        - { name: date, in: query, required: false, schema: { type: string, format: date } }
+      responses:
+        '200': { description: Curated daily selection backed by a published verse and translation., content: { application/json: { schema: { $ref: '#/components/schemas/DailyWisdom' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { description: No reviewed selection is published for this date and locale., content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /search:
+    get:
+      summary: Search published content in one locale
+      parameters:
+        - { $ref: '#/components/parameters/Locale' }
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 120 } }
+      responses:
+        '200': { description: Published matches only., content: { application/json: { schema: { $ref: '#/components/schemas/SearchResultList' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+  /content/manifest:
+    get:
+      summary: Published-content and offline availability manifest
+      responses:
+        '200': { description: Current counts; downloadable content remains false until an approved edition is packaged., content: { application/json: { schema: { $ref: '#/components/schemas/ContentManifest' } } } }
+components:
+  parameters:
+    Locale:
+      name: locale
+      in: query
+      required: false
+      schema: { type: string, enum: [en, te, hi, kn, ta, ml], default: en }
+    ChapterNumber:
+      name: number
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1, maximum: 18 }
+  responses:
+    Error:
+      description: Consistent API error envelope.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Language:
+      type: object
+      properties:
+        code: { type: string, enum: [en, te, hi, kn, ta, ml] }
+        name: { type: string }
+        nativeName: { type: string }
+      required: [code, name, nativeName]
+    LanguageList:
+      type: object
+      properties: { items: { type: array, items: { $ref: '#/components/schemas/Language' } } }
+      required: [items]
+    Chapter:
+      type: object
+      properties:
+        number: { type: integer, minimum: 1, maximum: 18 }
+        sanskritTitle: { type: string }
+        transliteration: { type: string }
+        englishTitle: { type: string }
+        verseCount: { type: integer, minimum: 1 }
+        summary: { type: string }
+      required: [number, sanskritTitle, transliteration, verseCount]
+    ChapterList:
+      type: object
+      properties: { items: { type: array, items: { $ref: '#/components/schemas/Chapter' } } }
+      required: [items]
+    Verse:
+      type: object
+      properties:
+        chapter: { type: integer }
+        verse: { type: integer }
+        sanskrit: { type: string }
+        transliteration: { type: string }
+        translation: { type: string, description: Null/omitted when no published translation exists for the requested locale. }
+        language: { type: string, enum: [en, te, hi, kn, ta, ml] }
+        source: { type: string }
+      required: [chapter, verse, sanskrit, language]
+    VerseList:
+      type: object
+      properties: { items: { type: array, items: { $ref: '#/components/schemas/Verse' } } }
+      required: [items]
+    VerseReference:
+      type: object
+      properties: { chapter: { type: integer }, verse: { type: integer } }
+      required: [chapter, verse]
+    WisdomTopic:
+      type: object
+      properties:
+        slug: { type: string }
+        title: { type: string }
+        summary: { type: string }
+        references: { type: array, items: { $ref: '#/components/schemas/VerseReference' } }
+      required: [slug, title, references]
+    WisdomTopicList:
+      type: object
+      properties: { items: { type: array, items: { $ref: '#/components/schemas/WisdomTopic' } } }
+      required: [items]
+    DailyWisdom:
+      type: object
+      properties:
+        date: { type: string, format: date-time }
+        reference: { $ref: '#/components/schemas/VerseReference' }
+        sanskrit: { type: string }
+        translation: { type: string }
+        source: { type: string }
+        explanation: { type: string }
+        reflection: { type: string }
+        language: { type: string }
+      required: [date, reference, sanskrit, translation, source, explanation, reflection, language]
+    SearchResult:
+      type: object
+      properties:
+        type: { type: string, enum: [chapter, verse, topic] }
+        title: { type: string }
+        description: { type: string }
+        reference: { type: string }
+        href: { type: string }
+      required: [type, title, href]
+    SearchResultList:
+      type: object
+      properties: { items: { type: array, items: { $ref: '#/components/schemas/SearchResult' } } }
+      required: [items]
+    ContentManifest:
+      type: object
+      properties:
+        schemaVersion: { type: integer }
+        publishedVerses: { type: integer }
+        publishedTranslations: { type: object, additionalProperties: { type: integer } }
+        downloadable: { type: boolean }
+      required: [schemaVersion, publishedVerses, publishedTranslations, downloadable]
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+            requestId: { type: string }
+          required: [code, message]
+      required: [error]

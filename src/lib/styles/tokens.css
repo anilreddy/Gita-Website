@@ -1,0 +1,90 @@
+/*
+ * GITA design tokens
+ * Color roles are deliberately centralized so contrast and theme work can be audited.
+ * Spacing follows a 4px base; layout breakpoints match the product brief.
+ */
+:root {
+  color-scheme: light;
+  --color-midnight: #111e30;
+  --color-gold: #d7b46a;
+  --color-ivory: #f5efe4;
+  --color-sand: #e7dcc9;
+  --color-krishna: #344b62;
+  --color-bronze: #76533c;
+  --color-success: #34765a;
+  --color-warning: #a66b32;
+  --color-error: #a34444;
+
+  --ink: #202b36;
+  --ink-muted: #59616a;
+  --ink-soft: #5b646d;
+  --surface: #fffdf8;
+  --surface-raised: #ffffff;
+  --surface-parchment: #f5efe4;
+  --surface-sand: #e7dcc9;
+  --border: rgba(32, 43, 54, 0.12);
+  --border-strong: rgba(32, 43, 54, 0.22);
+  --accent: #76533c;
+  --accent-soft: #f1e4cb;
+  --focus-ring: #9d6f24;
+
+  --font-display: 'Playfair Display';
+  --font-body: 'Inter';
+  --font-sanskrit: 'Noto Serif Devanagari';
+  --font-hindi: 'Noto Sans Devanagari';
+  --font-telugu: 'Noto Sans Telugu';
+  --font-kannada: 'Noto Sans Kannada';
+  --font-tamil: 'Noto Sans Tamil';
+  --font-malayalam: 'Noto Sans Malayalam';
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-card: 1.125rem;
+  --radius-lg: 1.5rem;
+  --radius-pill: 999px;
+  --border-width: 1px;
+
+  --shadow-soft: 0 8px 30px rgba(17, 30, 48, 0.07);
+  --shadow-lift: 0 20px 55px rgba(17, 30, 48, 0.13);
+  --shadow-hero: 0 30px 90px rgba(4, 13, 25, 0.28);
+
+  --motion-fast: 140ms;
+  --motion-base: 220ms;
+  --motion-slow: 420ms;
+  --motion-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --content-width: 80rem;
+  --reading-width: 47.5rem;
+  --header-height: 5.25rem;
+  --breakpoint-mobile: 48rem;
+  --breakpoint-tablet: 80rem;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #f2eee7;
+  --ink-muted: #cbc5ba;
+  --ink-soft: #a49e94;
+  --surface: #182333;
+  --surface-raised: #202d3e;
+  --surface-parchment: #f5efe4;
+  --surface-sand: #e7dcc9;
+  --border: rgba(245, 239, 228, 0.13);
+  --border-strong: rgba(245, 239, 228, 0.25);
+  --accent: #e1c27e;
+  --accent-soft: #344052;
+  --focus-ring: #f0cc78;
+}

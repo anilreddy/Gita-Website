@@ -1,0 +1,32 @@
+<script lang="ts">
+  import { goto } from '$app/navigation';
+  import { LOCALE_NATIVE_NAMES, localizePath, SUPPORTED_LOCALES, type Locale } from '$lib/types/locale';
+  import { translate } from '$lib/i18n/messages';
+  import { Globe2 } from '@lucide/svelte';
+  export let locale: Locale;
+  export let currentPath: string;
+  export let dark = false;
+
+  async function switchLocale(next: string) {
+    const target = SUPPORTED_LOCALES.includes(next as Locale) ? next as Locale : locale;
+    const query = typeof window === 'undefined' ? '' : window.location.search;
+    await goto(`${localizePath(target, currentPath)}${query}`);
+  }
+</script>
+<label class={`language-select ${dark ? 'language-select--dark' : ''}`}>
+  <Globe2 size={16} aria-hidden="true" />
+  <span class="sr-only">{translate(locale, 'ui.language')}</span>
+  <select aria-label={translate(locale, 'ui.language')} value={locale} onchange={(event) => switchLocale(event.currentTarget.value)}>
+    {#each SUPPORTED_LOCALES as code}
+      <option value={code}>{LOCALE_NATIVE_NAMES[code]}</option>
+    {/each}
+  </select>
+</label>
+<style>
+  .language-select { display:inline-flex; align-items:center; gap:.38rem; border:1px solid var(--border); border-radius:999px; padding:.35rem .7rem; color:var(--ink-muted); background:var(--surface-raised); }
+  select { max-width:7.5rem; border:0; outline:0; color:inherit; background:transparent; cursor:pointer; font-size:.87rem; }
+  select:focus-visible { outline:2px solid var(--focus-ring); outline-offset:3px; border-radius:.25rem; }
+  option { color:#202b36; background:#fffdf8; }
+  .language-select--dark { border-color:rgba(245,239,228,.24); color:rgba(245,239,228,.86); background:rgba(17,30,48,.52); }
+  .language-select--dark option { color:#202b36; }
+</style>

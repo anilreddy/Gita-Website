@@ -1,0 +1,66 @@
+@import './lib/styles/fonts.css';
+@import './lib/styles/tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { font-family: var(--font-body), sans-serif; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 6rem; background: var(--surface-parchment); }
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--surface-parchment);
+  color: var(--ink);
+  font-family: var(--font-body), sans-serif;
+  font-size: 1rem;
+  line-height: 1.65;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; }
+button, a, select { -webkit-tap-highlight-color: transparent; }
+a { color: inherit; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; }
+button { color: inherit; }
+img { display: block; max-width: 100%; }
+::selection { color: var(--color-midnight); background: rgba(215, 180, 106, 0.48); }
+:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+
+html[lang^='te'], html[lang^='te'] body { font-family: var(--font-telugu), sans-serif; }
+html[lang^='hi'], html[lang^='hi'] body { font-family: var(--font-hindi), sans-serif; }
+html[lang^='kn'], html[lang^='kn'] body { font-family: var(--font-kannada), sans-serif; }
+html[lang^='ta'], html[lang^='ta'] body { font-family: var(--font-tamil), sans-serif; }
+html[lang^='ml'], html[lang^='ml'] body { font-family: var(--font-malayalam), sans-serif; }
+
+.font-display { font-family: var(--font-display), Georgia, serif; }
+.font-sanskrit { font-family: var(--font-sanskrit), serif; }
+.text-balance { text-wrap: balance; }
+.text-pretty { text-wrap: pretty; }
+.page-width { width: min(calc(100% - 3rem), var(--content-width)); margin-inline: auto; }
+.reading-width { width: min(calc(100% - 2rem), var(--reading-width)); margin-inline: auto; }
+.page-surface { background: var(--surface-parchment); color: var(--ink); }
+.page-section { padding-block: clamp(3.5rem, 7vw, 7rem); }
+.eyebrow { color: var(--color-bronze); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.16em; line-height: 1.4; text-transform: uppercase; }
+.section-heading { max-width: 46rem; margin: 0; font-family: var(--font-display), Georgia, serif; font-size: clamp(1.9rem, 3.2vw, 2.75rem); font-weight: 500; letter-spacing: -0.035em; line-height: 1.14; text-wrap: balance; }
+.section-copy { max-width: 42rem; color: var(--ink-muted); font-size: 1.0625rem; line-height: 1.8; }
+
+:root[data-theme='dark'] body { background: #131d2b; }
+:root[data-theme='dark'] .theme-sensitive { background: #131d2b; color: #f2eee7; }
+:root[data-theme='dark'] .theme-sensitive .surface-card { background: #202d3e; border-color: rgba(245, 239, 228, 0.13); }
+:root[data-theme='dark'] .theme-sensitive .text-muted { color: #cbc5ba; }
+
+@media (max-width: 767px) {
+  .page-width { width: min(calc(100% - 2rem), var(--content-width)); }
+  .page-section { padding-block: 3.5rem; }
+  .section-copy { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+:root[data-reduced-motion='true'] *, :root[data-reduced-motion='true'] *::before, :root[data-reduced-motion='true'] *::after {
+  scroll-behavior: auto !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

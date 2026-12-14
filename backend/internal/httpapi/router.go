@@ -1,0 +1,101 @@
+package httpapi
+
+import (
+	"log/slog"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/anilreddy/Gita-Website/backend/internal/content"
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
+	"github.com/go-chi/cors"
+)
+
+func NewRouter(repo content.Repository, logger *slog.Logger, allowedOrigins []string) http.Handler {
+	if logger == nil {
+		logger = slog.Default()
+	}
+	h := &handler{repo: repo, logger: logger}
+	r := chi.NewRouter()
+	r.Use(middleware.RequestID)
+	r.Use(middleware.RealIP)
+	r.Use(middleware.Recoverer)
+	r.Use(requestLogger(logger))
+	r.Use(securityHeaders)
+	r.Use(requestBounds)
+	r.Use(middleware.Timeout(10 * time.Second))
+	if len(allowedOrigins) > 0 {
+		r.Use(cors.Handler(cors.Options{
+			AllowedOrigins:   allowedOrigins,
+			AllowedMethods:   []string{http.MethodGet, http.MethodOptions},
+			AllowedHeaders:   []string{"Accept", "Content-Type", "X-Request-ID"},
+			MaxAge:           300,
+			AllowCredentials: false,
+		}))
+	}
+
+	r.Get("/api/v1/health", h.health)
+	r.Get("/api/v1/ready", h.ready)
+	r.Route("/api/v1", func(api chi.Router) {
+		api.Get("/languages", h.languages)
+		api.Get("/chapters", h.listChapters)
+		api.Get("/chapters/{number}", h.getChapter)
+		api.Get("/chapters/{number}/verses", h.listVerses)
+		api.Get("/verses/{chapter}/{verse}", h.getVerse)
+		api.Get("/wisdom/topics", h.wisdomTopics)
+		api.Get("/daily-wisdom", h.dailyWisdom)
+		api.Get("/search", h.search)
+		api.Get("/content/manifest", h.manifest)
+	})
+	return r
+}
+
+func requestBounds(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if len(r.URL.RequestURI()) > 2048 {
+			writeError(w, r, http.StatusRequestURITooLong, "request_uri_too_long", "The request URL is too long.")
+			return
+		}
+		if r.Method != http.MethodGet && r.Method != http.MethodOptions {
+			writeError(w, r, http.StatusMethodNotAllowed, "method_not_allowed", "This endpoint supports read-only requests.")
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func securityHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+		w.Header().Set("Cross-Origin-Resource-Policy", "same-site")
+		next.ServeHTTP(w, r)
+	})
+}
+
+func requestLogger(logger *slog.Logger) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			start := time.Now()
+			recorder := &statusWriter{ResponseWriter: w, status: http.StatusOK}
+			next.ServeHTTP(recorder, r)
+			logger.Info("http request", "request_id", middleware.GetReqID(r.Context()), "method", r.Method,
+				"path", strings.SplitN(r.URL.RequestURI(), "?", 2)[0], "status", recorder.status,
+				"duration_ms", time.Since(start).Milliseconds(), "remote_ip", r.RemoteAddr)
+		})
+	}
+}
+
+type statusWriter struct {
+	http.ResponseWriter
+	status int
+}
+
+func (w *statusWriter) WriteHeader(status int) {
+	w.status = status
+	w.ResponseWriter.WriteHeader(status)
+}

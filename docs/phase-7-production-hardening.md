@@ -6,7 +6,7 @@ Prepare the existing SvelteKit / Cloudflare frontend and Go / PostgreSQL content
 
 ## Architecture and deployment boundary
 
-- **Web:** SvelteKit with the Cloudflare adapter. Deploy as a Cloudflare Worker with static assets using the repository's `wrangler.jsonc`.
+- **Web:** SvelteKit with the Cloudflare adapter. Deploy as a Cloudflare Worker with static assets using the repository's `wrangler.jsonc`. The root Dockerfile is for the local Compose development server only; it is not a production Node server image.
 - **API:** Go HTTP service, deployed separately as a container behind an HTTPS ingress or API gateway.
 - **Database:** PostgreSQL, private to the API network. Do not expose the database port publicly.
 - **Migrations:** run as a one-shot release job using the dedicated migrator database role; do not run migrations automatically from every API replica.

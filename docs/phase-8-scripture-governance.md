@@ -12,6 +12,17 @@ The repository already contains PostgreSQL source, edition, import, verse-revisi
 
 The missing operational surface is the source/edition and Sanskrit verification workflow. The wisdom editorial UI is not a substitute for this workflow.
 
+## Phase 8.2 — Canonical 700-reference index
+
+**Reference index implemented on 2026-12-14:**
+- Added `src/lib/data/scripture-references.ts` as the reader's explicit source for the traditional 700 chapter/verse coordinates.
+- The index is generated from the existing 18 chapter counts and records the pinned root revision (407843) plus the corresponding pinned chapter revision for each reference.
+- Chapter pages now render their verse-reference cards from this index rather than generating unlabelled numbers locally.
+- Added automated tests for exactly 700 unique references, all 18 chapter counts, pinned chapter revisions, and the Chapter 13 34-reference convention.
+- This index contains reference coordinates and provenance links only. It does not contain Sanskrit text, transliteration, translations, or commentary. No human editorial approval is required to publish these bare reference coordinates under the requested scope.
+
+**Numbering note:** This profile uses the 700-reference convention with 34 references in Chapter 13. Some editions number the opening question as 13.1 and therefore use 35 references in Chapter 13 (701 total); those numbering profiles must not be mixed silently.
+
 ## Implementation status — 2026-12-14
 
 **Phase 8.1 backend registry slice committed to `main`:**

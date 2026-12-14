@@ -3,8 +3,8 @@ package sqlc
 
 import (
 	"context"
+
 	"github.com/jackc/pgx/v5/pgtype"
-	"time"
 )
 
 const listChapters = `-- name: ListChapters :many
@@ -14,11 +14,16 @@ SELECT c.number, c.sanskrit_title, c.transliteration,
 FROM chapters c
 LEFT JOIN chapter_summaries cs ON cs.chapter_number = c.number
   AND cs.language_code = $1::text AND cs.status = 'published'
+  AND cs.verification_status = 'verified' AND cs.reviewed_at IS NOT NULL
+  AND cs.verified_by IS NOT NULL AND cs.verified_at IS NOT NULL
+  AND cs.verification_method IS NOT NULL AND cs.verification_evidence IS NOT NULL
+  AND ((cs.source_id IS NOT NULL AND EXISTS (
+    SELECT 1 FROM scripture_sources source
+    WHERE source.source_id = cs.source_id AND source.rights_status = 'approved'
+  )) OR (cs.source_id IS NULL AND NULLIF(trim(cs.editorial_attribution), '') IS NOT NULL))
 WHERE c.status = 'published'
 ORDER BY c.number
 `
-
-type ListChaptersParams struct{ LanguageCode string }
 
 func (q *Queries) ListChapters(ctx context.Context, languageCode string) ([]ChapterRow, error) {
 	rows, err := q.db.Query(ctx, listChapters, languageCode)
@@ -51,13 +56,21 @@ SELECT c.number, c.sanskrit_title, c.transliteration,
 FROM chapters c
 LEFT JOIN chapter_summaries cs ON cs.chapter_number = c.number
   AND cs.language_code = $1::text AND cs.status = 'published'
+  AND cs.verification_status = 'verified' AND cs.reviewed_at IS NOT NULL
+  AND cs.verified_by IS NOT NULL AND cs.verified_at IS NOT NULL
+  AND cs.verification_method IS NOT NULL AND cs.verification_evidence IS NOT NULL
+  AND ((cs.source_id IS NOT NULL AND EXISTS (
+    SELECT 1 FROM scripture_sources source
+    WHERE source.source_id = cs.source_id AND source.rights_status = 'approved'
+  )) OR (cs.source_id IS NULL AND NULLIF(trim(cs.editorial_attribution), '') IS NOT NULL))
 WHERE c.status = 'published' AND c.number = $2::smallint
 `
 
 func (q *Queries) GetChapter(ctx context.Context, languageCode string, chapterNumber int16) (ChapterRow, error) {
 	var item ChapterRow
 	var englishTitle, summary pgtype.Text
-	err := q.db.QueryRow(ctx, getChapter, languageCode, chapterNumber).Scan(&item.Number, &item.SanskritTitle, &item.Transliteration, &englishTitle, &item.VerseCount, &summary)
+	err := q.db.QueryRow(ctx, getChapter, languageCode, chapterNumber).
+		Scan(&item.Number, &item.SanskritTitle, &item.Transliteration, &englishTitle, &item.VerseCount, &summary)
 	if err != nil {
 		return item, err
 	}
@@ -66,73 +79,6 @@ func (q *Queries) GetChapter(ctx context.Context, languageCode string, chapterNu
 	}
 	if summary.Valid {
 		item.Summary = &summary.String
-	}
-	return item, nil
-}
-
-const listPublishedVerses = `-- name: ListPublishedVerses :many
-SELECT v.chapter_number, v.verse_number, v.sanskrit_text, v.transliteration,
-       vt.translation, vt.source_name
-FROM verses v
-LEFT JOIN verse_translations vt ON vt.chapter_number = v.chapter_number
-  AND vt.verse_number = v.verse_number AND vt.language_code = $1::text
-  AND vt.status = 'published'
-WHERE v.status = 'published' AND v.chapter_number = $2::smallint
-ORDER BY v.verse_number
-`
-
-func (q *Queries) ListPublishedVerses(ctx context.Context, languageCode string, chapterNumber int16) ([]VerseRow, error) {
-	rows, err := q.db.Query(ctx, listPublishedVerses, languageCode, chapterNumber)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := make([]VerseRow, 0)
-	for rows.Next() {
-		var item VerseRow
-		var transliteration, translation, source pgtype.Text
-		if err := rows.Scan(&item.ChapterNumber, &item.VerseNumber, &item.SanskritText, &transliteration, &translation, &source); err != nil {
-			return nil, err
-		}
-		if transliteration.Valid {
-			item.Transliteration = &transliteration.String
-		}
-		if translation.Valid {
-			item.Translation = &translation.String
-		}
-		if source.Valid {
-			item.SourceName = &source.String
-		}
-		items = append(items, item)
-	}
-	return items, rows.Err()
-}
-
-const getPublishedVerse = `-- name: GetPublishedVerse :one
-SELECT v.chapter_number, v.verse_number, v.sanskrit_text, v.transliteration,
-       vt.translation, vt.source_name
-FROM verses v
-LEFT JOIN verse_translations vt ON vt.chapter_number = v.chapter_number
-  AND vt.verse_number = v.verse_number AND vt.language_code = $1::text
-  AND vt.status = 'published'
-WHERE v.status = 'published' AND v.chapter_number = $2::smallint AND v.verse_number = $3::smallint
-`
-
-func (q *Queries) GetPublishedVerse(ctx context.Context, languageCode string, chapterNumber, verseNumber int16) (VerseRow, error) {
-	var item VerseRow
-	var transliteration, translation, source pgtype.Text
-	err := q.db.QueryRow(ctx, getPublishedVerse, languageCode, chapterNumber, verseNumber).Scan(&item.ChapterNumber, &item.VerseNumber, &item.SanskritText, &transliteration, &translation, &source)
-	if err != nil {
-		return item, err
-	}
-	if transliteration.Valid {
-		item.Transliteration = &transliteration.String
-	}
-	if translation.Valid {
-		item.Translation = &translation.String
-	}
-	if source.Valid {
-		item.SourceName = &source.String
 	}
 	return item, nil
 }
@@ -169,97 +115,8 @@ func (q *Queries) ListPublishedWisdomReferences(ctx context.Context, languageCod
 	return items, rows.Err()
 }
 
-const getDailyWisdom = `-- name: GetDailyWisdom :one
-SELECT d.publication_date, d.chapter_number, d.verse_number, v.sanskrit_text, v.transliteration,
-       vt.translation, vt.source_name, d.explanation, d.reflection, d.language_code
-FROM daily_wisdom d
-JOIN verses v ON v.chapter_number = d.chapter_number AND v.verse_number = d.verse_number AND v.status = 'published'
-JOIN verse_translations vt ON vt.chapter_number = d.chapter_number AND vt.verse_number = d.verse_number
-  AND vt.language_code = d.language_code AND vt.status = 'published'
-WHERE d.status = 'published' AND d.language_code = $1::text AND d.publication_date = $2::date
-`
-
-func (q *Queries) GetDailyWisdom(ctx context.Context, languageCode string, publicationDate time.Time) (DailyWisdomRow, error) {
-	var item DailyWisdomRow
-	var transliteration pgtype.Text
-	err := q.db.QueryRow(ctx, getDailyWisdom, languageCode, publicationDate).Scan(&item.PublicationDate, &item.ChapterNumber, &item.VerseNumber, &item.SanskritText, &transliteration, &item.Translation, &item.SourceName, &item.Explanation, &item.Reflection, &item.LanguageCode)
-	if err != nil {
-		return item, err
-	}
-	if transliteration.Valid {
-		item.Transliteration = &transliteration.String
-	}
-	return item, nil
-}
-
-const searchPublishedContent = `-- name: SearchPublishedContent :many
-SELECT * FROM (
-  SELECT 'chapter'::text AS result_type, c.number::text AS result_key,
-         CASE WHEN $1::text = 'en' THEN c.english_title ELSE c.sanskrit_title END AS title,
-         COALESCE(cs.summary, '')::text AS description, ''::text AS reference,
-         ('/' || $1::text || '/gita/chapter-' || c.number::text)::text AS href
-  FROM chapters c
-  LEFT JOIN chapter_summaries cs ON cs.chapter_number = c.number AND cs.language_code = $1::text AND cs.status = 'published'
-  WHERE c.status = 'published' AND (c.sanskrit_title ILIKE '%' || $2::text || '%' OR c.transliteration ILIKE '%' || $2::text || '%'
-    OR ($1::text = 'en' AND c.english_title ILIKE '%' || $2::text || '%') OR cs.summary ILIKE '%' || $2::text || '%')
-  UNION ALL
-  SELECT 'verse'::text, (v.chapter_number::text || ':' || v.verse_number::text)::text,
-         (v.chapter_number::text || ':' || v.verse_number::text)::text, COALESCE(vt.translation, v.sanskrit_text)::text,
-         (v.chapter_number::text || ':' || v.verse_number::text)::text,
-         ('/' || $1::text || '/gita/chapter-' || v.chapter_number::text || '/verse-' || v.verse_number::text)::text
-  FROM verses v
-  LEFT JOIN verse_translations vt ON vt.chapter_number = v.chapter_number AND vt.verse_number = v.verse_number AND vt.language_code = $1::text AND vt.status = 'published'
-  WHERE v.status = 'published' AND (v.sanskrit_text ILIKE '%' || $2::text || '%' OR v.transliteration ILIKE '%' || $2::text || '%' OR vt.translation ILIKE '%' || $2::text || '%')
-  UNION ALL
-  SELECT 'topic'::text, t.slug, tt.title, COALESCE(tt.summary, '')::text, ''::text, ('/' || $1::text || '/wisdom/' || t.slug)::text
-  FROM wisdom_topics t JOIN wisdom_topic_translations tt ON tt.topic_slug = t.slug AND tt.language_code = $1::text AND tt.status = 'published'
-  WHERE t.status = 'published' AND (tt.title ILIKE '%' || $2::text || '%' OR tt.summary ILIKE '%' || $2::text || '%')
-) AS published_results ORDER BY result_type, result_key LIMIT 50
-`
-
-func (q *Queries) SearchPublishedContent(ctx context.Context, languageCode, query string) ([]SearchPublishedContentRow, error) {
-	rows, err := q.db.Query(ctx, searchPublishedContent, languageCode, query)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := make([]SearchPublishedContentRow, 0)
-	for rows.Next() {
-		var item SearchPublishedContentRow
-		if err := rows.Scan(&item.ResultType, &item.ResultKey, &item.Title, &item.Description, &item.Reference, &item.Href); err != nil {
-			return nil, err
-		}
-		items = append(items, item)
-	}
-	return items, rows.Err()
-}
-
-func (q *Queries) CountPublishedVerses(ctx context.Context) (int64, error) {
-	var count int64
-	err := q.db.QueryRow(ctx, `SELECT count(*)::bigint FROM verses WHERE status = 'published'`).Scan(&count)
-	return count, err
-}
-
-func (q *Queries) CountPublishedTranslations(ctx context.Context) ([]PublishedTranslationCountRow, error) {
-	rows, err := q.db.Query(ctx, `SELECT language_code, count(*)::bigint FROM verse_translations WHERE status = 'published' GROUP BY language_code ORDER BY language_code`)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := make([]PublishedTranslationCountRow, 0, 6)
-	for rows.Next() {
-		var item PublishedTranslationCountRow
-		if err := rows.Scan(&item.LanguageCode, &item.TranslationCount); err != nil {
-			return nil, err
-		}
-		items = append(items, item)
-	}
-	return items, rows.Err()
-}
-
 var _ interface {
 	ListChapters(context.Context, string) ([]ChapterRow, error)
 	GetChapter(context.Context, string, int16) (ChapterRow, error)
-	ListPublishedVerses(context.Context, string, int16) ([]VerseRow, error)
-	GetPublishedVerse(context.Context, string, int16, int16) (VerseRow, error)
+	ListPublishedWisdomReferences(context.Context, string) ([]WisdomReferenceRow, error)
 } = (*Queries)(nil)

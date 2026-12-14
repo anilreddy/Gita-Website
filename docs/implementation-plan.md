@@ -15,3 +15,13 @@
 - Add CI workflows when repository CI policy and target deployment are known.
 - Run Docker image and PostgreSQL integration tests in an environment with Docker and PostgreSQL available.
 - Publish scripture text, translations, commentary, and daily selections only after source, rights, and editorial review are approved; none are seeded in this phase.
+
+## Phase 2 — Scripture engine (in progress)
+
+- [x] Research candidate corpora and record the source/edition/license gate outcome in [`scripture-source-review.md`](./scripture-source-review.md).
+- [x] Add a strict 700-reference bundle schema and validator; reject missing/duplicate references, non-NFC text, non-Devanagari text, non-Roman IAST, and incomplete provenance metadata without silently normalizing source text.
+- [x] Add source, edition, import, immutable verse-revision, verification-audit, and publication-gate schema. Imports are transactional, content-hashed, idempotent, and unpublished by default.
+- [x] Add a local import/report CLI and protected API validation/staging/integrity routes. Rights approval, edition verification, and per-verse verification remain explicit gates.
+- [x] Route public verse, search, daily-wisdom, manifest, and offline-bundle reads through approved, verified publication records; do not fall back to legacy unverified verse rows.
+- [ ] Supply an edition-specific, licensed corpus and complete an independent verification review. **Blocked:** see the source review; no content is safe to publish yet.
+- [ ] Complete reader/offline interaction, migration/integration tests on PostgreSQL, six-locale accessibility checks, and performance measurements after a dataset is approved.

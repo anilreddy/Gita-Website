@@ -16,8 +16,9 @@ import (
 )
 
 type handler struct {
-	repo   content.Repository
-	logger *slog.Logger
+	repo       content.Repository
+	logger     *slog.Logger
+	adminToken string
 }
 
 type listResponse[T any] struct {
@@ -70,7 +71,7 @@ func (h *handler) listChapters(w http.ResponseWriter, r *http.Request) {
 		h.internalError(w, r, err)
 		return
 	}
-	writePublicJSON(w, http.StatusOK, listResponse[content.Chapter]{Items: items}, time.Minute)
+	writeNoStoreJSON(w, http.StatusOK, listResponse[content.Chapter]{Items: items})
 }
 
 func (h *handler) getChapter(w http.ResponseWriter, r *http.Request) {
@@ -94,7 +95,7 @@ func (h *handler) getChapter(w http.ResponseWriter, r *http.Request) {
 		h.internalError(w, r, err)
 		return
 	}
-	writePublicJSON(w, http.StatusOK, item, time.Minute)
+	writeNoStoreJSON(w, http.StatusOK, item)
 }
 
 func (h *handler) listVerses(w http.ResponseWriter, r *http.Request) {
@@ -121,7 +122,7 @@ func (h *handler) listVerses(w http.ResponseWriter, r *http.Request) {
 		h.internalError(w, r, err)
 		return
 	}
-	writePublicJSON(w, http.StatusOK, listResponse[content.Verse]{Items: items}, time.Minute)
+	writeNoStoreJSON(w, http.StatusOK, listResponse[content.Verse]{Items: items})
 }
 
 func (h *handler) getVerse(w http.ResponseWriter, r *http.Request) {
@@ -149,7 +150,7 @@ func (h *handler) getVerse(w http.ResponseWriter, r *http.Request) {
 		h.internalError(w, r, err)
 		return
 	}
-	writePublicJSON(w, http.StatusOK, item, time.Minute)
+	writeNoStoreJSON(w, http.StatusOK, item)
 }
 
 func (h *handler) wisdomTopics(w http.ResponseWriter, r *http.Request) {
@@ -165,7 +166,7 @@ func (h *handler) wisdomTopics(w http.ResponseWriter, r *http.Request) {
 		h.internalError(w, r, err)
 		return
 	}
-	writePublicJSON(w, http.StatusOK, listResponse[content.WisdomTopic]{Items: items}, time.Minute)
+	writeNoStoreJSON(w, http.StatusOK, listResponse[content.WisdomTopic]{Items: items})
 }
 
 func (h *handler) dailyWisdom(w http.ResponseWriter, r *http.Request) {
@@ -194,7 +195,7 @@ func (h *handler) dailyWisdom(w http.ResponseWriter, r *http.Request) {
 		h.internalError(w, r, err)
 		return
 	}
-	writePublicJSON(w, http.StatusOK, item, time.Minute)
+	writeNoStoreJSON(w, http.StatusOK, item)
 }
 
 func (h *handler) search(w http.ResponseWriter, r *http.Request) {
@@ -219,7 +220,7 @@ func (h *handler) search(w http.ResponseWriter, r *http.Request) {
 		h.internalError(w, r, err)
 		return
 	}
-	writePublicJSON(w, http.StatusOK, listResponse[content.SearchResult]{Items: items}, 30*time.Second)
+	writeNoStoreJSON(w, http.StatusOK, listResponse[content.SearchResult]{Items: items})
 }
 
 func (h *handler) manifest(w http.ResponseWriter, r *http.Request) {
@@ -231,7 +232,7 @@ func (h *handler) manifest(w http.ResponseWriter, r *http.Request) {
 		h.internalError(w, r, err)
 		return
 	}
-	writePublicJSON(w, http.StatusOK, manifest, time.Minute)
+	writeNoStoreJSON(w, http.StatusOK, manifest)
 }
 
 func (h *handler) requireRepository(w http.ResponseWriter, r *http.Request) bool {
@@ -276,6 +277,11 @@ func utcDay(now time.Time) time.Time {
 
 func writePublicJSON(w http.ResponseWriter, status int, value any, maxAge time.Duration) {
 	w.Header().Set("Cache-Control", "public, max-age="+strconv.Itoa(int(maxAge.Seconds()))+", stale-while-revalidate=300")
+	writeJSON(w, status, value)
+}
+
+func writeNoStoreJSON(w http.ResponseWriter, status int, value any) {
+	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, status, value)
 }
 

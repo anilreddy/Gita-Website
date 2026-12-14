@@ -9,6 +9,7 @@ import (
 type Config struct {
 	Address         string
 	DatabaseURL     string
+	AdminAPIToken   string
 	AllowedOrigins  []string
 	ShutdownTimeout time.Duration
 }
@@ -27,6 +28,7 @@ func Load() Config {
 	return Config{
 		Address:         address,
 		DatabaseURL:     strings.TrimSpace(os.Getenv("DATABASE_URL")),
+		AdminAPIToken:   strings.TrimSpace(os.Getenv("ADMIN_API_TOKEN")),
 		AllowedOrigins:  origins,
 		ShutdownTimeout: 10 * time.Second,
 	}

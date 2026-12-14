@@ -120,7 +120,9 @@ const verses = [];
 const revisionEvidence = [];
 for (const chapter of manifest.chapters) {
   process.stdout.write('Fetching chapter ' + chapter.chapter + '/18 revision ' + chapter.revision + '…\n');
-  const html = await fetchRevision(chapter.revision);\n  // Be polite to the volunteer-run Wikisource API and avoid burst requests.\n  if (chapter.chapter < manifest.chapters.length) await sleep(5000);
+  const html = await fetchRevision(chapter.revision);
+  // Be polite to the volunteer-run Wikisource API and avoid burst requests.
+  if (chapter.chapter < manifest.chapters.length) await sleep(5000);
   const paragraphs = [...html.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => m[1]);
   const found = paragraphs.map((p) => parseVerse(p, chapter.chapter)).filter(Boolean);
   const expected = manifest.canonicalVerseCounts[chapter.chapter - 1];

@@ -3,7 +3,9 @@ export const CANONICAL_VERSE_COUNTS = [47, 72, 43, 42, 29, 47, 30, 28, 34, 42, 5
 const hasDevanagariLetter = (value) => [...value].some((character) => /\p{Script=Devanagari}/u.test(character) && /\p{L}/u.test(character));
 const hasLatinLetter = (value) => [...value].some((character) => /\p{Script=Latin}/u.test(character) && /\p{L}/u.test(character));
 const containsMarkup = (value) => /<\/?[a-z][^>]*>|&(?:nbsp|amp|lt|gt|quot|#\d+);/i.test(value);
-const containsResidualVerseMarker = (value) => /[॥।]\s*[०-९0-9]+\s*[-–.]\s*[०-९0-9]+\s*[॥।]/u.test(value);
+const containsResidualVerseMarker = (value) => /[॥।]\\s*[०-९0-9]+\\s*[-–.]\\s*[०-९0-9]+\\s*[॥।]/u.test(value);
+const containsSourcePreamble = (value) => /^ॐ\\s*श्रीपरमात्मने\\s*नमः|^अथ\\s+.*?अध्यायः/u.test(value.trim());
+const startsWithSpeakerLabel = (value) => /^(?:धृतराष्ट्र|सञ्जय|संजय|अर्जुन|श्रीभगवान|भीष्म)\\s*उवाच/u.test(value.trim());
 
 function normalizeForDuplicateCheck(value) {
   return value.normalize('NFC').replace(/[\s।॥|,;:·]+/gu, '');
@@ -55,6 +57,8 @@ export function auditBundle(bundle) {
     if (roman && roman.normalize('NFC') !== roman) flags.push('IAST_NOT_NFC');
     if (containsMarkup(devanagari) || containsMarkup(roman)) flags.push('HTML_OR_ENTITY_RESIDUE');
     if (containsResidualVerseMarker(devanagari)) flags.push('RESIDUAL_VERSE_MARKER');
+    if (containsSourcePreamble(devanagari)) flags.push('SOURCE_PREAMBLE_RESIDUE');
+    if (startsWithSpeakerLabel(devanagari)) flags.push('SPEAKER_LABEL_RESIDUE');
     if ([...devanagari].length < 8 || [...devanagari].length > 600) flags.push('UNUSUAL_DEVANAGARI_LENGTH_REVIEW');
 
     const normalized = normalizeForDuplicateCheck(devanagari);

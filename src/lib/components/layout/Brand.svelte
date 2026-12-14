@@ -11,7 +11,7 @@
   <span class="brand-copy"><span class="brand-name">GITA</span><span class="brand-line" lang={locale}>{translate(locale, 'brand.name')}</span></span>
 </a>
 <style>
-  .brand { display:inline-flex; align-items:center; gap:.7rem; color:var(--color-midnight); text-decoration:none; flex:0 0 auto; }
+  .brand { display:inline-flex; align-items:center; gap:.7rem; color:var(--ink); text-decoration:none; flex:0 0 auto; }
   .brand-mark { display:grid; width:2.55rem; height:2.55rem; place-items:center; color:var(--color-bronze); }
   svg { width:100%; height:100%; }
   .brand-copy { display:flex; flex-direction:column; line-height:1; }

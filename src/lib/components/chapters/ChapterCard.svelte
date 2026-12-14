@@ -21,11 +21,11 @@
   <span class="card-action">{translate(locale, 'ui.readChapter')} <ArrowUpRight size={16} /></span>
 </a>
 <style>
-  .chapter-card { position:relative; display:flex; min-height:19rem; flex-direction:column; border:1px solid var(--border); border-radius:var(--radius-card); padding:1.3rem; color:inherit; background:rgba(255,253,248,.88); box-shadow:var(--shadow-soft); text-decoration:none; transition:transform var(--motion-base) var(--motion-ease),box-shadow var(--motion-base),border-color var(--motion-base); }
-  .chapter-card:hover { transform:translateY(-4px); border-color:rgba(118,83,60,.35); box-shadow:var(--shadow-lift); }
+  .chapter-card { position:relative; display:flex; min-height:19rem; flex-direction:column; border:1px solid var(--border); border-radius:var(--radius-card); padding:1.3rem; color:inherit; background:var(--surface-raised); box-shadow:var(--shadow-soft); text-decoration:none; transition:transform var(--motion-base) var(--motion-ease),box-shadow var(--motion-base),border-color var(--motion-base); }
+  .chapter-card:hover { transform:translateY(-4px); border-color:var(--color-bronze); box-shadow:var(--shadow-lift); }
   .card-top { display:flex; justify-content:space-between; align-items:center; gap:.5rem; }
   .chapter-number { color:var(--color-bronze); font-family:var(--font-display),Georgia,serif; font-size:1.45rem; }
-  .chapter-count { border-radius:999px; padding:.3rem .55rem; color:var(--ink-muted); background:#f1e9dc; font-size:.68rem; font-weight:700; white-space:nowrap; }
+  .chapter-count { border-radius:999px; padding:.3rem .55rem; color:var(--ink-muted); background:var(--surface-sand); font-size:.68rem; font-weight:700; white-space:nowrap; }
   .chapter-title-block { min-width:0; margin:.8rem 0 .65rem; overflow-wrap:anywhere; }
   .sanskrit-title { margin:0 0 .25rem; color:var(--color-bronze); font-family:var(--font-sanskrit),serif; font-size:1.08rem; line-height:1.6; overflow-wrap:anywhere; }
   h3 { margin:0; font:500 1.28rem/1.28 var(--font-display),Georgia,serif; letter-spacing:-.02em; overflow-wrap:anywhere; }

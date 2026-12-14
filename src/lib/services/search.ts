@@ -1,5 +1,5 @@
 import { chapters, chapterDisplayTitle } from '$lib/data/chapters';
-import { wisdomTopics } from '$lib/data/topics';
+import { wisdomCategories, wisdomTopics } from '$lib/data/topics';
 import { translate } from '$lib/i18n/messages';
 import type { Locale } from '$lib/types/locale';
 import type { SearchResult } from '$lib/content/models';
@@ -39,15 +39,25 @@ export function searchCatalog(query: string, locale: Locale): SearchResult[] {
     contentPublished: false
   }));
 
-  const topicMatches = wisdomTopics.filter((topic) => topic.title[locale].toLocaleLowerCase(locale).includes(normalized)).map((topic) => ({
+  const topicMatches = locale === 'en' ? wisdomTopics.filter((topic) => topic.titleEn.toLocaleLowerCase(locale).includes(normalized)).map((topic) => ({
     type: 'topic' as const,
-    title: topic.title[locale],
-    description: locale === 'en' ? topic.descriptionEn : translate(locale, 'ui.contentUnavailable'),
+    title: topic.titleEn,
+    description: translate(locale, 'ui.contentUnavailable'),
     href: `/${locale}/wisdom/${topic.slug}`,
-    titleLanguage: locale,
+    titleLanguage: 'en',
     descriptionLanguage: locale,
     contentPublished: false
-  }));
+  })) : [];
 
-  return [...topicMatches, ...chapterMatches].slice(0, 12);
+  const categoryMatches = locale === 'en' ? wisdomCategories.filter((category) => category.titleEn.toLocaleLowerCase(locale).includes(normalized)).map((category) => ({
+    type: 'category' as const,
+    title: category.titleEn,
+    description: translate(locale, 'ui.contentUnavailable'),
+    href: `/${locale}/wisdom/category/${category.slug}`,
+    titleLanguage: 'en',
+    descriptionLanguage: locale,
+    contentPublished: false
+  })) : [];
+
+  return [...topicMatches, ...categoryMatches, ...chapterMatches].slice(0, 12);
 }

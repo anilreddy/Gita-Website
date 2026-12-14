@@ -40,7 +40,7 @@
   h3 { margin:0 0 .4rem; color:var(--color-bronze); font:550 1.1rem/1.3 var(--font-display),Georgia,serif; }
   .yoga-grid p { margin:0; color:var(--ink-muted); font-size:.88rem; line-height:1.65; }
   .caveat { border-left:2px solid var(--color-gold); padding-left:.8rem; font-size:.86rem; }
-  .method-section { border:1px solid var(--border); border-radius:var(--radius-card); padding:1.5rem; background:rgba(255,253,248,.72); }
+  .method-section { border:1px solid var(--border); border-radius:var(--radius-card); padding:1.5rem; background:var(--surface-inset); }
   .method-section ul { display:grid; gap:.65rem; margin:.6rem 0 0; padding-left:1.25rem; color:var(--ink-muted); line-height:1.7; }
   .localized-empty { gap:1.5rem; }
   @media (max-width:700px) { .yoga-grid { grid-template-columns:1fr; } .about-content { gap:2.3rem; } }

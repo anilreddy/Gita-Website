@@ -1,17 +1,23 @@
 <script lang="ts">
   import { ArrowUpRight } from '@lucide/svelte';
-  import type { WisdomTopic } from '$lib/data/topics';
+  import type { ApiWisdomTopic } from '$lib/services/api';
   import { localizePath, type Locale } from '$lib/types/locale';
   import { translate } from '$lib/i18n/messages';
-  export let topic: WisdomTopic;
+  export let topic: ApiWisdomTopic;
   export let locale: Locale;
   export let compact = false;
+  $: titleLanguage = topic.titleLanguage ?? locale;
 </script>
 <a class={`wisdom-card ${compact ? 'compact' : ''}`} href={localizePath(locale, `/wisdom/${topic.slug}`)}>
   <span class="symbol" aria-hidden="true">✺</span>
-  <h3>{topic.title[locale]}</h3>
-  {#if !compact}<p>{locale === 'en' ? topic.descriptionEn : translate(locale, 'ui.contentUnavailable')}</p>{/if}
-  <span class="topic-meta">{topic.references.length} {translate(locale, 'ui.references')} <ArrowUpRight size={15} /></span>
+  <h3 lang={titleLanguage}>{topic.title ?? translate(locale, 'ui.contentUnavailable')}</h3>
+  {#if !compact}
+    <p lang={topic.contentPublished ? locale : undefined}>{topic.summary ?? translate(locale, 'ui.contentUnavailable')}</p>
+  {/if}
+  <span class="topic-meta">
+    {#if topic.contentPublished}{topic.references.length} {translate(locale, 'ui.references')}{:else}{translate(locale, 'ui.notAvailable')}{/if}
+    <ArrowUpRight size={15} />
+  </span>
 </a>
 <style>
   .wisdom-card { display:flex; min-height:15.5rem; flex-direction:column; border:1px solid var(--border); border-radius:var(--radius-card); padding:1.4rem; color:inherit; background:var(--surface-raised); box-shadow:var(--shadow-soft); text-decoration:none; transition:transform var(--motion-base) var(--motion-ease),box-shadow var(--motion-base); }

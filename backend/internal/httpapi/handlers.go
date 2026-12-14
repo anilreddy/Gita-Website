@@ -153,22 +153,6 @@ func (h *handler) getVerse(w http.ResponseWriter, r *http.Request) {
 	writeNoStoreJSON(w, http.StatusOK, item)
 }
 
-func (h *handler) wisdomTopics(w http.ResponseWriter, r *http.Request) {
-	language, ok := requestedLanguage(w, r)
-	if !ok {
-		return
-	}
-	if !h.requireRepository(w, r) {
-		return
-	}
-	items, err := h.repo.ListWisdomTopics(r.Context(), language)
-	if err != nil {
-		h.internalError(w, r, err)
-		return
-	}
-	writeNoStoreJSON(w, http.StatusOK, listResponse[content.WisdomTopic]{Items: items})
-}
-
 func (h *handler) dailyWisdom(w http.ResponseWriter, r *http.Request) {
 	language, ok := requestedLanguage(w, r)
 	if !ok {

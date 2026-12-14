@@ -3,10 +3,9 @@
   import type { Locale } from '$lib/types/locale';
   import { localizePath } from '$lib/types/locale';
   import { translate } from '$lib/i18n/messages';
-  import { wisdomTopics } from '$lib/data/topics';
   import SearchBar from '$lib/components/search/SearchBar.svelte';
   import SearchResults from '$lib/components/search/SearchResults.svelte';
-  import WisdomGrid from '$lib/components/wisdom/WisdomGrid.svelte';
+  import WisdomCategoryGrid from '$lib/components/wisdom/WisdomCategoryGrid.svelte';
   import Seo from '$lib/components/layout/Seo.svelte';
   export let data: PageData;
   $: locale = data.locale as Locale;
@@ -16,7 +15,7 @@
   <section class="search-hero"><div class="reading-width"><p class="eyebrow">GITA · {translate(locale, 'nav.search')}</p><h1>{translate(locale, 'nav.search')}</h1><p>{translate(locale, 'home.topicsBody')}</p><SearchBar {locale} value={data.query} action={localizePath(locale, '/search')} /></div></section>
   <section class="reading-width search-results-section" aria-labelledby="results-heading">
     {#if data.query}<div class="result-heading"><h2 id="results-heading">{translate(locale, 'search.results')}</h2><span>{data.results.length}</span></div><SearchResults {locale} results={data.results} query={data.query} />
-    {:else}<div class="discovery-heading"><p class="eyebrow">{translate(locale, 'nav.wisdom')}</p><h2 id="results-heading">{translate(locale, 'home.topicsTitle')}</h2><p>{translate(locale, 'search.placeholder')}</p></div><WisdomGrid topics={wisdomTopics.slice(0, 6)} {locale} compact />{/if}
+    {:else}<div class="discovery-heading"><p class="eyebrow">{translate(locale, 'nav.wisdom')}</p><h2 id="results-heading">{translate(locale, 'home.topicsTitle')}</h2><p>{translate(locale, 'search.placeholder')}</p></div><WisdomCategoryGrid categories={data.categories} {locale} />{/if}
     <p class="search-note">{translate(locale, 'wisdom.referenceNote')}</p>
   </section>
 </main>

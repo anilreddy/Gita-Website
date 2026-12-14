@@ -83,12 +83,12 @@
   .reading-article { padding-top:2rem; }
   .verse-header { position:relative; margin-bottom:2.2rem; border-bottom:1px solid var(--border); padding-bottom:1.3rem; }
   .eyebrow { margin:0 0 .8rem; }
-  h1 { display:flex; align-items:baseline; gap:.18em; margin:0; color:var(--color-midnight); font:500 clamp(3.1rem,8vw,5.2rem)/1 var(--font-display),Georgia,serif; letter-spacing:-.06em; }
+  h1 { display:flex; align-items:baseline; gap:.18em; margin:0; color:var(--ink); font:500 clamp(3.1rem,8vw,5.2rem)/1 var(--font-display),Georgia,serif; letter-spacing:-.06em; }
   h1 span { color:var(--color-gold); font-size:.7em; }
   .verse-context { margin:.85rem 0 0; color:var(--ink-muted); font-family:var(--font-sanskrit),var(--font-body),serif; font-size:1.05rem; line-height:1.7; }
   .reader-tools { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; margin-top:1.4rem; }
   .reader-tools button { display:inline-flex; min-height:2.65rem; align-items:center; justify-content:center; gap:.5rem; border:1px solid var(--border); border-radius:999px; padding:.6rem .9rem; color:var(--ink); background:var(--surface-raised); font-size:.84rem; font-weight:650; cursor:pointer; transition:background var(--motion-fast),border-color var(--motion-fast); }
-  .reader-tools button:hover,.reader-tools button.saved { border-color:rgba(118,83,60,.36); color:var(--color-bronze); background:#f1e4cb; }
+  .reader-tools button:hover,.reader-tools button.saved { border-color:var(--color-bronze); color:var(--accent); background:var(--surface-highlight); }
   .reader-tools .share-button { background:transparent; }
   .reader-tools :global(.font-control) { margin-left:auto; }
   .share-status { display:block; min-height:1.2rem; margin-top:.45rem; color:var(--color-success); font-size:.78rem; }

@@ -27,6 +27,8 @@ npm run dev
 
 The dev server is available at `http://localhost:5173`. The site works without a backend; published content is fetched when `API_INTERNAL_URL` is configured for the server.
 
+The protected wisdom editorial desk is available at `/{locale}/editorial/wisdom` (for example, `/en/editorial/wisdom`). Point server-only `API_INTERNAL_URL` at the Go API and configure a random `EDITORIAL_SESSION_SECRET` of at least 32 characters. Editors sign in with individually provisioned editorial API keys; the SvelteKit server encrypts the short-lived session in an HttpOnly cookie and never renders the bearer key to the browser. The Go API remains the authority for writer, reviewer, publisher, source-rights, and publication checks. For Cloudflare Workers, configure `API_INTERNAL_URL` as a Worker variable and `EDITORIAL_SESSION_SECRET` as a Worker secret; server routes read `platform.env` at request time rather than relying on build-time `process.env`. In local development, the server can read `.env` values; the API proxy may use `http://127.0.0.1:8080` if `API_INTERNAL_URL` is blank, but the editorial desk requires an explicit API origin. See `backend/openapi/openapi.yaml` for the editorial endpoints.
+
 ## Backend and local stack
 
 Requires Go 1.23+ for the API and Docker Compose for the full PostgreSQL stack.

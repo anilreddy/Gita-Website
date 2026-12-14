@@ -12,7 +12,7 @@ export interface PublishedVerse {
 }
 
 export interface SearchResult {
-  type: 'chapter' | 'topic' | 'verse' | 'word_meaning' | 'verse_explanation';
+  type: 'chapter' | 'category' | 'topic' | 'verse' | 'word_meaning' | 'verse_explanation';
   title: string;
   description: string;
   href: string;

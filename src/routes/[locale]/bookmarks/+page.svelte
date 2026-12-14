@@ -31,7 +31,7 @@
   .saved-list { display:grid; gap:.6rem; }
   .saved-item { display:flex; align-items:center; gap:.7rem; border:1px solid var(--border); border-radius:var(--radius-md); padding:.55rem .65rem; background:var(--surface-raised); }
   .saved-item>a { display:flex; flex:1; min-width:0; align-items:center; gap:.9rem; color:inherit; text-decoration:none; }
-  .saved-ref { display:grid; width:3rem; height:3rem; flex:0 0 auto; place-items:center; border-radius:50%; color:var(--color-bronze); background:#f1e4cb; font-family:var(--font-display),Georgia,serif; }
+  .saved-ref { display:grid; width:3rem; height:3rem; flex:0 0 auto; place-items:center; border-radius:50%; color:var(--color-bronze); background:var(--surface-highlight); font-family:var(--font-display),Georgia,serif; }
   .saved-copy { display:grid; gap:.15rem; min-width:0; }
   .saved-copy strong { overflow:hidden; font-size:.9rem; text-overflow:ellipsis; white-space:nowrap; }
   .saved-copy small { color:var(--ink-muted); font-size:.78rem; }

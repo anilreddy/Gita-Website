@@ -73,11 +73,65 @@ type VerseReference struct {
 	Verse   int `json:"verse"`
 }
 
+type WisdomReference struct {
+	Chapter                       int       `json:"chapter"`
+	Verse                         int       `json:"verse"`
+	CanonicalRevisionID           int64     `json:"canonicalRevisionId"`
+	CanonicalContentSHA256        string    `json:"canonicalContentSha256"`
+	MappingRationale              string    `json:"mappingRationale"`
+	SourceReference               *string   `json:"sourceReference,omitempty"`
+	EditionSlug                   string    `json:"editionSlug"`
+	EditionTitle                  string    `json:"editionTitle"`
+	EditionReference              string    `json:"editionReference"`
+	EditionURL                    string    `json:"editionUrl,omitempty"`
+	EditionSourceRevision         string    `json:"editionSourceRevision"`
+	SourceTitle                   string    `json:"sourceTitle"`
+	SourceCitation                string    `json:"sourceCitation"`
+	SourceURL                     string    `json:"sourceUrl"`
+	SourcePublisher               string    `json:"sourcePublisher"`
+	SourceLicense                 string    `json:"sourceLicense"`
+	SourceLicenseURL              *string   `json:"sourceLicenseUrl,omitempty"`
+	SourceAttribution             string    `json:"sourceAttribution"`
+	ScriptureVerifiedBy           string    `json:"scriptureVerifiedBy"`
+	ScriptureVerifiedAt           time.Time `json:"scriptureVerifiedAt"`
+	ScriptureVerificationMethod   string    `json:"scriptureVerificationMethod"`
+	ScriptureVerificationEvidence string    `json:"scriptureVerificationEvidence"`
+	MappingReviewedBy             string    `json:"mappingReviewedBy"`
+	MappingReviewedAt             time.Time `json:"mappingReviewedAt"`
+}
+
 type WisdomTopic struct {
-	Slug       string           `json:"slug"`
-	Title      string           `json:"title"`
-	Summary    *string          `json:"summary,omitempty"`
-	References []VerseReference `json:"references"`
+	Slug               string            `json:"slug"`
+	CategorySlug       string            `json:"categorySlug"`
+	Title              string            `json:"title,omitempty"`
+	TitleLanguage      string            `json:"titleLanguage,omitempty"`
+	Summary            *string           `json:"summary,omitempty"`
+	Body               *string           `json:"body,omitempty"`
+	SafetyNote         *string           `json:"safetyNote,omitempty"`
+	InterpretationType *string           `json:"interpretationType,omitempty"`
+	Author             string            `json:"author,omitempty"`
+	Attribution        string            `json:"attribution,omitempty"`
+	Source             *ContentSource    `json:"source,omitempty"`
+	IsAIAssisted       bool              `json:"isAiAssisted,omitempty"`
+	Language           string            `json:"language"`
+	ContentPublished   bool              `json:"contentPublished"`
+	References         []WisdomReference `json:"references"`
+}
+
+type WisdomCategory struct {
+	Slug                string         `json:"slug"`
+	Title               string         `json:"title,omitempty"`
+	TitleLanguage       string         `json:"titleLanguage,omitempty"`
+	Description         *string        `json:"description,omitempty"`
+	Author              string         `json:"author,omitempty"`
+	Attribution         string         `json:"attribution,omitempty"`
+	Source              *ContentSource `json:"source,omitempty"`
+	IsAIAssisted        bool           `json:"isAiAssisted,omitempty"`
+	Language            string         `json:"language"`
+	TopicCount          int            `json:"topicCount"`
+	PublishedTopicCount int            `json:"publishedTopicCount"`
+	ContentPublished    bool           `json:"contentPublished"`
+	Topics              []WisdomTopic  `json:"topics"`
 }
 
 type DailyWisdom struct {
@@ -92,10 +146,10 @@ type DailyWisdom struct {
 }
 
 type SearchResult struct {
-	Type        string `json:"type"`
-	Title       string `json:"title"`
-	Description string `json:"description,omitempty"`
-	Reference   string `json:"reference,omitempty"`
+	Type                string `json:"type"`
+	Title               string `json:"title"`
+	Description         string `json:"description,omitempty"`
+	Reference           string `json:"reference,omitempty"`
 	Href                string `json:"href"`
 	Language            string `json:"language,omitempty"`
 	TitleLanguage       string `json:"titleLanguage,omitempty"`
@@ -117,6 +171,12 @@ type Manifest struct {
 type ScriptureReader interface {
 	GetPublishedScriptureEdition(context.Context) (ScriptureEdition, error)
 	ListPublishedScripture(context.Context) ([]Verse, error)
+}
+
+type WisdomReader interface {
+	ListWisdomCategories(context.Context, string) ([]WisdomCategory, error)
+	GetWisdomCategory(context.Context, string, string) (WisdomCategory, error)
+	GetWisdomTopic(context.Context, string, string) (WisdomTopic, error)
 }
 
 type Repository interface {

@@ -1,8 +1,8 @@
 <script lang="ts">
-  import type { WisdomTopic } from '$lib/data/topics';
+  import type { ApiWisdomTopic } from '$lib/services/api';
   import type { Locale } from '$lib/types/locale';
   import WisdomCard from './WisdomCard.svelte';
-  export let topics: WisdomTopic[];
+  export let topics: ApiWisdomTopic[];
   export let locale: Locale;
   export let compact = false;
 </script>

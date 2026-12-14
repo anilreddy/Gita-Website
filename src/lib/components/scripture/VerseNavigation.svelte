@@ -13,7 +13,7 @@
 <style>
   .verse-nav { display:flex; justify-content:space-between; gap:1rem; margin:2.4rem 0; }
   a { display:flex; min-width:8rem; align-items:center; gap:.7rem; border:1px solid var(--border); border-radius:var(--radius-md); padding:.7rem .85rem; text-decoration:none; transition:border-color var(--motion-base),background var(--motion-base); }
-  a:hover { border-color:var(--color-gold); background:rgba(255,253,248,.75); }
+  a:hover { border-color:var(--color-gold); background:var(--surface-highlight); }
   .next { text-align:right; }
   span:not(.prev span,.next span) { flex:1; }
   a span { display:grid; line-height:1.3; }

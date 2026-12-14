@@ -17,10 +17,14 @@ describe('reference-aware catalog search', () => {
     expect(parseVerseReference('2.47')).toEqual({ chapter: 2, verse: 47 });
   });
 
-  it('searches editorial topic titles in the selected locale only', () => {
-    const result = searchCatalog('शांति', 'hi');
-    expect(result.some((item) => item.type === 'topic' && item.href === '/hi/wisdom/peace-and-meditation')).toBe(true);
-    expect(result.some((item) => item.description.includes('Explore passages'))).toBe(false);
+  it('searches taxonomy labels only in English and never treats them as published editorial content', () => {
+    const english = searchCatalog('meditation', 'en');
+    expect(english.some((item) => item.type === 'topic' && item.href === '/en/wisdom/peace-and-meditation')).toBe(true);
+    expect(english.find((item) => item.type === 'topic')).toMatchObject({ contentPublished: false, titleLanguage: 'en' });
+    expect(searchCatalog('meditation', 'hi')).toEqual([]);
+
+    const category = searchCatalog('relationships and care', 'en');
+    expect(category.some((item) => item.type === 'category' && item.href === '/en/wisdom/category/relationships-and-care')).toBe(true);
   });
 
   it('returns no results for an empty or unrelated query', () => {

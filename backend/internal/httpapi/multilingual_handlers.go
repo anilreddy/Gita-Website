@@ -25,6 +25,7 @@ func registerMultilingualRoutes(api chi.Router, h *handler) {
 	api.Get("/chapters/{number}/verses/{verse}/word-meanings/{language}", h.getPublishedWordMeanings)
 	api.Get("/chapters/{number}/verses/{verse}/explanations/{language}", h.getPublishedExplanation)
 
+	api.Get("/editorial/me", h.editorialMe)
 	api.Get("/editorial/content", h.listEditorialContent)
 	api.Post("/editorial/content", h.createEditorialDraft)
 	api.Get("/editorial/content/{contentID}", h.getEditorialContent)
@@ -258,6 +259,14 @@ func (h *handler) editorialIdentity(w http.ResponseWriter, r *http.Request) (con
 	return identity, true
 }
 
+func (h *handler) editorialMe(w http.ResponseWriter, r *http.Request) {
+	identity, ok := h.editorialIdentity(w, r)
+	if !ok {
+		return
+	}
+	writeNoStoreJSON(w, http.StatusOK, identity)
+}
+
 func decodeEditorialJSON(w http.ResponseWriter, r *http.Request, target any) bool {
 	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 	decoder := json.NewDecoder(r.Body)
@@ -287,7 +296,8 @@ func validEditorialStatus(status content.EditorialStatus) bool {
 func validEditorialContentType(contentType content.EditorialContentType) bool {
 	switch contentType {
 	case content.ContentTypeVerseTranslation, content.ContentTypeWordMeanings,
-		content.ContentTypeVerseExplanation, content.ContentTypeChapterTranslation:
+		content.ContentTypeVerseExplanation, content.ContentTypeChapterTranslation,
+		content.ContentTypeWisdomCategory, content.ContentTypeWisdomTopic:
 		return true
 	default:
 		return false
@@ -554,10 +564,17 @@ func writeEditorialFailure(w http.ResponseWriter, r *http.Request, h *handler, e
 		"chapter summary is required", "source record does not exist", "source rights have not been approved",
 		"license reference must match", "chapter or verse reference", "canonical revision must be verified",
 		"a valid verse reference", "word meaning draft was not linked", "typed editorial draft was not linked",
-		"content type, verse reference, and language are immutable", "only submitted content can be reviewed",
+		"wisdom topic draft was not linked", "wisdom scripture mapping was not linked",
+		"wisdom editorial records use", "wisdom content requires author attribution", "a category slug is required",
+		"a topic slug is required", "wisdom category does not exist", "wisdom topic does not exist",
+		"category title and description are required", "topic title, summary, interpretation, and safety note are required",
+		"at least one explicit scripture mapping", "scripture mappings must use", "each scripture mapping requires",
+		"canonical revision IDs must be positive", "source references cannot contain", "duplicate scripture mappings",
+		"content type, taxonomy or scripture target, and language are immutable", "only submitted content can be reviewed",
 		"only the draft author may submit", "published content requires an explicit unpublish request",
 		"content requires independent language and scriptural approval", "publication requires two distinct qualified reviewers",
-		"publication source rights or license reference is not approved", "AI-assisted content requires two distinct qualified human approvals",
+		"publication source rights or license reference is not approved", "publication source rights, kind, or license reference is not approved",
+		"AI-assisted content requires two distinct qualified human approvals",
 		"review type must be", "unsupported review decision", "review comments are required",
 	}
 	for _, prefix := range safePrefixes {

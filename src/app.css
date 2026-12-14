@@ -45,11 +45,6 @@ html[lang^='ml'], html[lang^='ml'] body { font-family: var(--font-malayalam), sa
 .section-heading { max-width: 46rem; margin: 0; font-family: var(--font-display), Georgia, serif; font-size: clamp(1.9rem, 3.2vw, 2.75rem); font-weight: 500; letter-spacing: -0.035em; line-height: 1.14; text-wrap: balance; }
 .section-copy { max-width: 42rem; color: var(--ink-muted); font-size: 1.0625rem; line-height: 1.8; }
 
-:root[data-theme='dark'] body { background: #131d2b; }
-:root[data-theme='dark'] .theme-sensitive { background: #131d2b; color: #f2eee7; }
-:root[data-theme='dark'] .theme-sensitive .surface-card { background: #202d3e; border-color: rgba(245, 239, 228, 0.13); }
-:root[data-theme='dark'] .theme-sensitive .text-muted { color: #cbc5ba; }
-
 @media (max-width: 767px) {
   .page-width { width: min(calc(100% - 2rem), var(--content-width)); }
   .page-section { padding-block: 3.5rem; }

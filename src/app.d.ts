@@ -5,6 +5,13 @@ declare global {
     interface Error {
       message: string;
     }
+
+    interface Platform {
+      env?: {
+        API_INTERNAL_URL?: string;
+        EDITORIAL_SESSION_SECRET?: string;
+      };
+    }
   }
 }
 

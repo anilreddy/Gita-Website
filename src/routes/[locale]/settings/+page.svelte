@@ -1,0 +1,76 @@
+<script lang="ts">
+  import { page } from '$app/state';
+  import type { PageData } from './$types';
+  import type { Locale } from '$lib/types/locale';
+  import { localizePath } from '$lib/types/locale';
+  import { translate } from '$lib/i18n/messages';
+  import { onlineStatus, readerScale, reducedMotionPreference, setReaderScale, setReducedMotionPreference, setThemePreference, themePreference, type ReaderScale, type ThemePreference } from '$lib/stores/preferences';
+  import LanguageSelector from '$lib/components/layout/LanguageSelector.svelte';
+  import FontSizeControl from '$lib/components/accessibility/FontSizeControl.svelte';
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
+  import Seo from '$lib/components/layout/Seo.svelte';
+  import { Moon, Sun, Monitor, Wifi, WifiOff, Download, Accessibility } from '@lucide/svelte';
+  export let data: PageData;
+  $: locale = data.locale as Locale;
+  const themes: { value: ThemePreference; key: 'ui.themeSystem' | 'ui.themeLight' | 'ui.themeDark'; icon: typeof Monitor }[] = [
+    { value: 'system', key: 'ui.themeSystem', icon: Monitor },
+    { value: 'light', key: 'ui.themeLight', icon: Sun },
+    { value: 'dark', key: 'ui.themeDark', icon: Moon }
+  ];
+  const sizes: ReaderScale[] = ['small', 'medium', 'large'];
+  function themeChanged(value: ThemePreference) { setThemePreference(value); }
+</script>
+<Seo title={translate(locale, 'nav.settings')} description={translate(locale, 'settings.saved')} {locale} path={`/${locale}/settings`} />
+<main id="main-content" class="page-surface settings-page">
+  <section class="settings-hero"><div class="page-width"><p class="eyebrow">GITA · {translate(locale, 'nav.settings')}</p><h1>{translate(locale, 'nav.settings')}</h1><p>{translate(locale, 'settings.saved')}</p></div></section>
+  <div class="reading-width settings-content">
+    <section class="setting-card"><div class="setting-heading"><span class="setting-icon"><span lang="und">文</span></span><div><h2>{translate(locale, 'ui.language')}</h2><p>{translate(locale, 'home.languageBody')}</p></div></div><LanguageSelector {locale} currentPath={page.url.pathname} /></section>
+    <section class="setting-card"><div class="setting-heading"><span class="setting-icon"><Sun size={18} /></span><div><h2>{translate(locale, 'ui.theme')}</h2><p>{translate(locale, 'settings.themeHint')}</p></div></div><div class="theme-options" role="radiogroup" aria-label={translate(locale, 'ui.theme')}>{#each themes as theme (theme.value)}<label class:chosen={$themePreference === theme.value}><input type="radio" name="theme" value={theme.value} checked={$themePreference === theme.value} onchange={() => themeChanged(theme.value)} /><theme.icon size={16} aria-hidden="true" />{translate(locale, theme.key)}</label>{/each}</div></section>
+    <section class="setting-card"><div class="setting-heading"><span class="setting-icon"><span aria-hidden="true">Aa</span></span><div><h2>{translate(locale, 'ui.fontSize')}</h2><p>{translate(locale, 'settings.saved')}</p></div></div><div class="size-options" role="group" aria-label={translate(locale, 'ui.fontSize')}>{#each sizes as scale}<button class:chosen={$readerScale === scale} type="button" aria-pressed={$readerScale === scale} onclick={() => setReaderScale(scale)}><span class={`size-sample size-${scale}`}>Aa</span><span>{scale === 'small' ? 'A' : scale === 'medium' ? 'A+' : 'A++'}</span></button>{/each}</div><FontSizeControl {locale} /></section>
+    <section class="setting-card"><div class="setting-heading"><span class="setting-icon"><Accessibility size={18} /></span><div><h2>{translate(locale, 'settings.accessibility')}</h2><p>{translate(locale, 'settings.reducedMotionHint')}</p></div></div><label class="toggle-row"><span><strong>{translate(locale, 'settings.reduceMotion')}</strong><small>{translate(locale, 'settings.reducedMotionHint')}</small></span><input type="checkbox" checked={$reducedMotionPreference} onchange={(event) => setReducedMotionPreference(event.currentTarget.checked)} /><span class="toggle-ui" aria-hidden="true"></span></label><p class="system-note">{translate(locale, 'settings.systemMotion')}</p></section>
+    <section class="setting-card status-card"><div class="setting-heading"><span class="setting-icon">{#if $onlineStatus}<Wifi size={18} />{:else}<WifiOff size={18} />{/if}</span><div><h2>{translate(locale, 'settings.offlineTitle')}</h2><p>{$onlineStatus ? translate(locale, 'settings.online') : translate(locale, 'ui.offline')}</p></div></div><div class="offline-note"><Download size={17} aria-hidden="true" /><p>{translate(locale, 'ui.offlineNote')}</p></div><EmptyState compact title={translate(locale, 'ui.notAvailable')} description={translate(locale, 'ui.contentUnavailable')} /></section>
+    <p class="settings-footnote">{translate(locale, 'settings.saved')}</p>
+  </div>
+</main>
+<style>
+  .settings-page { min-height:65vh; padding-bottom:5rem; }
+  .settings-hero { padding:clamp(4rem,8vw,6rem) 0 3rem; color:var(--color-ivory); background:linear-gradient(110deg,#111e30,#20374f); }
+  .eyebrow { color:var(--color-gold); }
+  h1 { margin:.7rem 0 .6rem; font:500 clamp(2.4rem,5vw,3.8rem)/1.1 var(--font-display),Georgia,serif; }
+  .settings-hero p:last-child { color:rgba(245,239,228,.76); }
+  .settings-content { display:grid; gap:1rem; padding-top:2.5rem; }
+  .setting-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:1.5rem; border:1px solid var(--border); border-radius:var(--radius-card); padding:1.35rem; background:var(--surface-raised); }
+  .setting-heading { display:flex; align-items:flex-start; gap:.9rem; }
+  .setting-icon { display:grid; width:2.5rem; height:2.5rem; flex:0 0 auto; place-items:center; border-radius:50%; color:var(--color-bronze); background:var(--accent-soft); font-size:1.1rem; }
+  .setting-heading h2 { margin:0 0 .2rem; font:550 1.15rem/1.3 var(--font-display),Georgia,serif; }
+  .setting-heading p { max-width:30rem; margin:0; color:var(--ink-muted); font-size:.82rem; line-height:1.55; }
+  .theme-options { display:flex; flex-wrap:wrap; gap:.45rem; }
+  .theme-options label { display:flex; min-height:2.65rem; align-items:center; gap:.4rem; border:1px solid var(--border); border-radius:999px; padding:.5rem .75rem; color:var(--ink-muted); font-size:.78rem; cursor:pointer; }
+  .theme-options label.chosen { border-color:var(--color-bronze); color:var(--color-bronze); background:var(--accent-soft); }
+  .theme-options input { position:absolute; width:1px; height:1px; opacity:0; }
+  .theme-options label:focus-within { outline:3px solid var(--focus-ring); outline-offset:3px; }
+  .size-options { display:flex; gap:.45rem; }
+  .size-options button { display:grid; min-width:3.4rem; min-height:3.2rem; justify-items:center; gap:.1rem; border:1px solid var(--border); border-radius:.7rem; color:var(--ink-muted); background:var(--surface); cursor:pointer; }
+  .size-options button.chosen { border-color:var(--color-bronze); color:var(--color-bronze); background:var(--accent-soft); }
+  .size-sample { font-weight:650; line-height:1; }.size-small { font-size:.8rem; }.size-medium { font-size:1rem; }.size-large { font-size:1.2rem; }
+  .setting-card :global(.language-select) { justify-self:end; }
+  .setting-card :global(.font-control) { grid-column:2; justify-self:end; }
+  .setting-card:nth-of-type(3) { grid-template-columns:minmax(0,1fr) auto auto; }
+  .setting-card:nth-of-type(3) :global(.font-control) { grid-column:auto; }
+  .toggle-row { display:flex; align-items:center; gap:1rem; cursor:pointer; }
+  .toggle-row>span:first-child { display:grid; gap:.15rem; }
+  .toggle-row strong { font-size:.85rem; }
+  .toggle-row small { color:var(--ink-muted); font-size:.75rem; }
+  .toggle-row input { position:absolute; width:1px; height:1px; opacity:0; }
+  .toggle-ui { position:relative; width:2.8rem; height:1.55rem; flex:0 0 auto; border-radius:999px; background:#bbb; transition:background var(--motion-fast); }
+  .toggle-ui::after { position:absolute; top:.2rem; left:.2rem; width:1.15rem; height:1.15rem; border-radius:50%; content:''; background:white; transition:transform var(--motion-fast); }
+  .toggle-row input:checked+.toggle-ui { background:var(--color-success); }
+  .toggle-row input:checked+.toggle-ui::after { transform:translateX(1.25rem); }
+  .toggle-row input:focus-visible+.toggle-ui { outline:3px solid var(--focus-ring); outline-offset:3px; }
+  .system-note { grid-column:2; margin:-.8rem 0 0; color:var(--ink-soft); font-size:.75rem; }
+  .offline-note { display:flex; align-items:flex-start; gap:.6rem; color:var(--ink-muted); }
+  .offline-note p { margin:0; font-size:.82rem; line-height:1.7; }
+  .status-card { grid-template-columns:1fr; }
+  .settings-footnote { margin:.5rem 0; color:var(--ink-soft); font-size:.8rem; text-align:center; }
+  @media (max-width:680px) { .setting-card,.setting-card:nth-of-type(3) { grid-template-columns:1fr; justify-items:start; } .setting-card :global(.language-select),.setting-card :global(.font-control) { grid-column:auto; justify-self:start; } .theme-options { grid-column:auto; } .system-note { grid-column:1; margin:0; } }
+</style>

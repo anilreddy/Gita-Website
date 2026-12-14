@@ -1,2 +1,69 @@
-# Gita-Website
-Gita - The Wisdom of Krishna
+# Gita — The Wisdom of Krishna
+
+A responsive, multilingual Bhagavad Gita reading and learning experience, with a SvelteKit frontend and a Go/PostgreSQL content API foundation.
+
+## Current content status
+
+The catalog includes metadata for all 18 chapters and 700 verse references. No verse text, translations, commentary, or daily-wisdom selections have been seeded: scripture-facing views intentionally show a pending-content state until material is reviewed and approved for publication. The frontend can use published API content when configured and retains safe local fallbacks when it is unavailable.
+
+## Features
+
+- Localized routes and interface copy for English, Telugu, Hindi, Kannada, Tamil, and Malayalam.
+- Chapter exploration, verse references, topic pages, learning resources, search, and daily-wisdom views.
+- Local bookmarks, reading progress, preferences, accessible navigation, and adjustable reading text.
+- Responsive layouts, reduced-motion support, offline application shell, metadata, sitemap, and installable PWA assets.
+- Go HTTP API, PostgreSQL migrations, OpenAPI specification, and Docker Compose scaffolding for content publishing.
+
+## Frontend development
+
+Requires Node.js 20.19+ and npm.
+
+```sh
+npm ci
+npm run dev
+```
+
+The dev server is available at `http://localhost:5173`. The site works without a backend; published content is fetched when `API_INTERNAL_URL` is configured for the server.
+
+## Backend and local stack
+
+Requires Go 1.23+ for the API and Docker Compose for the full PostgreSQL stack.
+
+```sh
+cp .env.example .env
+# Set distinct, non-empty POSTGRES_PASSWORD and GITA_APP_PASSWORD values in .env.
+docker compose up --build
+```
+
+The web application is served on port 3000. The Compose stack starts PostgreSQL, applies migrations, and then starts the API and frontend. Use strong secrets outside local development. For a frontend-only setup, `PUBLIC_SITE_URL` and `PUBLIC_API_BASE_URL` can be configured in the environment; `PUBLIC_API_BASE_URL` is optional and defaults to the same-origin API route.
+
+Go unit tests do not require a database:
+
+```sh
+cd backend
+go test ./...
+go vet ./...
+```
+
+The PostgreSQL integration test is opt-in and applies migrations to the configured database. Use a disposable test database:
+
+```sh
+TEST_DATABASE_URL='postgres://user:password@localhost:5432/gita_test?sslmode=disable' \
+  go test ./internal/store -run TestPostgresMigrationsExposeMetadataButNoUnapprovedVerses -count=1
+```
+
+## Checks
+
+```sh
+npm run check
+npm test
+npm run build
+npm audit
+```
+
+The Playwright suite builds and starts the production server automatically. Install a Chromium browser for Playwright before running it:
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```

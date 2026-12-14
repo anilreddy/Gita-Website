@@ -1,0 +1,26 @@
+<script lang="ts">
+  import { ArrowUpRight } from '@lucide/svelte';
+  import type { WisdomTopic } from '$lib/data/topics';
+  import { localizePath, type Locale } from '$lib/types/locale';
+  import { translate } from '$lib/i18n/messages';
+  export let topic: WisdomTopic;
+  export let locale: Locale;
+  export let compact = false;
+</script>
+<a class={`wisdom-card ${compact ? 'compact' : ''}`} href={localizePath(locale, `/wisdom/${topic.slug}`)}>
+  <span class="symbol" aria-hidden="true">✺</span>
+  <h3>{topic.title[locale]}</h3>
+  {#if !compact}<p>{locale === 'en' ? topic.descriptionEn : translate(locale, 'ui.contentUnavailable')}</p>{/if}
+  <span class="topic-meta">{topic.references.length} {translate(locale, 'ui.references')} <ArrowUpRight size={15} /></span>
+</a>
+<style>
+  .wisdom-card { display:flex; min-height:15.5rem; flex-direction:column; border:1px solid var(--border); border-radius:var(--radius-card); padding:1.4rem; color:inherit; background:var(--surface-raised); box-shadow:var(--shadow-soft); text-decoration:none; transition:transform var(--motion-base) var(--motion-ease),box-shadow var(--motion-base); }
+  .wisdom-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-lift); }
+  .symbol { color:var(--color-bronze); font-size:1.45rem; line-height:1; }
+  h3 { margin:.95rem 0 .45rem; font:500 1.3rem/1.25 var(--font-display),Georgia,serif; }
+  p { margin:0 0 1.1rem; color:var(--ink-muted); font-size:.89rem; line-height:1.65; }
+  .topic-meta { display:flex; align-items:center; gap:.4rem; margin-top:auto; color:var(--color-bronze); font-size:.78rem; font-weight:700; }
+  .compact { min-height:11rem; }
+  .compact h3 { margin:.75rem 0 1rem; }
+  @media (prefers-reduced-motion:reduce) { .wisdom-card:hover { transform:none; } }
+</style>

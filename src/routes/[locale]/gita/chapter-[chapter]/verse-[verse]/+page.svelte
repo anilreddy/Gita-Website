@@ -1,15 +1,18 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { page } from '$app/state';
   import type { PageData } from './$types';
   import type { Locale } from '$lib/types/locale';
   import { localizePath } from '$lib/types/locale';
   import { translate } from '$lib/i18n/messages';
   import { bookmarkEntries, toggleBookmark } from '$lib/stores/bookmarks';
+  import { markVerseVisited } from '$lib/stores/reading-progress';
   import { BookMarked, Bookmark, Share2 } from '@lucide/svelte';
   import VerseReader from '$lib/components/scripture/VerseReader.svelte';
   import VerseNavigation from '$lib/components/scripture/VerseNavigation.svelte';
   import FontSizeControl from '$lib/components/accessibility/FontSizeControl.svelte';
   import Seo from '$lib/components/layout/Seo.svelte';
+  import PersonalReflection from '$lib/components/scripture/PersonalReflection.svelte';
 
   export let data: PageData;
   let shareNotice = '';
@@ -18,6 +21,8 @@
   $: verse = data.verse;
   $: reference = `${chapter.number}:${verse}`;
   $: saved = $bookmarkEntries.some((entry) => entry.id === reference);
+
+  onMount(() => markVerseVisited(chapter.number, verse));
 
   async function toggleSaved() {
     await toggleBookmark(chapter.number, verse);
@@ -70,6 +75,8 @@
         translationLanguages={data.translationLanguages}
       />
     </div>
+
+    <PersonalReflection {locale} chapter={chapter.number} {verse} />
 
     <div class="source-method"><span aria-hidden="true">✦</span><p>{translate(locale, 'wisdom.referenceNote')}</p></div>
     <VerseNavigation {locale} previous={data.previous} next={data.next} />

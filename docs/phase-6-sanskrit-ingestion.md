@@ -1,0 +1,33 @@
+# Phase 6 Sanskrit ingestion
+
+## Pinned source manifest
+
+The source manifest is `data/scripture/wikisource-revisions.json`. It pins the Wikisource index revision and the 18 chapter revisions, records the CC BY-SA attribution requirements, and maps each chapter to the existing canonical verse count.
+
+## Build the unpublished bundle
+
+Requires Node.js 22 and Go 1.23+.
+
+```sh
+node scripts/import-wikisource.mjs
+cd backend
+go run ./cmd/scripture-import validate --input ../data/scripture/wikisource-700.bundle.json
+```
+
+The extractor reads the pinned revisions through the Wikisource MediaWiki API, extracts verse paragraphs by their chapter/verse markers, generates IAST mechanically, and refuses to write a bundle unless every canonical reference is present exactly once. If Wikisource markup differs from the expected paragraph/marker structure, extraction stops and reports the chapter; do not weaken the check or fill missing verses manually without documenting the editorial decision.
+
+The same extraction and validation can be run using the manual GitHub Actions workflow **Build Sanskrit corpus bundle**. Its artifact is an unpublished bundle retained for 14 days.
+
+## Important editorial boundary
+
+A successful extraction and Go validation establish only structural completeness and text-format checks. They do not establish that the transcription is textually correct, that all source-page rights conditions have been approved, or that the generated IAST is linguistically perfect.
+
+Before staging or publication:
+
+1. Review the exact licence notice and attribution for every pinned source page.
+2. Compare all 700 verses with an independent textual witness and record variants.
+3. Have a Sanskrit reviewer verify the source text and IAST, including sandhi and orthography.
+4. Resolve the Chapter 13 opening-passage concordance explicitly.
+5. Stage through the existing importer only after the source/rights review; keep rights and verification approvals pending until separate audited decisions.
+
+The script does not connect to PostgreSQL, stage imports, approve rights, or publish content. It must never be treated as a publishing command.

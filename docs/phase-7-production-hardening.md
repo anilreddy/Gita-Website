@@ -87,7 +87,7 @@ go vet ./...
 go build ./cmd/api ./cmd/migrate ./cmd/scripture-import ./cmd/healthcheck
 ```
 
-CI additionally runs `npm audit --omit=dev --audit-level=high`, `govulncheck ./...`, and Docker image build smoke tests. A scanner result is a signal for triage, not proof that an application is secure. Do not suppress a finding without recording its impact, owner, and remediation/exception date.
+CI additionally runs `npm audit --audit-level=high`, `govulncheck ./...`, and Docker image build smoke tests. A scanner result is a signal for triage, not proof that an application is secure. Do not suppress a finding without recording its impact, owner, and remediation/exception date.
 
 ## Release procedure
 

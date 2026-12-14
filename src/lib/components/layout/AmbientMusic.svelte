@@ -31,7 +31,7 @@
     onended={() => (isPlaying = false)}
   >
     <source
-      src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Carnatic_flute.ogg"
+      src="https://upload.wikimedia.org/wikipedia/commons/0/0f/Carnatic_flute.ogg"
       type="audio/ogg"
     />
   </audio>

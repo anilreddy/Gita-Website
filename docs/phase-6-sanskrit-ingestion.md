@@ -14,9 +14,17 @@ cd backend
 go run ./cmd/scripture-import validate --input ../data/scripture/wikisource-700.bundle.json
 ```
 
-The extractor reads the pinned revisions through the Wikisource MediaWiki API, extracts verse paragraphs by their chapter/verse markers, generates IAST mechanically, and refuses to write a bundle unless every canonical reference is present exactly once. If Wikisource markup differs from the expected paragraph/marker structure, extraction stops and reports the chapter; do not weaken the check or fill missing verses manually without documenting the editorial decision.
+The workflow first runs `scripts/verify-wikisource-revisions.mjs`. It requests the pinned root and chapter revision IDs from the Wikisource MediaWiki API and verifies that each chapter revision resolves to the exact page title in the manifest. It records page IDs, revision timestamps, SHA-1 fingerprints, content models, and stable revision URLs in `artifacts/source-integrity/wikisource-source-integrity.json`. The preflight fails closed for missing/duplicate manifest entries, mismatched page titles, missing fingerprints/timestamps, or unexpected content models. The report is metadata evidence only; it does not establish text accuracy or rights approval.
 
-The same extraction and validation can be run using the manual GitHub Actions workflow **Build Sanskrit corpus bundle**. A successful run uploads an unpublished bundle retained for 14 days. The workflow also runs the Sanskrit editorial audit and its unit tests, then includes the JSON audit and 700-row CSV review register in the same artifact.
+The extractor then reads the pinned revisions through the Wikisource MediaWiki API, extracts verse paragraphs by their chapter/verse markers, generates IAST mechanically, and refuses to write a bundle unless every canonical reference is present exactly once. If Wikisource markup differs from the expected paragraph/marker structure, extraction stops and reports the chapter; do not weaken the check or fill missing verses manually without documenting the editorial decision.
+
+The same checks can be run using the manual GitHub Actions workflow **Build Sanskrit corpus bundle**. It runs source-integrity tests, verifies the 18 chapter revision mappings and root index revision, extracts and validates the unpublished corpus, and runs the Sanskrit editorial and independent-witness comparator tests. A successful run uploads the unpublished bundle, source-integrity JSON, Sanskrit audit JSON, and 700-row CSV review register in one artifact retained for 14 days.
+
+To run the source-integrity preflight and its tests locally:
+
+    node --check scripts/verify-wikisource-revisions.mjs
+    node --test scripts/lib/wikisource-integrity.test.mjs
+    node scripts/verify-wikisource-revisions.mjs
 
 To generate the review package locally after extraction:
 

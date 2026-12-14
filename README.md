@@ -57,7 +57,7 @@ The protected wisdom editorial desk is available at `/{locale}/editorial/wisdom`
 
 ## Backend and local stack
 
-Requires Go 1.23+ for the API and Docker Compose for the full PostgreSQL stack.
+Requires Go 1.26+ for the API and Docker Compose for the full PostgreSQL stack.
 
 ```sh
 cp .env.example .env

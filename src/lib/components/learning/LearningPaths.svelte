@@ -20,8 +20,8 @@
   </div>
   <div class="paths-grid">
     {#each paths as path (path.id)}
+      {@const completed = path.chapters.filter((chapter) => $readChapters.includes(chapter)).length}
       <article class="path-card">
-        {@const completed = path.chapters.filter((chapter) => $readChapters.includes(chapter)).length}
         <div class="path-top"><span>{path.chapters.length} {translate(locale, 'ui.chapters')}</span><span>{completed}/{path.chapters.length}</span></div>
         <progress value={completed} max={path.chapters.length} aria-label={translate(locale, 'ui.progress') + ' ' + translate(locale, path.titleKey)} />
         <h3>{translate(locale, path.titleKey)}</h3>

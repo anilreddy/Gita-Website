@@ -44,7 +44,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-results
           path: |
@@ -71,7 +71,7 @@ jobs:
       - run: go test -race ./...
       - run: go vet ./...
       - run: go build ./cmd/api ./cmd/migrate ./cmd/scripture-import ./cmd/healthcheck
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: backend-go-module-manifest
           path: |

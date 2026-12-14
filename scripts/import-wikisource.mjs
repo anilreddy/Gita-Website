@@ -101,7 +101,7 @@ async function fetchRevision(revision) {
       const retryAfter = Number(response.headers.get('retry-after'));
       const delay = Number.isFinite(retryAfter) && retryAfter > 0
         ? Math.min(60000, retryAfter * 1000)
-        : Math.min(60000, 3000 * (2 ** (attempt - 1)));
+        : Math.min(60000, 5000 * (2 ** (attempt - 1)));
       if (attempt === maxAttempts) throw new Error('Wikisource revision ' + revision + ': HTTP ' + response.status + ' after ' + maxAttempts + ' attempts');
       process.stdout.write('Wikisource throttled revision ' + revision + ' (HTTP ' + response.status + '); retrying in ' + delay + 'ms…\\n');
       await sleep(delay);
@@ -120,7 +120,7 @@ const verses = [];
 const revisionEvidence = [];
 for (const chapter of manifest.chapters) {
   process.stdout.write('Fetching chapter ' + chapter.chapter + '/18 revision ' + chapter.revision + '…\n');
-  const html = await fetchRevision(chapter.revision);\n  // Be polite to the volunteer-run Wikisource API and avoid burst requests.\n  if (chapter.chapter < manifest.chapters.length) await sleep(2000);
+  const html = await fetchRevision(chapter.revision);\n  // Be polite to the volunteer-run Wikisource API and avoid burst requests.\n  if (chapter.chapter < manifest.chapters.length) await sleep(5000);
   const paragraphs = [...html.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => m[1]);
   const found = paragraphs.map((p) => parseVerse(p, chapter.chapter)).filter(Boolean);
   const expected = manifest.canonicalVerseCounts[chapter.chapter - 1];

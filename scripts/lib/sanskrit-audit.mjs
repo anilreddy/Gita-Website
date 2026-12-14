@@ -9,7 +9,7 @@ const startsWithSpeakerLabel = (value) => {
   const withoutPagePreamble = value.trim()
     .replace(/^ॐ\s*श्रीपरमात्मने\s*नमः\s*/u, '')
     .replace(/^अथ\s+.*?(?:अ|ऽ)ध्यायः\s*/u, '');
-  return /^(?:धृतराष्ट्र|सञ्जय|संजय|अर्जुन|श्रीभगवान|भीष्म)\s*उवाच/u.test(withoutPagePreamble);
+  return /^(?:श्रीभगवानुवाच|धृतराष्ट्र\s*उवाच|सञ्जय\s*उवाच|संजय\s*उवाच|अर्जुन\s*उवाच|भीष्म\s*उवाच)/u.test(withoutPagePreamble);
 };
 
 function normalizeForDuplicateCheck(value) {

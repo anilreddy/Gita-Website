@@ -38,7 +38,10 @@
       isPlaying = false;
     }}
   >
-    <source src="/audio/flute.mp3" type="audio/mpeg" />
+    <source
+      src="https://upload.wikimedia.org/wikipedia/commons/transcoded/4/85/Carnatic_flute.ogg/Carnatic_flute.ogg.mp3"
+      type="audio/mpeg"
+    />
   </audio>
 
   <button

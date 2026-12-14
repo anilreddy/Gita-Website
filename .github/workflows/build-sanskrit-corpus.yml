@@ -33,10 +33,18 @@ jobs:
         working-directory: backend
         run: go run ./cmd/scripture-import validate --input ../data/scripture/wikisource-700.bundle.json
 
+      - name: Generate Sanskrit editorial review package
+        run: |
+          node --test scripts/lib/sanskrit-audit.test.mjs
+          node scripts/audit-sanskrit-corpus.mjs --input data/scripture/wikisource-700.bundle.json --out-dir artifacts/sanskrit-review
+
       - name: Upload unpublished corpus bundle
         uses: actions/upload-artifact@v4
         with:
           name: gita-sanskrit-wikisource-700-unpublished
-          path: data/scripture/wikisource-700.bundle.json
+          path: |
+            data/scripture/wikisource-700.bundle.json
+            artifacts/sanskrit-review/sanskrit-audit.json
+            artifacts/sanskrit-review/sanskrit-verse-review.csv
           if-no-files-found: error
           retention-days: 14

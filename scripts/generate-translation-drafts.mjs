@@ -19,8 +19,8 @@ function option(name, fallback) {
 }
 if (args.includes('--help')) {
   process.stdout.write(
-    'Usage: OPENAI_API_KEY=... OPENAI_MODEL=... node scripts/generate-translation-drafts.mjs [--input SanskritBundle.json] [--output drafts.bundle.json] [--batch-size 10] [--concurrency 2]\\n' +
-    'Generates original AI-assisted drafts only. It never approves, stages, or publishes scripture.\\n'
+    'Usage: OPENAI_API_KEY=... OPENAI_MODEL=... node scripts/generate-translation-drafts.mjs [--input SanskritBundle.json] [--output drafts.bundle.json] [--batch-size 10] [--concurrency 2]\n' +
+    'Generates original AI-assisted drafts only. It never approves, stages, or publishes scripture.\n'
   );
   process.exit(0);
 }
@@ -40,7 +40,12 @@ if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 4) throw 
 const sourceBundle = JSON.parse(await readFile(inputPath, 'utf8'));
 const sourceVerses = Array.isArray(sourceBundle?.verses) ? sourceBundle.verses : [];
 if (sourceVerses.length !== 700) throw new Error('Sanskrit source must contain exactly 700 verse records; found ' + sourceVerses.length + '.');
-const sourceFingerprint = {\n  sourceUrl: sourceBundle?.source?.url ?? '',\n  sourceLicense: sourceBundle?.source?.license ?? '',\n  sourceRevision: sourceBundle?.edition?.sourceRevision ?? sourceBundle?.source?.citation ?? '',\n  verses: sourceVerses\n};\nconst sourceHash = createHash('sha256').update(JSON.stringify(sourceFingerprint)).digest('hex');
+const sourceFingerprint = {
+  sourceUrl: sourceBundle?.source?.url ?? '',
+  sourceLicense: sourceBundle?.source?.license ?? '',
+  sourceRevision: sourceBundle?.edition?.sourceRevision ?? sourceBundle?.source?.citation ?? '',
+  verses: sourceVerses
+};\nconst sourceHash = createHash('sha256').update(JSON.stringify(sourceFingerprint)).digest('hex');
 const sourceByReference = new Map();
 for (const verse of sourceVerses) {
   const key = verse.chapter + '.' + verse.verse;
@@ -190,7 +195,7 @@ async function worker() {
       }
       await persist();
       completedTasks += 1;
-      process.stdout.write('Completed ' + completedTasks + '/' + totalTasks + ' batches; total draft records ' + recordsByKey.size + '/4200.\\n');
+      process.stdout.write('Completed ' + completedTasks + '/' + totalTasks + ' batches; total draft records ' + recordsByKey.size + '/4200.\n');
     } catch (error) {
       failure = error;
       return;
@@ -205,4 +210,4 @@ const expected = TRANSLATION_LANGUAGES.length * 700;
 if (recordsByKey.size !== expected) {
   throw new Error('Draft generation incomplete: expected ' + expected + ' records, found ' + recordsByKey.size + '. The partial bundle is preserved for safe resume.');
 }
-process.stdout.write('Generated ' + recordsByKey.size + ' original AI-assisted translation drafts. All remain draft/pending; none are publication-ready.\\n');
+process.stdout.write('Generated ' + recordsByKey.size + ' original AI-assisted translation drafts. All remain draft/pending; none are publication-ready.\n');

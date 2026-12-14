@@ -1,7 +1,7 @@
 export const CANONICAL_VERSE_COUNTS = [47, 72, 43, 42, 29, 47, 30, 28, 34, 42, 55, 20, 34, 27, 20, 24, 28, 78];
 
-const hasDevanagariLetter = (value) => /\p{Script=Devanagari}\p{L}/u.test(value);
-const hasLatinLetter = (value) => /\p{Script=Latin}\p{L}/u.test(value);
+const hasDevanagariLetter = (value) => [...value].some((character) => /\p{Script=Devanagari}/u.test(character) && /\p{L}/u.test(character));
+const hasLatinLetter = (value) => [...value].some((character) => /\p{Script=Latin}/u.test(character) && /\p{L}/u.test(character));
 const containsMarkup = (value) => /<\/?[a-z][^>]*>|&(?:nbsp|amp|lt|gt|quot|#\d+);/i.test(value);
 const containsResidualVerseMarker = (value) => /[॥।]\s*[०-९0-9]+\s*[-–.]\s*[०-९0-9]+\s*[॥।]/u.test(value);
 

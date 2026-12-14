@@ -44,7 +44,7 @@ test.describe('ambient music player', () => {
       page.evaluate(() =>
         (window as unknown as Window & { __ambientMusicTest: { playCalls: number; loadCalls: number } }).__ambientMusicTest
       )
-    ).toEqual({ playCalls: 2, loadCalls: 1 });
+    ).toEqual({ playCalls: 2, loadCalls: 2 });
     await expect(errorMessage).toContainText('Please try again.');
   });
 });

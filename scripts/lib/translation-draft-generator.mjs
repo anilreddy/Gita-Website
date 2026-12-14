@@ -121,6 +121,8 @@ export function makeDraftBundle(sourceBundle, sourceBundleSha256, records, gener
   const edition = sourceBundle?.edition ?? {};
   const chapters = Array.isArray(sourceBundle?.chapters) ? sourceBundle.chapters : [];
   const revisionList = chapters.map((chapter) => chapter.revision).join(',');
+  const revisionEvidence = edition.sourceRevision ?? source.citation ??
+    ('root=' + String(source.rootRevision ?? 'pinned') + '; chapters=' + revisionList);
   return {
     schemaVersion: 1,
     translationMethod: 'original_ai_assisted_draft',
@@ -129,7 +131,7 @@ export function makeDraftBundle(sourceBundle, sourceBundleSha256, records, gener
     source: {
       editionTitle: edition.title ?? source.title ?? 'Bhagavad Gita Sanskrit source',
       sourceUrl: source.url ?? 'https://sa.wikisource.org/wiki/भगवद्गीता',
-      sourceRevision: 'root=' + String(source.rootRevision ?? 'pinned') + '; chapters=' + revisionList,
+      sourceRevision: String(revisionEvidence),
       sourceLicense: source.license ?? 'CC BY-SA 4.0; confirm page-level notices before redistribution',
       sourceAttribution: source.attribution ?? 'Sanskrit Wikisource contributors; preserve revision-level attribution and change notices.',
       rightsReviewStatus: 'pending'

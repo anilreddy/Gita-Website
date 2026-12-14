@@ -32,7 +32,7 @@
     {#if saved}<span class="saved-status"><Check size={14} aria-hidden="true" /> {translate(locale, 'ui.saved')}</span>{/if}
   </div>
   <label class="sr-only" for="personal-reflection">{translate(locale, 'ui.reflection')}</label>
-  <textarea id="personal-reflection" bind:value={draft} maxlength="10000" rows="5" />
+  <textarea id="personal-reflection" bind:value={draft} maxlength="10000" rows="5"></textarea>
   <div class="reflection-footer">
     <p>{translate(locale, 'journey.noteSaved')}</p>
     <button type="button" disabled={saving} onclick={saveNote}>{saving ? '…' : translate(locale, 'journey.saveNote')}</button>

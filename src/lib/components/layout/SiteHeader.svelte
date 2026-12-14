@@ -16,6 +16,7 @@
     { key: 'nav.wisdom', href: '/wisdom' },
     { key: 'nav.daily', href: '/daily-wisdom' },
     { key: 'nav.learn', href: '/learn' },
+    { key: 'journey.open', href: '/my-gita' },
     { key: 'nav.about', href: '/about' }
   ] as const;
 

@@ -5,11 +5,11 @@
 
   export let locale: Locale;
   const paths = [
-    { id: 'foundations', title: 'Foundations of the Gita', description: 'Begin with the setting, central questions, and the first teachings on discernment and action.', chapters: [1, 2, 3] },
-    { id: 'mind', title: 'Mind, attention & self', description: 'Explore reflection, disciplined attention, balance, and the language of the self.', chapters: [2, 6, 13] },
-    { id: 'work', title: 'Work, duty & purpose', description: 'Follow the dialogue on action, responsibility, renunciation, and considered choice.', chapters: [3, 5, 18] },
-    { id: 'devotion', title: 'Devotion & understanding', description: 'Read chapter references connected with knowledge, trust, devotion, and contemplation.', chapters: [7, 9, 12] },
-    { id: 'living', title: 'Qualities & everyday choices', description: 'Study the chapters that discuss dispositions, faith, discernment, and liberation.', chapters: [14, 16, 17, 18] }
+    { id: 'foundations', titleKey: 'path.foundation.title', bodyKey: 'path.foundation.body', chapters: [1, 2, 3] },
+    { id: 'mind', titleKey: 'path.mind.title', bodyKey: 'path.mind.body', chapters: [2, 6, 13] },
+    { id: 'work', titleKey: 'path.work.title', bodyKey: 'path.work.body', chapters: [3, 5, 18] },
+    { id: 'devotion', titleKey: 'path.devotion.title', bodyKey: 'path.devotion.body', chapters: [7, 9, 12] },
+    { id: 'living', titleKey: 'path.choices.title', bodyKey: 'path.choices.body', chapters: [14, 16, 17, 18] }
   ];
 </script>
 
@@ -21,8 +21,8 @@
     {#each paths as path (path.id)}
       <article class="path-card">
         <div class="path-top"><span>{path.chapters.length} {translate(locale, 'ui.chapters')}</span><span aria-hidden="true">✧</span></div>
-        <h3 lang="en">{path.title}</h3>
-        <p lang="en">{path.description}</p>
+        <h3>{translate(locale, path.titleKey)}</h3>
+        <p>{translate(locale, path.bodyKey)}</p>
         <div class="path-chapters" aria-label={translate(locale, 'ui.chapterNavigation')}>
           {#each path.chapters as chapter}
             <a href={localizePath(locale, '/gita/chapter-' + chapter)}>{translate(locale, 'ui.chapter')} {chapter} ↗</a>

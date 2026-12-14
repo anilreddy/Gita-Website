@@ -34,8 +34,9 @@
   .my-gita-link { display:inline-flex; margin-top:.7rem; color:var(--color-gold); font-size:.86rem; font-weight:650; text-decoration:none; }
   .bookmarks-content { display:grid; gap:1rem; padding-top:2.5rem; }
   .saved-list { display:grid; gap:.6rem; }
-  .saved-item { display:flex; align-items:center; gap:.7rem; border:1px solid var(--border); border-radius:var(--radius-md); padding:.55rem .65rem; background:var(--surface-raised); }
-  .saved-item>a { display:flex; flex:1; min-width:0; align-items:center; gap:.9rem; color:inherit; text-decoration:none; }
+  .saved-item { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem .7rem; border:1px solid var(--border); border-radius:var(--radius-md); padding:.65rem; background:var(--surface-raised); }
+  .saved-item>a { display:flex; flex:1 1 calc(100% - 3.5rem); min-width:0; align-items:center; gap:.9rem; color:inherit; text-decoration:none; }
+  .saved-item :global(.collection-assignment),.saved-item :global(.label-editor) { flex:1 1 100%; width:100%; }
   .saved-ref { display:grid; width:3rem; height:3rem; flex:0 0 auto; place-items:center; border-radius:50%; color:var(--color-bronze); background:var(--surface-highlight); font-family:var(--font-display),Georgia,serif; }
   .saved-copy { display:grid; gap:.15rem; min-width:0; }
   .saved-copy strong { overflow:hidden; font-size:.9rem; text-overflow:ellipsis; white-space:nowrap; }

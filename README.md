@@ -20,7 +20,7 @@ Phase 2 adds a strict bundle validator, unpublished provenance-aware staging imp
 
 Phase 5 extends the existing reading experience without introducing mandatory accounts or sending private reading activity to the public API.
 
-- Daily wisdom continues to use the editorially published date selection. The API resolves the calendar day in a fixed **Asia/Kolkata (UTC+05:30)** timezone, including explicit `YYYY-MM-DD` requests; it never substitutes random or unreviewed scripture.
+- Daily wisdom continues to use the editorially published date selection. The daily page includes date-based archive browsing, and the API resolves dates in a fixed **Asia/Kolkata (UTC+05:30)** timezone, including explicit `YYYY-MM-DD` requests; it never substitutes random or unreviewed scripture.
 - Saved verse references, user-created collections, labels, and private verse reflections are stored locally in IndexedDB. The `gita-local` database is upgraded from version 1 to version 2 without discarding existing bookmarks.
 - Chapter completion and the most recently opened chapter/verse references are stored locally in browser storage. The My GITA dashboard brings progress, recent activity, saved references, collections, and reflections together.
 - Five curated chapter-reference learning paths are available in the learning centre. These paths link to chapter metadata and do not invent or display unpublished verse text.

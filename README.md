@@ -97,3 +97,10 @@ The Playwright suite builds and starts the production server automatically. Inst
 npx playwright install chromium
 npm run test:e2e
 ```
+
+
+## Phase 8 — Scripture source governance & editorial operations
+
+Phase 8 turns the existing provenance and multilingual editorial data model into an operable, auditable workflow for authorized editors. It covers source and edition registration, separately reviewed rights and edition decisions, the 700-reference concordance (including the Chapter 13 numbering decision), verse-level Sanskrit/IAST verification, editorial progress reporting, and a localized scripture editorial workspace. The implementation specification and acceptance criteria are in [docs/phase-8-scripture-governance.md](docs/phase-8-scripture-governance.md).
+
+**Phase 8 status:** governance scope and implementation backlog are documented. Source/edition review endpoints, concordance and verse-review operations, and the scripture editorial dashboard are not yet implemented. No source rights, verse verification, translation review, or publication decision is implied by this phase plan. The public scripture and offline publication gates remain closed until independently reviewed evidence is recorded.

@@ -58,12 +58,14 @@ function database(): Promise<BookmarkDatabase> {
         if (!db.objectStoreNames.contains('bookmarks')) {
           db.createObjectStore('bookmarks', { keyPath: 'id' });
         } else if (oldVersion < 2) {
-          const store = transaction.objectStore('bookmarks');
-          void store.getAll().then((items) => Promise.all(items.map((item) => store.put({
-            ...item,
-            collectionIds: item.collectionIds ?? [],
-            labels: item.labels ?? []
-          }))));
+          const cursorRequest = transaction.objectStore('bookmarks').openCursor();
+          cursorRequest.onsuccess = () => {
+            const cursor = cursorRequest.result;
+            if (!cursor) return;
+            const item = cursor.value as SavedReference;
+            cursor.update({ ...item, collectionIds: item.collectionIds ?? [], labels: item.labels ?? [] });
+            cursor.continue();
+          };
         }
         if (!db.objectStoreNames.contains('collections')) {
           db.createObjectStore('collections', { keyPath: 'id' });

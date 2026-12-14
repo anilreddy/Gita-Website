@@ -14,7 +14,7 @@
 </script>
 <Seo title={translate(locale, 'nav.bookmarks')} description={translate(locale, 'bookmarks.emptyBody')} {locale} path={`/${locale}/bookmarks`} />
 <main id="main-content" class="page-surface bookmarks-page">
-  <section class="bookmarks-hero"><div class="page-width"><p class="eyebrow"><Bookmark size={15} aria-hidden="true" /> {translate(locale, 'nav.bookmarks')}</p><h1>{translate(locale, 'bookmarks.emptyTitle')}</h1><p>{translate(locale, 'bookmarks.emptyBody')}</p></div></section>
+  <section class="bookmarks-hero"><div class="page-width"><p class="eyebrow"><Bookmark size={15} aria-hidden="true" /> {translate(locale, 'nav.bookmarks')}</p><h1>{translate(locale, 'bookmarks.emptyTitle')}</h1><p>{translate(locale, 'bookmarks.emptyBody')}</p><a class="my-gita-link" href={`/${locale}/my-gita`}>{translate(locale, 'journey.open')} ↗</a></div></section>
   <section class="reading-width bookmarks-content">
     {#if !$bookmarkStorageAvailable}<EmptyState title={translate(locale, 'ui.notAvailable')} description={translate(locale, 'ui.offlineNote')} />
     {:else if $bookmarkEntries.length === 0}<EmptyState title={translate(locale, 'bookmarks.emptyTitle')} description={translate(locale, 'bookmarks.emptyBody')} />
@@ -26,7 +26,8 @@
   .bookmarks-hero { padding:clamp(4rem,8vw,6rem) 0 3rem; color:var(--color-ivory); background:linear-gradient(110deg,#111e30,#20374f); }
   .eyebrow { display:flex; align-items:center; gap:.45rem; color:var(--color-gold); }
   h1 { max-width:50rem; margin:.7rem 0 .8rem; font:500 clamp(2.35rem,5vw,3.75rem)/1.1 var(--font-display),Georgia,serif; letter-spacing:-.04em; }
-  .bookmarks-hero p:last-child { max-width:44rem; color:rgba(245,239,228,.76); line-height:1.75; }
+  .bookmarks-hero p:last-of-type { max-width:44rem; color:rgba(245,239,228,.76); line-height:1.75; }
+  .my-gita-link { display:inline-flex; margin-top:.7rem; color:var(--color-gold); font-size:.86rem; font-weight:650; text-decoration:none; }
   .bookmarks-content { display:grid; gap:1rem; padding-top:2.5rem; }
   .saved-list { display:grid; gap:.6rem; }
   .saved-item { display:flex; align-items:center; gap:.7rem; border:1px solid var(--border); border-radius:var(--radius-md); padding:.55rem .65rem; background:var(--surface-raised); }

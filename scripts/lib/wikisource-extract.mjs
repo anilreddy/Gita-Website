@@ -8,7 +8,7 @@ const SPEAKER_PREFIX = /^(?:धृतराष्ट्र|सञ्जय|स�
 export function cleanVerseText(value) {
   let text = String(value ?? '').normalize('NFC').replace(/\s+/gu, ' ').trim();
   text = text.replace(/^ॐ\s+श्रीपरमात्मने\s+नमः\s*/u, '');
-  text = text.replace(/^अथ\s+.*?अध्यायः\s*/u, '');
+  text = text.replace(/^अथ\s+.*?(?:अ|ऽ)ध्यायः\s*/u, '');
   text = text.replace(SPEAKER_PREFIX, '');
   return text.replace(/\s+/gu, ' ').trim().normalize('NFC');
 }

@@ -2,6 +2,7 @@
   import type { Locale } from '$lib/types/locale';
   import { localizePath } from '$lib/types/locale';
   import { translate } from '$lib/i18n/messages';
+  import { readChapters } from '$lib/stores/reading-progress';
 
   export let locale: Locale;
   const paths = [
@@ -20,7 +21,9 @@
   <div class="paths-grid">
     {#each paths as path (path.id)}
       <article class="path-card">
-        <div class="path-top"><span>{path.chapters.length} {translate(locale, 'ui.chapters')}</span><span aria-hidden="true">✧</span></div>
+        {@const completed = path.chapters.filter((chapter) => $readChapters.includes(chapter)).length}
+        <div class="path-top"><span>{path.chapters.length} {translate(locale, 'ui.chapters')}</span><span>{completed}/{path.chapters.length}</span></div>
+        <progress value={completed} max={path.chapters.length} aria-label={translate(locale, 'ui.progress') + ' ' + translate(locale, path.titleKey)} />
         <h3>{translate(locale, path.titleKey)}</h3>
         <p>{translate(locale, path.bodyKey)}</p>
         <div class="path-chapters" aria-label={translate(locale, 'ui.chapterNavigation')}>
@@ -42,6 +45,9 @@
   .paths-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; }
   .path-card { display:grid; align-content:start; gap:.7rem; border:1px solid var(--border); border-radius:var(--radius-card); padding:1.1rem; background:var(--surface-raised); }
   .path-top { display:flex; justify-content:space-between; color:var(--color-bronze); font-size:.75rem; font-weight:700; }
+  progress { width:100%; height:.35rem; border:0; border-radius:999px; accent-color:var(--color-bronze); background:var(--surface-track); }
+  progress::-webkit-progress-bar { border-radius:999px; background:var(--surface-track); }
+  progress::-webkit-progress-value { border-radius:999px; background:var(--color-bronze); }
   h3 { margin:0; font:500 1.2rem/1.3 var(--font-display),Georgia,serif; }
   .path-card>p { margin:0; color:var(--ink-muted); font-size:.82rem; line-height:1.65; }
   .path-chapters { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.15rem; }

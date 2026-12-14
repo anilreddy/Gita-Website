@@ -29,15 +29,12 @@
     onplay={() => (isPlaying = true)}
     onpause={() => (isPlaying = false)}
     onended={() => (isPlaying = false)}
+    onerror={() => {
+      playbackError = true;
+      isPlaying = false;
+    }}
   >
-    <source
-      src="https://upload.wikimedia.org/wikipedia/commons/transcoded/0/0f/Carnatic_flute.ogg/Carnatic_flute.ogg.mp3"
-      type="audio/mpeg"
-    />
-    <source
-      src="https://upload.wikimedia.org/wikipedia/commons/0/0f/Carnatic_flute.ogg"
-      type="audio/ogg"
-    />
+    <source src="/audio/flute.mp3" type="audio/mpeg" />
   </audio>
 
   <button

@@ -31,7 +31,7 @@
     </aside>
     <article class="chapter-main">
       <ChapterSummary {chapter} {locale} publishedTranslation={data.chapterTranslation} />
-      <div class="chapter-notice"><span aria-hidden="true">✦</span><p>{translate(locale, 'ui.contentPending')}</p></div>
+      <div class="chapter-notice"><span aria-hidden="true">✦</span><p>{#if locale === 'en'}The chapter guide above is an original editorial draft for early readers. Verse text and translations are not yet available here because source, rights, and review checks are still in progress.{:else}{translate(locale, 'ui.contentPending')}{/if}</p></div>
       <section class="verse-section" aria-labelledby="verse-list-title">
         <div class="verse-heading"><div><p class="eyebrow">{translate(locale, 'ui.chapter')} {chapter.number}</p><h2 id="verse-list-title">{translate(locale, 'ui.verses')}</h2></div><span class="verse-count">{chapter.verseCount} {translate(locale, 'ui.verses')}</span></div>
         {#if data.publishedVerses.length === 0}<EmptyState compact title={translate(locale, 'ui.notAvailable')} description={translate(locale, 'ui.contentUnavailable')} />{/if}

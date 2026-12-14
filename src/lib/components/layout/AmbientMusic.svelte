@@ -11,12 +11,10 @@
       return;
     }
 
-    const retryingAfterError = playbackError;
     playbackError = false;
 
     try {
-      // Reset the media element so a failed source selection can be retried.
-      if (retryingAfterError) audioElement.load();
+      audioElement.load();
       await audioElement.play();
     } catch {
       playbackError = true;
@@ -39,8 +37,8 @@
     }}
   >
     <source
-      src="https://upload.wikimedia.org/wikipedia/commons/transcoded/4/85/Carnatic_flute.ogg/Carnatic_flute.ogg.mp3"
-      type="audio/mpeg"
+      src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Carnatic_flute.ogg"
+      type="audio/ogg"
     />
   </audio>
 

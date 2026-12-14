@@ -65,7 +65,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-The web application is served on port 3000. The Compose stack starts PostgreSQL, applies migrations, and then starts the API and frontend. Use strong secrets outside local development. For a frontend-only setup, `PUBLIC_SITE_URL` and `PUBLIC_API_BASE_URL` can be configured in the environment; `PUBLIC_API_BASE_URL` is optional and defaults to the same-origin API route.
+The web application is served on port 3000. The Compose stack starts PostgreSQL, applies migrations, then starts the API and a local Vite development server. This web container is for local development only; production frontend deployments use the Cloudflare Worker adapter and Wrangler. Use strong secrets outside local development. For a frontend-only setup, `PUBLIC_SITE_URL` and `PUBLIC_API_BASE_URL` can be configured in the environment; `PUBLIC_API_BASE_URL` is optional and defaults to the same-origin API route.
 
 Go unit tests do not require a database:
 

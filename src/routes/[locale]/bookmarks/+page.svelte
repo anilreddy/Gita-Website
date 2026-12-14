@@ -8,6 +8,8 @@
   import { Bookmark, Trash2 } from '@lucide/svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import Seo from '$lib/components/layout/Seo.svelte';
+  import BookmarkCollections from '$lib/components/journey/BookmarkCollections.svelte';
+  import BookmarkCollectionAssignment from '$lib/components/journey/BookmarkCollectionAssignment.svelte';
   export let data: PageData;
   $: locale = data.locale as Locale;
   onMount(() => { void initializeBookmarks(); });
@@ -16,9 +18,10 @@
 <main id="main-content" class="page-surface bookmarks-page">
   <section class="bookmarks-hero"><div class="page-width"><p class="eyebrow"><Bookmark size={15} aria-hidden="true" /> {translate(locale, 'nav.bookmarks')}</p><h1>{translate(locale, 'bookmarks.emptyTitle')}</h1><p>{translate(locale, 'bookmarks.emptyBody')}</p><a class="my-gita-link" href={`/${locale}/my-gita`}>{translate(locale, 'journey.open')} ↗</a></div></section>
   <section class="reading-width bookmarks-content">
+    <BookmarkCollections {locale} />
     {#if !$bookmarkStorageAvailable}<EmptyState title={translate(locale, 'ui.notAvailable')} description={translate(locale, 'ui.offlineNote')} />
     {:else if $bookmarkEntries.length === 0}<EmptyState title={translate(locale, 'bookmarks.emptyTitle')} description={translate(locale, 'bookmarks.emptyBody')} />
-    {:else}<div class="saved-list" aria-live="polite">{#each $bookmarkEntries as entry (entry.id)}<article class="saved-item"><a href={`/${locale}/gita/chapter-${entry.chapter}/verse-${entry.verse}`}><span class="saved-ref">{entry.chapter}:{entry.verse}</span><span class="saved-copy"><strong>{translate(locale, 'ui.chapter')} {entry.chapter} · {getChapter(entry.chapter)?.sanskritTitle}</strong><small>{translate(locale, 'ui.contentPending')}</small></span></a><button type="button" aria-label={`${translate(locale, 'ui.removeBookmark')} ${entry.chapter}:${entry.verse}`} onclick={() => removeBookmark(entry.id)}><Trash2 size={17} /></button></article>{/each}</div>{/if}
+    {:else}<div class="saved-list" aria-live="polite">{#each $bookmarkEntries as entry (entry.id)}<article class="saved-item"><a href={`/${locale}/gita/chapter-${entry.chapter}/verse-${entry.verse}`}><span class="saved-ref">{entry.chapter}:{entry.verse}</span><span class="saved-copy"><strong>{translate(locale, 'ui.chapter')} {entry.chapter} · {getChapter(entry.chapter)?.sanskritTitle}</strong><small>{entry.labels.length ? entry.labels.join(' · ') : translate(locale, 'ui.contentPending')}</small></span></a><button type="button" aria-label={`${translate(locale, 'ui.removeBookmark')} ${entry.chapter}:${entry.verse}`} onclick={() => removeBookmark(entry.id)}><Trash2 size={17} /></button><BookmarkCollectionAssignment {locale} {entry} /></article>{/each}</div>{/if}
   </section>
 </main>
 <style>

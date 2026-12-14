@@ -10,6 +10,7 @@
   import ReadingProgress from '$lib/components/scripture/ReadingProgress.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import Seo from '$lib/components/layout/Seo.svelte';
+  import PersonalDataControls from '$lib/components/journey/PersonalDataControls.svelte';
 
   export let data: PageData;
   $: locale = data.locale as Locale;
@@ -108,6 +109,7 @@
       {/each}
     </div>
   </section>
+  <div class="page-width"><PersonalDataControls {locale} /></div>
 </main>
 
 <style>

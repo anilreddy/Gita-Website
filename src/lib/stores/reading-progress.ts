@@ -56,6 +56,15 @@ export function clearRecentlyViewed(): void {
   if (browser) localStorage.removeItem(RECENT_KEY);
 }
 
+export function clearReadingProgress(): void {
+  readChapters.set([]);
+  recentlyViewed.set([]);
+  if (browser) {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(RECENT_KEY);
+  }
+}
+
 export function exportReadingProgress(): { schemaVersion: 1; readChapters: number[]; recentlyViewed: RecentReference[] } {
   let chapters: number[] = [];
   let recent: RecentReference[] = [];

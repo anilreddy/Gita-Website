@@ -12,7 +12,7 @@ Phase 2 adds a strict bundle validator, unpublished provenance-aware staging imp
 
 The approved product scope is documented in [`docs/phase-6-multilingual-scripture-content.md`](docs/phase-6-multilingual-scripture-content.md). The canonical structure remains 18 chapters and 700 verses, with Sanskrit, IAST transliteration, and original reviewed meanings in English, Telugu, Hindi, Kannada, Tamil, and Malayalam. The plan includes the Chapter 13 numbering concordance, source/rights approval, verse-level verification, independent native-language review, word glosses, contextual explanations, completeness reporting, and rights-cleared offline packs.
 
-**Phase 6 plan only:** no scripture corpus or translations have been imported by this change. Publication remains blocked until the exact Sanskrit edition, redistribution rights, canonical concordance, and editorial verification are approved.
+**Phase 6 progress:** the pinned Sanskrit Wikisource extraction has successfully produced a structurally validated, unpublished 700-reference artifact (GitHub Actions run #4). The artifact is retained by Actions for 14 days; it is not committed to the repository, staged in PostgreSQL, or published. The next quality gate generates a per-verse editorial review register and audit report. Sanskrit text, mechanical IAST, Chapter 13 concordance, independent-witness comparison, and page-level rights still require human review. No translations have been imported. See [Sanskrit ingestion](docs/phase-6-sanskrit-ingestion.md) and [Sanskrit editorial review](docs/phase-6-sanskrit-editorial-review.md).
 
 ## Features
 

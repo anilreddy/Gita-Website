@@ -10,6 +10,7 @@
   import Seo from '$lib/components/layout/Seo.svelte';
   import BookmarkCollections from '$lib/components/journey/BookmarkCollections.svelte';
   import BookmarkCollectionAssignment from '$lib/components/journey/BookmarkCollectionAssignment.svelte';
+  import BookmarkLabelEditor from '$lib/components/journey/BookmarkLabelEditor.svelte';
   export let data: PageData;
   $: locale = data.locale as Locale;
   onMount(() => { void initializeBookmarks(); });
@@ -21,7 +22,7 @@
     <BookmarkCollections {locale} />
     {#if !$bookmarkStorageAvailable}<EmptyState title={translate(locale, 'ui.notAvailable')} description={translate(locale, 'ui.offlineNote')} />
     {:else if $bookmarkEntries.length === 0}<EmptyState title={translate(locale, 'bookmarks.emptyTitle')} description={translate(locale, 'bookmarks.emptyBody')} />
-    {:else}<div class="saved-list" aria-live="polite">{#each $bookmarkEntries as entry (entry.id)}<article class="saved-item"><a href={`/${locale}/gita/chapter-${entry.chapter}/verse-${entry.verse}`}><span class="saved-ref">{entry.chapter}:{entry.verse}</span><span class="saved-copy"><strong>{translate(locale, 'ui.chapter')} {entry.chapter} · {getChapter(entry.chapter)?.sanskritTitle}</strong><small>{entry.labels.length ? entry.labels.join(' · ') : translate(locale, 'ui.contentPending')}</small></span></a><button type="button" aria-label={`${translate(locale, 'ui.removeBookmark')} ${entry.chapter}:${entry.verse}`} onclick={() => removeBookmark(entry.id)}><Trash2 size={17} /></button><BookmarkCollectionAssignment {locale} {entry} /></article>{/each}</div>{/if}
+    {:else}<div class="saved-list" aria-live="polite">{#each $bookmarkEntries as entry (entry.id)}<article class="saved-item"><a href={`/${locale}/gita/chapter-${entry.chapter}/verse-${entry.verse}`}><span class="saved-ref">{entry.chapter}:{entry.verse}</span><span class="saved-copy"><strong>{translate(locale, 'ui.chapter')} {entry.chapter} · {getChapter(entry.chapter)?.sanskritTitle}</strong><small>{entry.labels.length ? entry.labels.join(' · ') : translate(locale, 'ui.contentPending')}</small></span></a><button type="button" aria-label={`${translate(locale, 'ui.removeBookmark')} ${entry.chapter}:${entry.verse}`} onclick={() => removeBookmark(entry.id)}><Trash2 size={17} /></button><BookmarkCollectionAssignment {locale} {entry} /><BookmarkLabelEditor {locale} {entry} /></article>{/each}</div>{/if}
   </section>
 </main>
 <style>

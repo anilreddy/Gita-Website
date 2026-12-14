@@ -16,6 +16,20 @@ Phase 2 adds a strict bundle validator, unpublished provenance-aware staging imp
 - Responsive layouts, reduced-motion support, offline application shell, metadata, sitemap, and installable PWA assets.
 - Go HTTP API, PostgreSQL migrations, OpenAPI specification, and Docker Compose scaffolding for content publishing.
 
+## Phase 5 — Daily wisdom and personal learning journey
+
+Phase 5 extends the existing reading experience without introducing mandatory accounts or sending private reading activity to the public API.
+
+- Daily wisdom continues to use the editorially published date selection. The API resolves the calendar day in a fixed **Asia/Kolkata (UTC+05:30)** timezone, including explicit `YYYY-MM-DD` requests; it never substitutes random or unreviewed scripture.
+- Saved verse references, user-created collections, labels, and private verse reflections are stored locally in IndexedDB. The `gita-local` database is upgraded from version 1 to version 2 without discarding existing bookmarks.
+- Chapter completion and the most recently opened chapter/verse references are stored locally in browser storage. The My GITA dashboard brings progress, recent activity, saved references, collections, and reflections together.
+- Five curated chapter-reference learning paths are available in the learning centre. These paths link to chapter metadata and do not invent or display unpublished verse text.
+- My GITA supports a versioned JSON backup and restore flow for bookmarks, collections, notes, chapter progress, and recent references. Users can also delete local personal data from that dashboard. Imported data is schema-checked and constrained to valid Gita chapter/verse references.
+- Personal reading data is not exposed through public API endpoints. No cross-device sync or account requirement is introduced. Local data remains on the current browser unless the user explicitly exports a backup.
+- The existing service worker and offline application shell remain in place; IndexedDB and local browser storage continue to work without a network connection after the app has loaded.
+
+The new client-side tests cover backup payload validation and reading-progress import/validation. Backend tests cover the India-local calendar boundary for daily wisdom.
+
 ## Frontend development
 
 Requires Node.js 20.19+ and npm.

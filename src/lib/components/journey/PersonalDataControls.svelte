@@ -79,7 +79,7 @@
 </script>
 
 <section class="data-controls" aria-labelledby="personal-data-title">
-  <div class="data-heading"><div><p class="eyebrow">{translate(locale, 'nav.settings')}</p><h2 id="personal-data-title">{translate(locale, 'journey.backupHint')}</h2></div></div>
+  <div class="data-heading"><div><p class="eyebrow">{translate(locale, 'nav.settings')}</p><h2 id="personal-data-title">{translate(locale, 'journey.export')}</h2></div></div>
   <p class="privacy-note">{translate(locale, 'journey.backupHint')}</p>
   <div class="data-actions">
     <button type="button" disabled={busy} onclick={exportBackup}><Download size={16} aria-hidden="true" />{translate(locale, 'journey.export')}</button>

@@ -4,7 +4,7 @@ import type { RequestHandler } from './$types';
 // Redirect instead of proxying the bytes through the Worker: the previous
 // proxy returned 502 when its upstream subrequest failed.
 const AUDIO_SOURCE =
-  'https://upload.wikimedia.org/wikipedia/commons/transcoded/0/0f/Carnatic_flute.ogg/Carnatic_flute.ogg.mp3';
+  'https://upload.wikimedia.org/wikipedia/commons/transcoded/4/85/Carnatic_flute.ogg/Carnatic_flute.ogg.mp3';
 
 export const GET: RequestHandler = async () =>
   new Response(null, {

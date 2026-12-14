@@ -15,11 +15,20 @@ test('homepage renders the cinematic GITA experience and all 18 chapter markers'
 test.describe('ambient music player', () => {
   test.use({ serviceWorkers: 'block' });
 
-  test('announces audio failures and retries the same-origin source', async ({ page }) => {
-    let audioRequests = 0;
-    await page.route('**/audio/flute.mp3', async (route) => {
-      audioRequests += 1;
-      await route.fulfill({ status: 502, contentType: 'text/plain', body: 'audio unavailable' });
+  test('announces audio failures and reloads the source when retrying', async ({ page }) => {
+    await page.addInitScript(() => {
+      const testWindow = window as unknown as Window & {
+        __ambientMusicTest: { playCalls: number; loadCalls: number };
+      };
+      testWindow.__ambientMusicTest = { playCalls: 0, loadCalls: 0 };
+
+      HTMLMediaElement.prototype.play = function () {
+        testWindow.__ambientMusicTest.playCalls += 1;
+        return Promise.reject(new Error('simulated playback failure'));
+      };
+      HTMLMediaElement.prototype.load = function () {
+        testWindow.__ambientMusicTest.loadCalls += 1;
+      };
     });
 
     await page.goto('/en');
@@ -31,8 +40,12 @@ test.describe('ambient music player', () => {
     await expect(page.getByRole('link', { name: 'Flute: Bansuri.arvind · CC BY-SA 3.0' })).toBeVisible();
 
     await playButton.click();
-    await expect.poll(() => audioRequests).toBe(2);
-    await expect(errorMessage).toBeVisible();
+    await expect.poll(() =>
+      page.evaluate(() =>
+        (window as unknown as Window & { __ambientMusicTest: { playCalls: number; loadCalls: number } }).__ambientMusicTest
+      )
+    ).toEqual({ playCalls: 2, loadCalls: 1 });
+    await expect(errorMessage).toContainText('Please try again.');
   });
 });
 

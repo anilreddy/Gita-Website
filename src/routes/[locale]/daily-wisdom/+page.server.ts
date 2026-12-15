@@ -12,7 +12,7 @@ function validDate(value: string | null): value is string {
 export const load: PageServerLoad = async ({ fetch, params, platform, url }) => {
   const requestedDate = url.searchParams.get("date");
   const selectedDate = validDate(requestedDate) ? requestedDate : null;
-  let dailyWisdom = null;
+  let dailyWisdom: Awaited<ReturnType<typeof fetchPublishedDailyWisdom>> = null;
   try {
     dailyWisdom = await fetchPublishedDailyWisdom(
       params.locale as Locale,

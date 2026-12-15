@@ -4,7 +4,6 @@
   import { translate } from '$lib/i18n/messages';
   import { localizePath } from '$lib/types/locale';
   import DailyWisdom from '$lib/components/wisdom/DailyWisdom.svelte';
-  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import Seo from '$lib/components/layout/Seo.svelte';
   import PageHero from '$lib/components/layout/PageHero.svelte';
   export let data: PageData;
@@ -25,7 +24,7 @@
       <input id="daily-date" type="date" name="date" value={data.selectedDate ?? ''} />
       <button type="submit">{translate(locale, 'daily.viewDate')}</button>
     </form>
-    <DailyWisdom {locale} selection={data.dailyWisdom} />{#if !data.dailyWisdom}<section class="archive"><div><p class="eyebrow">{translate(locale, 'nav.daily')}</p><h2>{translate(locale, 'nav.daily')}</h2></div><EmptyState title={translate(locale, 'daily.emptyTitle')} description={translate(locale, 'daily.emptyBody')} /></section>{/if}<p class="method-link"><a href={localizePath(locale, '/about')}>{translate(locale, 'ui.sourceMethodology')} ↗</a></p></div>
+    <DailyWisdom {locale} selection={data.dailyWisdom} /><p class="method-link"><a href={localizePath(locale, '/about')}>{translate(locale, 'ui.sourceMethodology')} ↗</a></p></div>
 </main>
 <style>
   .daily-page { min-height:65vh; padding-bottom:5rem; }

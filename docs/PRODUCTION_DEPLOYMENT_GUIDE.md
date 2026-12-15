@@ -4,7 +4,7 @@
 
 This guide targets the repository's Cloudflare Worker frontend, Go API service, and managed PostgreSQL database. It is a runbook for a controlled release, not evidence that a production environment is configured. Do not deploy until the release gate in [`PRODUCTION_READINESS_AUDIT.md`](../PRODUCTION_READINESS_AUDIT.md) is satisfied and an authorized operator approves the release.
 
-**Current audit decision: NOT READY FOR PRODUCTION.** The Phase 7.3 base at `6756a753039b9f298f26072952e012b1d821a146` has a green hosted CI run ([49524463283](https://github.com/anilreddy/Gita-Website/actions/runs/49524463283)); this is CI evidence only. The Cloudflare Workers Builds check is a preview build, not a live deployment. No Cloudflare, DNS, OAuth, database, SMTP, or live deployment settings were inspected or changed by this assessment. Require a new green CI run on the Phase 7.4 PR head before any later release review.
+**Current audit decision: NOT READY FOR PRODUCTION.** The Phase 7.3 base at `6756a753039b9f298f26072952e012b1d821a146` passed hosted CI ([49524463283](https://github.com/anilreddy/Gita-Website/actions/runs/49524463283)). Phase 7.4 PR #46 test/documentation commit `d9820aecfbd26357679ee6b6033742e0506a3618` also passed all six checks ([49531053657](https://github.com/anilreddy/Gita-Website/actions/runs/49531053657)); the Cloudflare Workers Builds result is a preview build, not a live deployment. CI is not production evidence; the PR checks page is authoritative for later head changes. No Cloudflare, DNS, OAuth, database, SMTP, or live deployment settings were inspected or changed by this assessment.
 
 ## Architecture
 

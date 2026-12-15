@@ -38,10 +38,11 @@
   .daily-card { position:relative; overflow:hidden; border:1px solid rgba(215,180,106,.28); border-radius:var(--radius-lg); padding:clamp(1.5rem,4vw,2.5rem); color:#f5efe4; background:linear-gradient(130deg,#111e30,#1c3045); box-shadow:var(--shadow-hero); }
   .daily-card::after { position:absolute; top:-5rem; right:-4rem; width:17rem; height:17rem; border:1px solid rgba(215,180,106,.22); border-radius:50%; content:''; box-shadow:0 0 0 1.4rem rgba(215,180,106,.035),0 0 0 3rem rgba(215,180,106,.025); pointer-events:none; }
   .daily-date { position:relative; z-index:1; display:flex; align-items:center; gap:.5rem; color:var(--color-gold); font-size:.74rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
-  h2 { position:relative; z-index:1; max-width:40rem; margin:1.3rem 0 .75rem; font:500 clamp(1.7rem,3.5vw,2.6rem)/1.16 var(--font-display),Georgia,serif; }
+  h2 { position:relative; z-index:1; max-width:40rem; margin:1.3rem 0 .75rem; font:650 clamp(1.7rem,3.5vw,2.6rem)/1.16 var(--font-display),sans-serif; letter-spacing:-.04em; }
   .daily-card>p:not(.source) { position:relative; z-index:1; max-width:42rem; margin:0; color:rgba(245,239,228,.82); line-height:1.75; }
   .sanskrit { font:400 clamp(1.55rem,3.2vw,2.15rem)/1.8 var(--font-sanskrit),serif; text-align:center; }
-  .translation { position:relative; z-index:1; margin:1.1rem 0 .5rem; color:#fffaf0; font:500 clamp(1.1rem,2.2vw,1.4rem)/1.7 var(--font-display),Georgia,serif; }
+  .translation { position:relative; z-index:1; margin:1.1rem 0 .5rem; color:#fffaf0; font:500 clamp(1.1rem,2.2vw,1.4rem)/1.7 var(--font-display),sans-serif; }
+  .translation:lang(en) { font-family:var(--font-editorial),Georgia,serif; }
   .source { position:relative; z-index:1; margin:.6rem 0 1.6rem; color:#e1d9ca; font-size:.8rem; }
   .source span { color:#f1d998; font-weight:700; }
   .reflection { position:relative; z-index:1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.2rem; margin-top:1.2rem; border-top:1px solid rgba(245,239,228,.16); padding-top:1rem; }

@@ -142,8 +142,8 @@
     border: 0;
     border-radius: 999px;
     padding: 0.65rem 1.05rem;
-    color: #fffaf0;
-    background: var(--color-bronze);
+    color: var(--button-foreground);
+    background: var(--color-gold);
     font-size: 0.86rem;
     font-weight: 700;
     cursor: pointer;
@@ -160,12 +160,12 @@
     line-height: 1.6;
   }
   .feedback.error {
-    color: #8b2929;
-    background: rgba(172, 65, 65, 0.09);
+    color: var(--status-error-ink);
+    background: var(--surface-status-error);
   }
   .feedback.success {
-    color: #286546;
-    background: rgba(53, 126, 84, 0.1);
+    color: var(--status-success-ink);
+    background: var(--surface-status-success);
   }
   .feedback.note {
     color: var(--ink-muted);

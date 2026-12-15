@@ -5,15 +5,15 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { font-family: var(--font-body), sans-serif; }
+:root { font-family: var(--font-body), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 6rem; background: var(--surface-parchment); }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-height) + 1rem); background: var(--surface-parchment); }
 body {
   margin: 0;
   min-width: 320px;
   background: var(--surface-parchment);
   color: var(--ink);
-  font-family: var(--font-body), sans-serif;
+  font-family: var(--font-body), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 1rem;
   line-height: 1.65;
   text-rendering: optimizeLegibility;
@@ -24,31 +24,38 @@ button, a, select { -webkit-tap-highlight-color: transparent; }
 a { color: inherit; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; }
 button { color: inherit; }
 img { display: block; max-width: 100%; }
+input, select, textarea { accent-color: var(--accent); }
 ::selection { color: var(--color-midnight); background: rgba(215, 180, 106, 0.48); }
 :focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 
-html[lang^='te'], html[lang^='te'] body { font-family: var(--font-telugu), sans-serif; }
-html[lang^='hi'], html[lang^='hi'] body { font-family: var(--font-hindi), sans-serif; }
-html[lang^='kn'], html[lang^='kn'] body { font-family: var(--font-kannada), sans-serif; }
-html[lang^='ta'], html[lang^='ta'] body { font-family: var(--font-tamil), sans-serif; }
-html[lang^='ml'], html[lang^='ml'] body { font-family: var(--font-malayalam), sans-serif; }
+html[lang^='te'] { --font-body: var(--font-telugu); --font-display: var(--font-telugu); }
+html[lang^='hi'] { --font-body: var(--font-hindi); --font-display: var(--font-hindi); }
+html[lang^='kn'] { --font-body: var(--font-kannada); --font-display: var(--font-kannada); }
+html[lang^='ta'] { --font-body: var(--font-tamil); --font-display: var(--font-tamil); }
+html[lang^='ml'] { --font-body: var(--font-malayalam); --font-display: var(--font-malayalam); }
 
-.font-display { font-family: var(--font-display), Georgia, serif; }
+.font-display { font-family: var(--font-display), -apple-system, BlinkMacSystemFont, sans-serif; }
+.font-editorial { font-family: var(--font-editorial), Georgia, serif; }
 .font-sanskrit { font-family: var(--font-sanskrit), serif; }
 .text-balance { text-wrap: balance; }
 .text-pretty { text-wrap: pretty; }
 .page-width { width: min(calc(100% - 3rem), var(--content-width)); margin-inline: auto; }
 .reading-width { width: min(calc(100% - 2rem), var(--reading-width)); margin-inline: auto; }
-.page-surface { background: var(--surface-parchment); color: var(--ink); }
+.page-surface { min-height: 65vh; background: var(--surface-parchment); color: var(--ink); }
 .page-section { padding-block: clamp(3.5rem, 7vw, 7rem); }
-.eyebrow { color: var(--color-bronze); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.16em; line-height: 1.4; text-transform: uppercase; }
-.section-heading { max-width: 46rem; margin: 0; font-family: var(--font-display), Georgia, serif; font-size: clamp(1.9rem, 3.2vw, 2.75rem); font-weight: 500; letter-spacing: -0.035em; line-height: 1.14; text-wrap: balance; }
+.eyebrow { color: var(--accent); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; line-height: 1.4; text-transform: uppercase; }
+.section-heading { max-width: 46rem; margin: 0; font-family: var(--font-display), -apple-system, BlinkMacSystemFont, sans-serif; font-size: clamp(1.9rem, 3.2vw, 2.75rem); font-weight: 650; letter-spacing: -0.055em; line-height: 1.1; text-wrap: balance; }
 .section-copy { max-width: 42rem; color: var(--ink-muted); font-size: 1.0625rem; line-height: 1.8; }
 
 @media (max-width: 767px) {
   .page-width { width: min(calc(100% - 2rem), var(--content-width)); }
   .page-section { padding-block: 3.5rem; }
   .section-copy { font-size: 1rem; }
+}
+@media (prefers-contrast: more) {
+  :root { --border: rgba(29, 29, 31, 0.2); --border-strong: rgba(29, 29, 31, 0.38); }
+  :root[data-theme='dark'] { --border: rgba(245, 239, 228, 0.28); --border-strong: rgba(245, 239, 228, 0.48); }
+  :focus-visible { outline-width: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }

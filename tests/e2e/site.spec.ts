@@ -206,6 +206,13 @@ test('mobile navigation is operable by touch and Escape', async ({ page }) => {
     .getByRole('link', { name: 'The Gita', exact: true })
     .click();
   await expect(page).toHaveURL(/\/en\/gita$/);
+  await page.getByRole('button', { name: 'Open navigation menu' }).click();
+  await page
+    .locator('#mobile-navigation')
+    .getByRole('combobox', { name: 'Language' })
+    .selectOption('te');
+  await expect(page).toHaveURL(/\/te\/gita$/);
+  await expect(page.locator('#mobile-navigation')).toHaveCount(0);
 });
 
 test('no horizontal overflow at target browser widths on home, chapter, and reading pages', async ({
@@ -241,8 +248,8 @@ test('dark mode darkens page surfaces and selected theme controls', async ({
   const selectedBackground = await darkChoice.evaluate(
     (element) => getComputedStyle(element).backgroundColor,
   );
-  expect(settingsBackground).toBe('rgb(19, 29, 43)');
-  expect(selectedBackground).toBe('rgb(52, 64, 82)');
+  expect(settingsBackground).toBe('rgb(17, 26, 39)');
+  expect(selectedBackground).toBe('rgb(48, 59, 74)');
 
   await page.goto('/en');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -252,8 +259,8 @@ test('dark mode darkens page surfaces and selected theme controls', async ({
     journey: getComputedStyle(document.querySelector('.journey-section')!)
       .backgroundColor,
   }));
-  expect(homepageSections.chapters).toBe('rgb(32, 45, 62)');
-  expect(homepageSections.journey).toBe('rgb(27, 41, 58)');
+  expect(homepageSections.chapters).toBe('rgb(24, 35, 51)');
+  expect(homepageSections.journey).toBe('rgb(27, 40, 56)');
 });
 
 test('reduced-motion preference removes non-essential hero animation', async ({

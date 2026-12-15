@@ -29,7 +29,7 @@
   path={`/${locale}/wisdom/${topic.slug}`}
 />
 <main id="main-content" class="page-surface topic-page">
-  <div class="page-width breadcrumb">
+  <div class="reading-width breadcrumb">
     <a href={localizePath(locale, "/wisdom")}
       >{translate(locale, "nav.wisdom")}</a
     ><span aria-hidden="true">/</span>
@@ -285,6 +285,7 @@
       serif;
     letter-spacing: -0.055em;
     text-wrap: balance;
+    overflow-wrap: anywhere;
   }
   .lead {
     max-width: 44rem;

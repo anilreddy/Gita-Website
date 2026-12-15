@@ -14,6 +14,7 @@
 <main id="main-content" class="page-surface about-page">
   <PageHero
     className="about-hero"
+    width="reading"
     eyebrow={`GITA · ${translate(locale, 'nav.about')}`}
     title={translate(locale, 'about.title')}
     description={translate(locale, 'about.body')}

@@ -2,6 +2,28 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const targetWidths = [320, 360, 390, 430, 768, 1024, 1280, 1440];
+const localizedAlignmentWidths = [320, 390, 768, 1440];
+const localizedLocales = ['en', 'te', 'hi', 'kn', 'ta', 'ml'];
+const localizedLayoutRoutes = [
+  { path: '/wisdom', top: '.page-hero__inner', content: '.category-list' },
+  {
+    path: '/wisdom/category/emotions-and-resilience',
+    top: '.breadcrumb',
+    content: '.category-article',
+  },
+  {
+    path: '/wisdom/purpose-of-life',
+    top: '.breadcrumb',
+    content: '.topic-article',
+  },
+  {
+    path: '/daily-wisdom',
+    top: '.page-hero__inner',
+    content: '.daily-content',
+  },
+  { path: '/about', top: '.page-hero__inner', content: '.about-content' },
+  { path: '/settings', top: '.page-hero__inner', content: '.settings-content' },
+] as const;
 
 test('homepage renders the cinematic GITA experience and all 18 chapter markers', async ({
   page,
@@ -133,6 +155,9 @@ test('community page sections align on desktop and remain usable on mobile', asy
           element.getBoundingClientRect();
         return { left, right, top, bottom, width };
       };
+      const ambientMusic = document.querySelector('.ambient-music');
+      if (!ambientMusic) throw new Error('Missing ambient music control');
+      const ambientStyle = getComputedStyle(ambientMusic);
 
       return {
         viewportWidth: window.innerWidth,
@@ -148,6 +173,7 @@ test('community page sections align on desktop and remain usable on mobile', asy
         verseInput: rect('.reference-form label:nth-child(2) input'),
         compareButton: rect('.reference-form .button'),
         ambientMusic: rect('.ambient-music'),
+        ambientPosition: ambientStyle.position,
       };
     });
   const overlaps = (
@@ -163,6 +189,9 @@ test('community page sections align on desktop and remain usable on mobile', asy
   await page.goto('/en/community');
   const desktop = await readLayout();
   expect(desktop.scrollWidth).toBe(desktop.viewportWidth);
+  expect(desktop.ambientPosition).toBe('absolute');
+  expect(desktop.ambientMusic.top).toBeGreaterThan(0);
+  expect(desktop.ambientMusic.top).toBeLessThan(120);
   for (const section of [
     desktop.notice,
     desktop.compare,
@@ -190,6 +219,9 @@ test('community page sections align on desktop and remain usable on mobile', asy
   await page.setViewportSize({ width: 390, height: 844 });
   const mobile = await readLayout();
   expect(mobile.scrollWidth).toBe(mobile.viewportWidth);
+  expect(mobile.ambientPosition).toBe('absolute');
+  expect(mobile.ambientMusic.top).toBeGreaterThan(0);
+  expect(mobile.ambientMusic.top).toBeLessThan(120);
   for (const section of [mobile.notice, mobile.compare, mobile.contribution]) {
     expect(Math.abs(section.left - mobile.content.left)).toBeLessThanOrEqual(1);
     expect(Math.abs(section.right - mobile.content.right)).toBeLessThanOrEqual(
@@ -329,6 +361,129 @@ test('mobile navigation is operable by touch and Escape', async ({ page }) => {
     .selectOption('te');
   await expect(page).toHaveURL(/\/te\/gita$/);
   await expect(page.locator('#mobile-navigation')).toHaveCount(0);
+});
+
+test('localized wisdom, daily wisdom, about, and settings pages stay aligned at responsive widths', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  for (const locale of localizedLocales) {
+    for (const route of localizedLayoutRoutes) {
+      const path = `/${locale}${route.path}`;
+      const response = await page.goto(path, { waitUntil: 'domcontentloaded' });
+      expect(response?.status(), `${path} should load successfully`).toBe(200);
+      await expect(page.locator('main')).toBeVisible();
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+      });
+
+      for (const width of localizedAlignmentWidths) {
+        await page.setViewportSize({ width, height: 900 });
+        const layout = await page.evaluate(
+          ({ topSelector, contentSelector }) => {
+            const readBox = (selector: string) => {
+              const element = document.querySelector(selector);
+              if (!element) throw new Error(`Missing layout element: ${selector}`);
+              const { left, right } = element.getBoundingClientRect();
+              return { left, right };
+            };
+            const overlapsAudio = (selector: string) => {
+              const target = document.querySelector(selector);
+              const audio = document.querySelector('.ambient-music');
+              if (!target || !audio) return false;
+              const audioBounds = audio.getBoundingClientRect();
+              const range = document.createRange();
+              range.selectNodeContents(target);
+              return [...range.getClientRects()].some(
+                (bounds) =>
+                  bounds.left < audioBounds.right &&
+                  bounds.right > audioBounds.left &&
+                  bounds.top < audioBounds.bottom &&
+                  bounds.bottom > audioBounds.top,
+              );
+            };
+            const archive = document.querySelector('.archive-filter');
+            const archiveBounds = archive?.getBoundingClientRect();
+            const dateBounds = archive
+              ?.querySelector('input')
+              ?.getBoundingClientRect();
+            const buttonBounds = archive
+              ?.querySelector('button')
+              ?.getBoundingClientRect();
+            const audioElement = document.querySelector('.ambient-music');
+            const audioStyle = audioElement
+              ? getComputedStyle(audioElement)
+              : null;
+
+            return {
+              viewportWidth: window.innerWidth,
+              scrollWidth: document.documentElement.scrollWidth,
+              top: readBox(topSelector),
+              content: readBox(contentSelector),
+              heroAudioOverlap: overlapsAudio('.page-hero__eyebrow'),
+              breadcrumbAudioOverlap: overlapsAudio('.breadcrumb'),
+              audioPosition: audioStyle?.position ?? null,
+              audioBottomGap: audioElement
+                ? window.innerHeight -
+                  audioElement.getBoundingClientRect().bottom
+                : Number.NaN,
+              archiveFilterFits:
+                !archive ||
+                Boolean(
+                  archiveBounds &&
+                    dateBounds &&
+                    buttonBounds &&
+                    dateBounds.left >= archiveBounds.left &&
+                    dateBounds.right <= archiveBounds.right &&
+                    buttonBounds.left >= archiveBounds.left &&
+                    buttonBounds.right <= archiveBounds.right &&
+                    dateBounds.right <= buttonBounds.left,
+                ),
+            };
+          },
+          { topSelector: route.top, contentSelector: route.content },
+        );
+        const description = `${path} at ${width}px`;
+
+        expect(layout.scrollWidth, `${description} should not overflow`).toBe(
+          layout.viewportWidth,
+        );
+        expect(
+          layout.audioPosition,
+          `${description} should keep music fixed to the viewport`,
+        ).toBe('fixed');
+        expect(
+          layout.audioBottomGap,
+          `${description} music should retain its viewport-bottom offset`,
+        ).toBeGreaterThan(0);
+        expect(layout.audioBottomGap).toBeLessThanOrEqual(32);
+        expect(
+          Math.abs(layout.top.left - layout.content.left),
+          `${description} should align its leading edges`,
+        ).toBeLessThanOrEqual(1);
+        expect(
+          Math.abs(layout.top.right - layout.content.right),
+          `${description} should align its trailing edges`,
+        ).toBeLessThanOrEqual(1);
+        expect(
+          layout.heroAudioOverlap,
+          `${description} hero eyebrow should clear the audio control`,
+        ).toBe(false);
+        expect(
+          layout.breadcrumbAudioOverlap,
+          `${description} breadcrumb should clear the audio control`,
+        ).toBe(false);
+        if (route.path === '/daily-wisdom') {
+          expect(
+            layout.archiveFilterFits,
+            `${description} archive controls should fit without overlapping`,
+          ).toBe(true);
+        }
+      }
+    }
+  }
 });
 
 test('no horizontal overflow at target browser widths across key routes', async ({

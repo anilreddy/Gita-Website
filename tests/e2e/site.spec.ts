@@ -436,6 +436,9 @@ test('localized wisdom, daily wisdom, about, and settings pages stay aligned at 
                     width: Math.round(bounds.width),
                     scrollWidth: element.scrollWidth,
                     style: element.getAttribute('style'),
+                    text: (element.textContent ?? '').trim().slice(0, 80),
+                    href: element instanceof HTMLAnchorElement ? element.href : '',
+                    parent: element.parentElement?.outerHTML.slice(0, 700) ?? '',
                   };
                 })
                 .filter((element) => element.right > window.innerWidth + 1 || element.left < -1)
@@ -521,6 +524,8 @@ test('daily wisdom safely handles unavailable content without browser or CSP err
       const target = violation.target instanceof HTMLElement
         ? violation.target.outerHTML.slice(0, 500)
         : String(violation.target);
+      const inlineStyles = [...document.querySelectorAll<HTMLElement>('[style]')]
+        .map((element) => element.outerHTML.slice(0, 400));
       const list = (window as Window & { __cspViolations?: string[] }).__cspViolations ?? [];
       list.push(JSON.stringify({
         directive: violation.violatedDirective,
@@ -529,6 +534,7 @@ test('daily wisdom safely handles unavailable content without browser or CSP err
         lineNumber: violation.lineNumber,
         sample: violation.sample,
         target,
+        inlineStyles,
       }));
       (window as Window & { __cspViolations?: string[] }).__cspViolations = list;
     });
@@ -546,8 +552,8 @@ test('daily wisdom safely handles unavailable content without browser or CSP err
   );
   policyViolations.push(...violations);
   expect(pageErrors).toEqual([]);
-  expect(consoleErrors).toEqual([]);
   expect(policyViolations).toEqual([]);
+  expect(consoleErrors).toEqual([]);
 });
 
 test('no horizontal overflow at target browser widths across key routes', async ({

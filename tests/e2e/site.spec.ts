@@ -77,6 +77,7 @@ test('language switching retains the chapter and verse reference without an Engl
   page,
 }) => {
   await page.goto('/en/gita/chapter-2/verse-47');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', /^(light|dark)$/);
   await page.getByRole('combobox', { name: 'Language' }).selectOption('te');
   await expect(page).toHaveURL(/\/te\/gita\/chapter-2\/verse-47$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'te');
@@ -158,8 +159,29 @@ test('chapter exploration and localized navigation work', async ({ page }) => {
   await expect(page.locator('.verse-card--compact')).toHaveCount(72);
 });
 
-test('reference search handles valid and empty queries', async ({ page }) => {
+test('reference search handles valid and empty queries', async ({ page, browser }) => {
   await page.goto('/en/search');
+  const heroInner = await page.locator('.search-hero .page-hero__inner').boundingBox();
+  const searchForm = await page.locator('.search-hero .search-form').boundingBox();
+  const resultsSection = await page.locator('.search-results-section').boundingBox();
+  expect(heroInner?.x).toBeLessThan(100);
+  expect(searchForm?.width).toBeGreaterThan(600);
+  expect(resultsSection?.x).toBeLessThan(100);
+
+  const mobileContext = await browser.newContext({
+    serviceWorkers: 'block',
+    viewport: { width: 320, height: 844 },
+  });
+  try {
+    const mobilePage = await mobileContext.newPage();
+    await mobilePage.goto('/en/search', { waitUntil: 'domcontentloaded' });
+    const mobileForm = await mobilePage.locator('.search-hero .search-form').boundingBox();
+    expect(mobileForm).not.toBeNull();
+    expect(mobileForm!.x + mobileForm!.width).toBeLessThanOrEqual(320);
+  } finally {
+    await mobileContext.close();
+  }
+
   const search = page.getByRole('searchbox', {
     name: 'Search a reference, chapter, or topic',
   });
@@ -216,17 +238,26 @@ test('mobile navigation is operable by touch and Escape', async ({ page }) => {
 });
 
 test('no horizontal overflow at target browser widths on home, chapter, and reading pages', async ({
-  page,
+  browser,
 }) => {
   const routes = ['/en', '/te/gita', '/hi/gita/chapter-2/verse-47'];
-  for (const route of routes) {
-    await page.goto(route);
-    for (const width of targetWidths) {
-      await page.setViewportSize({ width, height: 900 });
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth > window.innerWidth,
-      );
-      expect(overflow, `${route} overflows at ${width}px`).toBe(false);
+  for (const width of targetWidths) {
+    const context = await browser.newContext({
+      serviceWorkers: 'block',
+      viewport: { width, height: 900 },
+    });
+    try {
+      const page = await context.newPage();
+      for (const route of routes) {
+        await page.goto(route, { waitUntil: 'domcontentloaded' });
+        await page.locator('main').waitFor({ state: 'visible' });
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > window.innerWidth,
+        );
+        expect(overflow, `${route} overflows at ${width}px`).toBe(false);
+      }
+    } finally {
+      await context.close();
     }
   }
 });

@@ -16,6 +16,7 @@
 <style>
   .search-form {
     display: flex;
+    min-width: 0;
     min-height: 3.9rem;
     align-items: center;
     gap: 0.65rem;

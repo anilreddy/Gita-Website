@@ -54,8 +54,7 @@ function isValidDailyWisdomSelection(
     value.reference.verse >= 1 &&
     value.reference.verse <= 100 &&
     typeof value.sanskrit === "string" &&
-    typeof value.transliteration === "string" || value.transliteration === null
-  ) &&
+    (typeof value.transliteration === "string" || value.transliteration === null) &&
     typeof value.translation === "string" &&
     typeof value.source === "string" &&
     typeof value.explanation === "string" &&

@@ -413,7 +413,7 @@ func (p *Postgres) ModerateCommunitySuggestion(ctx context.Context, identity con
 		SET status = $2::translation_suggestion_status,
 			moderated_by_editorial_user_id = $3::uuid, decision_note = $4
 		WHERE suggestion_id = $1::uuid AND status IN ('pending', 'in_review')
-		RETURNING suggestion_id::text, base_content_id::text, chapter_number, verse_number,
+		RETURNING suggestion_id::text, COALESCE(base_content_id::text, ''), chapter_number, verse_number,
 			language_code, suggested_text, rationale, status::text, decision_note, created_at, updated_at`,
 		suggestionID, string(input.Decision), identity.ID, input.Note).Scan(
 		&suggestion.ID, &suggestion.BaseContentID, &suggestion.Chapter, &suggestion.Verse,

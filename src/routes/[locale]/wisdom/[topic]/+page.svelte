@@ -44,11 +44,11 @@
   </div>
   <article class="reading-width topic-article">
     <p class="eyebrow">
-      {translate(locale, "nav.wisdom")} · {translate(locale, "ui.available")}
+      {translate(locale, "nav.wisdom")} · {topic.contentStatus === "provisional" ? "PROVISIONAL · AI-ASSISTED DRAFT" : translate(locale, "ui.available")}
     </p>
     <span class="topic-symbol" aria-hidden="true">✺</span>
     <h1 lang={topic.titleLanguage ?? locale}>{title}</h1>
-    {#if topic.contentPublished && topic.summary}
+    {#if (topic.contentPublished || topic.contentStatus === "provisional") && topic.summary}
       <p class="lead" lang={locale}>{topic.summary}</p>
       {#if topic.interpretationType}<p class="interpretation-label">
           {translate(locale, "ui.explanation")}:
@@ -60,6 +60,7 @@
       >
         <p lang={locale}>{topic.body}</p>
       </section>
+      {#if topic.reflection}<aside class="safety-note" lang={locale}><strong>For reflection</strong><p>{topic.reflection}</p></aside>{/if}
       {#if topic.safetyNote}<aside class="safety-note" lang={locale}>
           <p>{topic.safetyNote}</p>
         </aside>{/if}

@@ -425,6 +425,21 @@ test('localized wisdom, daily wisdom, about, and settings pages stay aligned at 
             return {
               viewportWidth: window.innerWidth,
               scrollWidth: document.documentElement.scrollWidth,
+              overflowingElements: [...document.querySelectorAll('body *')]
+                .map((element) => {
+                  const bounds = element.getBoundingClientRect();
+                  return {
+                    tag: element.tagName.toLowerCase(),
+                    className: typeof element.className === 'string' ? element.className : '',
+                    left: Math.round(bounds.left),
+                    right: Math.round(bounds.right),
+                    width: Math.round(bounds.width),
+                    scrollWidth: element.scrollWidth,
+                    style: element.getAttribute('style'),
+                  };
+                })
+                .filter((element) => element.right > window.innerWidth + 1 || element.left < -1)
+                .slice(0, 12),
               top: readBox(topSelector),
               content: readBox(contentSelector),
               heroAudioOverlap: overlapsAudio('.page-hero__eyebrow'),
@@ -452,9 +467,10 @@ test('localized wisdom, daily wisdom, about, and settings pages stay aligned at 
         );
         const description = `${path} at ${width}px`;
 
-        expect(layout.scrollWidth, `${description} should not overflow`).toBe(
-          layout.viewportWidth,
-        );
+        expect(
+          layout.scrollWidth,
+          `${description} should not overflow: ${JSON.stringify(layout.overflowingElements)}`,
+        ).toBe(layout.viewportWidth);
         expect(
           layout.audioPosition,
           `${description} should keep music fixed to the viewport`,
@@ -502,8 +518,18 @@ test('daily wisdom safely handles unavailable content without browser or CSP err
   await page.addInitScript(() => {
     window.addEventListener('securitypolicyviolation', (event) => {
       const violation = event as SecurityPolicyViolationEvent;
+      const target = violation.target instanceof HTMLElement
+        ? violation.target.outerHTML.slice(0, 500)
+        : String(violation.target);
       const list = (window as Window & { __cspViolations?: string[] }).__cspViolations ?? [];
-      list.push(`${violation.violatedDirective}: ${violation.blockedURI}`);
+      list.push(JSON.stringify({
+        directive: violation.violatedDirective,
+        blockedURI: violation.blockedURI,
+        sourceFile: violation.sourceFile,
+        lineNumber: violation.lineNumber,
+        sample: violation.sample,
+        target,
+      }));
       (window as Window & { __cspViolations?: string[] }).__cspViolations = list;
     });
   });

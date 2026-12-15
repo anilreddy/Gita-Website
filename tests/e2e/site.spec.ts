@@ -121,6 +121,100 @@ test('community comparison is discoverable and localized without exposing unpubl
   ).toBeVisible();
 });
 
+test('community page sections align on desktop and remain usable on mobile', async ({
+  page,
+}) => {
+  const readLayout = () =>
+    page.evaluate(() => {
+      const rect = (selector: string) => {
+        const element = document.querySelector(selector);
+        if (!element) throw new Error(`Missing layout element: ${selector}`);
+        const { left, right, top, bottom, width } =
+          element.getBoundingClientRect();
+        return { left, right, top, bottom, width };
+      };
+
+      return {
+        viewportWidth: window.innerWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+        content: rect('.community-content'),
+        notice: rect('.notice-bar'),
+        compare: rect('.compare-panel'),
+        contribution: rect('.contribution-grid'),
+        account: rect('.account-panel'),
+        suggestions: rect('.suggestions-panel'),
+        form: rect('.reference-form'),
+        chapterInput: rect('.reference-form label:nth-child(1) input'),
+        verseInput: rect('.reference-form label:nth-child(2) input'),
+        compareButton: rect('.reference-form .button'),
+        ambientMusic: rect('.ambient-music'),
+      };
+    });
+  const overlaps = (
+    first: { left: number; right: number; top: number; bottom: number },
+    second: { left: number; right: number; top: number; bottom: number },
+  ) =>
+    first.left < second.right &&
+    first.right > second.left &&
+    first.top < second.bottom &&
+    first.bottom > second.top;
+
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/en/community');
+  const desktop = await readLayout();
+  expect(desktop.scrollWidth).toBe(desktop.viewportWidth);
+  for (const section of [
+    desktop.notice,
+    desktop.compare,
+    desktop.contribution,
+  ]) {
+    expect(Math.abs(section.left - desktop.content.left)).toBeLessThanOrEqual(
+      1,
+    );
+    expect(Math.abs(section.right - desktop.content.right)).toBeLessThanOrEqual(
+      1,
+    );
+  }
+  expect(
+    Math.abs(desktop.account.top - desktop.suggestions.top),
+  ).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(desktop.account.bottom - desktop.suggestions.bottom),
+  ).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(desktop.account.width - desktop.suggestions.width),
+  ).toBeLessThanOrEqual(1);
+  expect(desktop.suggestions.left).toBeGreaterThan(desktop.account.right);
+  expect(overlaps(desktop.ambientMusic, desktop.content)).toBe(false);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobile = await readLayout();
+  expect(mobile.scrollWidth).toBe(mobile.viewportWidth);
+  for (const section of [mobile.notice, mobile.compare, mobile.contribution]) {
+    expect(Math.abs(section.left - mobile.content.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(section.right - mobile.content.right)).toBeLessThanOrEqual(
+      1,
+    );
+  }
+  expect(
+    Math.abs(mobile.account.left - mobile.suggestions.left),
+  ).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(mobile.account.width - mobile.suggestions.width),
+  ).toBeLessThanOrEqual(1);
+  expect(mobile.suggestions.top).toBeGreaterThan(mobile.account.bottom);
+  expect(
+    Math.abs(mobile.chapterInput.top - mobile.verseInput.top),
+  ).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(mobile.compareButton.left - mobile.form.left),
+  ).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(mobile.compareButton.right - mobile.form.right),
+  ).toBeLessThanOrEqual(1);
+  expect(mobile.compareButton.top).toBeGreaterThan(mobile.chapterInput.bottom);
+  expect(overlaps(mobile.ambientMusic, mobile.content)).toBe(false);
+});
 
 test('provisional verse corrections open the localized community contribution flow', async ({ page }) => {
   await page.goto('/te/gita/chapter-2/verse-47');
@@ -237,10 +331,15 @@ test('mobile navigation is operable by touch and Escape', async ({ page }) => {
   await expect(page.locator('#mobile-navigation')).toHaveCount(0);
 });
 
-test('no horizontal overflow at target browser widths on home, chapter, and reading pages', async ({
+test('no horizontal overflow at target browser widths across key routes', async ({
   browser,
 }) => {
-  const routes = ['/en', '/te/gita', '/hi/gita/chapter-2/verse-47'];
+  const routes = [
+    '/en',
+    '/te/gita',
+    '/en/community',
+    '/hi/gita/chapter-2/verse-47',
+  ];
   for (const width of targetWidths) {
     const context = await browser.newContext({
       serviceWorkers: 'block',

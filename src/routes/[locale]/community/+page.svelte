@@ -388,7 +388,7 @@
     description={communityText(locale, 'intro')}
   />
 
-  <PageContainer>
+  <PageContainer className="community-content">
     <div class="notice-bar">
       <span aria-hidden="true">✦</span>
       <p>{communityText(locale, 'sourceRights')}</p>
@@ -798,10 +798,21 @@
     min-height: 70vh;
     padding-bottom: 5rem;
   }
+  :global(.community-content) {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: 1.25rem;
+  }
+  :global(body .community-page ~ .ambient-music) {
+    position: absolute;
+    top: calc(var(--header-height) + 1rem);
+    bottom: auto;
+  }
   .notice-bar {
     display: flex;
+    align-items: flex-start;
     gap: 0.8rem;
-    margin: 0 0 1.4rem;
+    margin: 0;
     border: 1px solid var(--border);
     border-radius: 1rem;
     padding: 0.9rem 1rem;
@@ -809,7 +820,10 @@
     background: var(--surface-highlight);
   }
   .notice-bar span {
+    flex: 0 0 auto;
+    margin-top: 0.08rem;
     color: var(--color-bronze);
+    line-height: 1.65;
   }
   .notice-bar p {
     margin: 0;
@@ -851,10 +865,15 @@
     white-space: nowrap;
   }
   .reference-form {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(7rem, 8rem)) max-content;
     align-items: end;
+    justify-content: start;
     gap: 0.8rem;
     margin: 1.4rem 0 0;
+  }
+  .reference-form label {
+    min-width: 0;
   }
   label {
     display: grid;
@@ -875,7 +894,7 @@
     background: var(--surface-parchment);
   }
   input[type='number'] {
-    max-width: 7rem;
+    max-width: none;
   }
   textarea {
     min-height: 7rem;
@@ -1111,10 +1130,15 @@
   }
   .contribution-grid {
     display: grid;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    align-items: start;
-    gap: 1rem;
-    margin-top: 1.2rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 1.25rem;
+  }
+  .account-panel,
+  .suggestions-panel {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
   }
   .account-heading {
     align-items: center;
@@ -1227,7 +1251,7 @@
     color: var(--status-error-ink);
   }
   .suggestion-form-panel {
-    margin-top: 1rem;
+    min-width: 0;
   }
   .base-translation {
     margin-top: 0.9rem;
@@ -1254,7 +1278,7 @@
     justify-self: start;
   }
   .page-feedback {
-    margin-top: 1rem;
+    margin: 0;
   }
   @media (max-width: 850px) {
     .contribution-grid {
@@ -1263,14 +1287,12 @@
   }
   @media (max-width: 560px) {
     .reference-form {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: stretch;
-      flex-wrap: wrap;
-    }
-    .reference-form label {
-      flex: 1;
-      min-width: 6.5rem;
+      gap: 0.75rem;
     }
     .reference-form .button {
+      grid-column: 1 / -1;
       width: 100%;
     }
     .panel-heading {

@@ -134,19 +134,60 @@ async function requestBatch(task) {
       await new Promise((resolve) => setTimeout(resolve, Math.min(60000, 1500 * (2 ** (attempt - 1)))));
       continue;
     }
-    if (response.status === 429 || response.status >= 500) {
+    const body = await response.json().catch(() => ({}));
+    if (response.status === 429) {
+      const apiError = body?.error ?? {};
+      const code = apiError.code ?? apiError.type ?? 'unknown_429';
+      const message = apiError.message ?? 'The API did not provide an error message.';
+      const requestId = response.headers.get('x-request-id') ?? 'not provided';
+
+      // Quota/billing failures do not recover by retrying. Stop immediately with
+      // an actionable message instead of waiting through exponential backoff.
+      if (code === 'insufficient_quota' || code === 'billing_hard_limit_reached') {
+        throw new Error(
+          'OpenAI API quota/billing limit reached (' + code + '). Check API billing, credits, and project usage limits. ' +
+          'Request ID: ' + requestId + '. API message: ' + message
+        );
+      }
+
+      // Rate limits can recover. Honor both standard and OpenAI millisecond
+      // retry headers, then fall back to bounded exponential backoff.
+      const retryAfterSeconds = Number(response.headers.get('retry-after'));
+      const retryAfterMs = Number(response.headers.get('retry-after-ms'));
+      const delay = Number.isFinite(retryAfterMs) && retryAfterMs > 0
+        ? Math.min(120000, retryAfterMs)
+        : Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+          ? Math.min(120000, retryAfterSeconds * 1000)
+          : Math.min(120000, 3000 * (2 ** (attempt - 1)));
+      if (attempt === 6) {
+        throw new Error(
+          'OpenAI API rate limit persisted after ' + attempt + ' attempts (' + code + '). ' +
+          'Reduce concurrency/batch size or check your project rate limits. Request ID: ' +
+          requestId + '. API message: ' + message
+        );
+      }
+      process.stderr.write(
+        'OpenAI rate limit for ' + task.languageCode + ' batch; retrying in ' +
+        Math.ceil(delay / 1000) + 's (attempt ' + attempt + '/6, code: ' + code + ').\\n'
+      );
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      continue;
+    }
+    if (response.status >= 500) {
+      if (attempt === 6) {
+        throw new Error('Translation API returned HTTP ' + response.status + ' after ' + attempt + ' attempts.');
+      }
       const retryAfter = Number(response.headers.get('retry-after'));
-      if (attempt === 6) throw new Error('Translation API returned HTTP ' + response.status + ' after retries.');
       const delay = Number.isFinite(retryAfter) && retryAfter > 0
         ? Math.min(60000, retryAfter * 1000)
         : Math.min(60000, 2000 * (2 ** (attempt - 1)));
       await new Promise((resolve) => setTimeout(resolve, delay));
       continue;
     }
-    const body = await response.json().catch(() => ({}));
     if (!response.ok) {
       const message = body?.error?.message ?? 'HTTP ' + response.status;
-      throw new Error('Translation API request failed: ' + message);
+      const requestId = response.headers.get('x-request-id') ?? 'not provided';
+      throw new Error('Translation API request failed: ' + message + ' (request ID: ' + requestId + ').');
     }
     const choice = body?.choices?.[0];
     if (choice?.finish_reason !== 'stop') {

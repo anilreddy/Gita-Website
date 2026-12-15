@@ -10,10 +10,11 @@ User approval to proceed authorizes this project to prepare the draft content. I
 
 Before running the workflow, configure:
 
-- Repository secret `OPENAI_API_KEY`: an API key for the translation-generation project. Never paste this key into chat, source files, workflow inputs, or logs.
-- Repository variable `GITA_TRANSLATION_MODEL`: an API model identifier enabled for the configured API project and supporting Chat Completions Structured Outputs.
+- Repository secret `GEMINI_API_KEY` (preferred) or `OPENAI_API_KEY` (legacy name): a Gemini API key from Google AI Studio. The workflow maps this secret to the request client's key variable. Never paste the key into chat, source files, workflow inputs, or logs.
+- Repository variable `GITA_TRANSLATION_MODEL`: a Gemini model identifier enabled for your Gemini API project. For example, Google's OpenAI-compatibility guide currently demonstrates `gemini-4-hydrogen`.
+- The workflow routes requests to `https://generativelanguage.googleapis.com/v1beta/openai`; do not point a Gemini key at the default OpenAI endpoint.
 
-The workflow uses the OpenAI Chat Completions API with a strict JSON Schema response format. See the [Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=chat) and [Chat Completions API reference](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create).
+The generator uses Google's OpenAI-compatible Chat Completions endpoint with a strict JSON Schema response format. See Google's [OpenAI compatibility guide](https://ai.google.dev/gemini-api/docs/openai) and [structured outputs guide](https://ai.google.dev/gemini-api/docs/structured-output).
 
 ## Run
 

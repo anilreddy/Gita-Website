@@ -28,7 +28,7 @@ EXECUTE FUNCTION validate_community_translation_suggestion();
 -- A provisional target is a canonical verse reference in one of the three
 -- draft languages. No caller-supplied content ID or source-rights approval is
 -- accepted for this path. The reference itself must exist in the canonical
--- verse revision registry; the application separately checks the draft bundle.
+-- verse revision registry; the application only accepts the three locales currently backed by the provisional bundle.
 CREATE FUNCTION validate_community_provisional_suggestion() RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = pg_catalog, public, pg_temp
@@ -69,3 +69,13 @@ WHEN (NEW.base_content_id IS NULL)
 EXECUTE FUNCTION validate_community_provisional_suggestion();
 
 REVOKE ALL ON FUNCTION validate_community_provisional_suggestion() FROM PUBLIC;
+
+-- The application needs read-only access to the canonical reference registry
+-- for the same server-side target validation performed before insertion.
+DO $
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'gita_app') THEN
+    GRANT SELECT ON scripture_verse_revisions TO gita_app;
+  END IF;
+END;
+$;

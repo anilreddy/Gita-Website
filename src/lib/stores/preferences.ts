@@ -25,8 +25,9 @@ function applyTheme(theme: ThemePreference): void {
 
 function applyScale(scale: ReaderScale): void {
   if (!browser) return;
-  const values: Record<ReaderScale, string> = { small: '0.92', medium: '1', large: '1.14' };
-  document.documentElement.style.setProperty('--reader-scale', values[scale]);
+  // Use a data attribute instead of mutating an inline style so strict CSP
+  // style-src rules do not block the reader preference.
+  document.documentElement.dataset.readerScale = scale;
 }
 
 export function initializePreferences(): void {

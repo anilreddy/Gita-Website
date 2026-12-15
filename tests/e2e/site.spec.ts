@@ -110,13 +110,13 @@ test('community comparison is discoverable and localized without exposing unpubl
   );
   await expect(page.getByText('శ్లోకాన్ని పోల్చండి', { exact: true })).toBeVisible();
   await expect(
-    page.getByText(/ప్రచురించిన, హక్కులు పరిశీలించిన అనువాదాలే ఇక్కడ కనిపిస్తాయి/),
+    page.getByText(/ప్రచురిత పోలికల్లో హక్కులు పరిశీలించిన సంచికలే ఉంటాయి/),
   ).toBeVisible();
   await expect(
     page.getByRole('link', { name: 'సముదాయం', exact: true }).first(),
   ).toHaveAttribute('href', '/te/community');
   await expect(
-    page.getByText(/పెండింగ్ లేదా తిరస్కరించిన మూలపాఠం ప్రజా పోలికలో కనిపించదు/),
+    page.getByText(/తాత్కాలిక AI ముసాయిదాలను వేరుగా గుర్తిస్తాం/),
   ).toBeVisible();
 });
 

@@ -6,6 +6,11 @@ const localizedAlignmentWidths = [320, 390, 768, 1440];
 const localizedLocales = ['en', 'te', 'hi', 'kn', 'ta', 'ml'];
 const localizedLayoutRoutes = [
   { path: '/wisdom', top: '.page-hero__inner', content: '.category-list' },
+  { path: '/gita', top: '.page-hero__inner', content: '.explorer-content' },
+  { path: '/learn', top: '.page-hero__inner', content: '.learning-layout' },
+  { path: '/bookmarks', top: '.page-hero__inner', content: '.bookmarks-content' },
+  { path: '/my-gita', top: '.page-hero__inner', content: '.journey-layout' },
+  { path: '/search', top: '.page-hero__inner', content: '.search-results-section' },
   {
     path: '/wisdom/category/emotions-and-resilience',
     top: '.breadcrumb',
@@ -484,6 +489,39 @@ test('localized wisdom, daily wisdom, about, and settings pages stay aligned at 
       }
     }
   }
+});
+
+test('daily wisdom safely handles unavailable content without browser or CSP errors', async ({ page }) => {
+  const pageErrors: string[] = [];
+  const consoleErrors: string[] = [];
+  const policyViolations: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message.text());
+  });
+  await page.addInitScript(() => {
+    window.addEventListener('securitypolicyviolation', (event) => {
+      const violation = event as SecurityPolicyViolationEvent;
+      const list = (window as Window & { __cspViolations?: string[] }).__cspViolations ?? [];
+      list.push(`${violation.violatedDirective}: ${violation.blockedURI}`);
+      (window as Window & { __cspViolations?: string[] }).__cspViolations = list;
+    });
+  });
+
+  for (const route of ['/en/daily-wisdom', '/en/daily-wisdom?date=not-a-date', '/te/daily-wisdom']) {
+    const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
+    expect(response?.status(), `${route} should render`).toBe(200);
+    await expect(page.locator('main')).toBeVisible();
+    await expect(page.locator('.daily-card')).toBeVisible();
+  }
+
+  const violations = await page.evaluate(
+    () => (window as Window & { __cspViolations?: string[] }).__cspViolations ?? [],
+  );
+  policyViolations.push(...violations);
+  expect(pageErrors).toEqual([]);
+  expect(consoleErrors).toEqual([]);
+  expect(policyViolations).toEqual([]);
 });
 
 test('no horizontal overflow at target browser widths across key routes', async ({

@@ -546,7 +546,9 @@
           </div>
         {/if}
       {:else if !notPublic && !comparisonError}
-        <p class="empty-state">{communityText(locale, 'compareHint')}</p>
+        <p class="empty-state comparison-guidance">
+          {communityText(locale, 'compareHint')}
+        </p>
       {/if}
     </section>
 
@@ -800,16 +802,18 @@
   }
   :global(.community-content) {
     display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
     padding-top: 1.25rem;
   }
-  :global(body .community-page ~ .ambient-music) {
-    position: absolute;
-    top: calc(var(--header-height) + 1rem);
-    bottom: auto;
+  :global(body .community-page .community-hero.page-hero h1),
+  :global(body .community-page .community-hero.page-hero .page-hero__eyebrow) {
+    overflow-wrap: anywhere;
   }
   .notice-bar {
     display: flex;
+    min-width: 0;
     align-items: flex-start;
     gap: 0.8rem;
     margin: 0;
@@ -826,11 +830,14 @@
     line-height: 1.65;
   }
   .notice-bar p {
+    min-width: 0;
     margin: 0;
     font-size: 0.86rem;
     line-height: 1.65;
+    overflow-wrap: anywhere;
   }
   .panel {
+    min-width: 0;
     border: 1px solid var(--border);
     border-radius: 1.25rem;
     padding: clamp(1.15rem, 3vw, 2rem);
@@ -839,9 +846,13 @@
   }
   .panel-heading {
     display: flex;
+    min-width: 0;
     align-items: flex-start;
     justify-content: space-between;
     gap: 1rem;
+  }
+  .panel-heading > div {
+    min-width: 0;
   }
   .panel-heading .eyebrow {
     margin: 0 0 0.35rem;
@@ -855,6 +866,7 @@
       Georgia,
       serif;
     letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
   }
   .chapter-mark {
     border: 1px solid var(--border);
@@ -866,14 +878,18 @@
   }
   .reference-form {
     display: grid;
+    min-width: 0;
     grid-template-columns: repeat(2, minmax(7rem, 8rem)) max-content;
     align-items: end;
     justify-content: start;
     gap: 0.8rem;
-    margin: 1.4rem 0 0;
+    margin: 1.75rem 0 0;
   }
   .reference-form label {
     min-width: 0;
+  }
+  .reference-form label > span {
+    overflow-wrap: anywhere;
   }
   label {
     display: grid;
@@ -903,6 +919,8 @@
   }
   .button {
     display: inline-flex;
+    min-width: 0;
+    max-width: 100%;
     min-height: 2.9rem;
     align-items: center;
     justify-content: center;
@@ -912,7 +930,9 @@
     padding: 0.65rem 1.05rem;
     font-size: 0.86rem;
     font-weight: 700;
+    text-align: center;
     text-decoration: none;
+    overflow-wrap: anywhere;
     cursor: pointer;
     transition:
       transform var(--motion-fast),
@@ -961,6 +981,7 @@
     padding: 0.7rem 0.85rem;
     font-size: 0.85rem;
     line-height: 1.6;
+    overflow-wrap: anywhere;
   }
   .feedback.error {
     color: var(--status-error-ink);
@@ -1127,9 +1148,15 @@
     padding: 1rem;
     color: var(--ink-muted);
     font-size: 0.88rem;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+  .comparison-guidance {
+    margin-top: 1.1rem;
   }
   .contribution-grid {
     display: grid;
+    min-width: 0;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
     gap: 1.25rem;
@@ -1139,12 +1166,17 @@
     display: flex;
     min-width: 0;
     flex-direction: column;
+    gap: 1.25rem;
+  }
+  .account-panel .feedback,
+  .account-panel > .subtle-copy {
+    margin: 0;
   }
   .account-heading {
     align-items: center;
   }
   .account-email {
-    margin: 0.9rem 0 0.3rem;
+    margin: 0;
     color: var(--ink-muted);
     font-size: 0.84rem;
     overflow-wrap: anywhere;
@@ -1153,11 +1185,12 @@
     color: var(--ink-muted);
     font-size: 0.82rem;
     line-height: 1.65;
+    overflow-wrap: anywhere;
   }
   .profile-form {
     display: grid;
     gap: 0.75rem;
-    margin-top: 1rem;
+    margin-top: 0;
   }
   .profile-form .button {
     justify-self: start;
@@ -1166,7 +1199,7 @@
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    margin: 1rem 0 0.7rem;
+    margin: 0;
     color: var(--ink-muted);
     font-size: 0.72rem;
   }
@@ -1285,7 +1318,7 @@
       grid-template-columns: 1fr;
     }
   }
-  @media (max-width: 560px) {
+  @media (max-width: 680px) {
     .reference-form {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: stretch;
@@ -1295,6 +1328,8 @@
       grid-column: 1 / -1;
       width: 100%;
     }
+  }
+  @media (max-width: 560px) {
     .panel-heading {
       align-items: center;
     }

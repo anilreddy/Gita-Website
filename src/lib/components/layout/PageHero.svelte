@@ -11,7 +11,7 @@
 
 <section class={`page-hero page-hero--${tone} ${className}`} aria-labelledby={headingId}>
   <div class={`${width === 'reading' ? 'reading-width' : 'page-width'} page-hero__inner`}>
-    {#if $slots.leading}<div class="page-hero__leading"><slot name="leading" /></div>{/if}
+    {#if $$slots.leading}<div class="page-hero__leading"><slot name="leading" /></div>{/if}
     <p class="page-hero__eyebrow">{eyebrow}</p>
     <h1 id={headingId} lang={titleLanguage}>{title}</h1>
     {#if description}<p class="page-hero__description">{description}</p>{/if}

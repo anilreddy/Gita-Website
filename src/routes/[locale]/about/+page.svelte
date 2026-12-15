@@ -20,7 +20,7 @@
     description={translate(locale, 'about.body')}
   />
   {#if locale === 'en'}
-    <div class="reading-width about-content">
+    <div class="page-width about-content">
       <section><p class="eyebrow">CONTEXT</p><h2>The dialogue within the Mahabharata</h2><p>The Bhagavad Gita is a dialogue presented within the Mahabharata, in the Bhishma Parva. Its narrative setting is Kurukshetra, where Arjuna pauses before battle and turns to Krishna, his charioteer, for guidance. This describes the text’s literary setting; it does not claim a particular date of composition or settle historical questions.</p></section>
       <section><p class="eyebrow">THE CONVERSATION</p><h2>Krishna and Arjuna</h2><p>In the narrative, Arjuna faces a moral crisis about taking part in a conflict involving people he knows and respects. Krishna responds as a guide, and their conversation ranges across action, knowledge, devotion, discipline, and liberation. Readers and traditions interpret these teachings in different ways.</p></section>
       <section><p class="eyebrow">THREE OF MANY LENSES</p><h2>Karma Yoga · Bhakti Yoga · Jñāna Yoga</h2><div class="yoga-grid"><article><h3>Karma Yoga</h3><p>A path concerned with action, responsibility, and the way one approaches work.</p></article><article><h3>Bhakti Yoga</h3><p>A path of devotion and a relationship with the divine.</p></article><article><h3>Jñāna Yoga</h3><p>A path that emphasizes knowledge, inquiry, and discernment.</p></article></div><p class="caveat">These are useful entry points, not mutually exclusive categories or a complete account of every commentary tradition.</p></section>
@@ -39,12 +39,13 @@
       </section>
     </div>
   {:else}
-    <div class="reading-width about-content localized-empty"><EmptyState title={translate(locale, 'ui.notAvailable')} description={translate(locale, 'ui.contentUnavailable')} /><h2>{translate(locale, 'ui.chapters')}</h2><ChapterGrid chapters={chapters} {locale} compact /></div>
+    <div class="page-width about-content localized-empty"><EmptyState title={translate(locale, 'ui.notAvailable')} description={translate(locale, 'ui.contentUnavailable')} /><h2>{translate(locale, 'ui.chapters')}</h2><ChapterGrid chapters={chapters} {locale} compact /></div>
   {/if}
 </main>
 <style>
   .about-page { min-height:65vh; padding-bottom:5rem; }
   .about-content { display:grid; gap:3rem; padding-top:3.5rem; }
+  .about-content section { max-width:58rem; }
   .about-content section { display:grid; gap:.7rem; }
   .about-content .eyebrow { margin:0; color:var(--color-bronze); }
   h2 { margin:0; font:650 clamp(1.55rem,3vw,2rem)/1.2 var(--font-display),sans-serif; letter-spacing:-.04em; }

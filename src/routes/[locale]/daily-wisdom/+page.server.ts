@@ -12,13 +12,17 @@ function validDate(value: string | null): value is string {
 export const load: PageServerLoad = async ({ fetch, params, platform, url }) => {
   const requestedDate = url.searchParams.get("date");
   const selectedDate = validDate(requestedDate) ? requestedDate : null;
-  return {
-    selectedDate,
-    dailyWisdom: await fetchPublishedDailyWisdom(
+  let dailyWisdom = null;
+  try {
+    dailyWisdom = await fetchPublishedDailyWisdom(
       params.locale as Locale,
       fetch,
       serverBindings(platform),
       selectedDate ?? undefined,
-    ),
-  };
+    );
+  } catch {
+    // This page remains useful without a daily selection or backend service.
+    dailyWisdom = null;
+  }
+  return { selectedDate, dailyWisdom };
 };

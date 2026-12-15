@@ -23,6 +23,7 @@ type Bundle struct {
 	SchemaVersion int `json:"schemaVersion"`
 	TranslationMethod string `json:"translationMethod"`
 	GeneratedAt time.Time `json:"generatedAt"`
+	SourceBundleSHA256 string `json:"sourceBundleSha256,omitempty"`
 	Source Source `json:"source"`
 	Languages []Language `json:"languages"`
 	Records []Record `json:"records"`
@@ -35,7 +36,7 @@ type Source struct {
 	Attribution string `json:"sourceAttribution"`
 	RightsStatus string `json:"rightsReviewStatus"`
 }
-type Language struct { Code string `json:"code"`; Method string `json:"translationMethod"` }
+type Language struct { Code string `json:"code"`; Name string `json:"name,omitempty"`; NativeName string `json:"nativeName,omitempty"`; Method string `json:"translationMethod"` }
 type Record struct {
 	Chapter int `json:"chapter"`
 	Verse int `json:"verse"`
@@ -72,6 +73,7 @@ func Validate(b Bundle) error {
 	for name,value:=range map[string]string{"editionTitle":b.Source.EditionTitle,"sourceRevision":b.Source.Revision,"sourceLicense":b.Source.License,"sourceAttribution":b.Source.Attribution} { if strings.TrimSpace(value)=="" { return fmt.Errorf("source.%s is required",name) } }
 	if !strings.HasPrefix(b.Source.URL,"https://") { return errors.New("sourceUrl must use HTTPS") }
 	if b.GeneratedAt.IsZero() { return errors.New("generatedAt is required") }
+	if b.SourceBundleSHA256 != "" && (len(b.SourceBundleSHA256) != 64 || strings.Trim(b.SourceBundleSHA256, "0123456789abcdef") != "") { return errors.New("sourceBundleSha256 must be a lowercase SHA-256 hex digest") }
 	if len(b.Languages)!=3 { return errors.New("bundle must declare exactly en, te and hi") }
 	langs:=map[string]bool{}
 	for _,l:=range b.Languages { if !expectedLanguages[l.Code] || l.Method!="original_ai_assisted_draft" || langs[l.Code] { return fmt.Errorf("invalid or duplicate language metadata: %q",l.Code) }; langs[l.Code]=true }

@@ -68,7 +68,7 @@
   .verse-section { display:grid; gap:1rem; }
   .verse-heading { display:flex; align-items:end; justify-content:space-between; gap:1rem; margin-bottom:.3rem; }
   .verse-heading .eyebrow { margin:0 0 .35rem; }
-  .verse-heading h2 { margin:0; font:500 1.8rem/1.2 var(--font-display),Georgia,serif; }
+  .verse-heading h2 { margin:0; font:650 1.7rem/1.2 var(--font-display),sans-serif; letter-spacing:-.04em; }
   .verse-count { color:var(--ink-soft); font-size:.78rem; }
   .verse-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.55rem; }
   .chapter-paging { display:flex; justify-content:space-between; gap:1rem; margin-top:3rem; }

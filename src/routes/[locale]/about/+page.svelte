@@ -6,12 +6,18 @@
   import ChapterGrid from '$lib/components/chapters/ChapterGrid.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import Seo from '$lib/components/layout/Seo.svelte';
+  import PageHero from '$lib/components/layout/PageHero.svelte';
   export let data: PageData;
   $: locale = data.locale as Locale;
 </script>
 <Seo title={translate(locale, 'about.title')} description={translate(locale, 'about.body')} {locale} path={`/${locale}/about`} />
 <main id="main-content" class="page-surface about-page">
-  <section class="about-hero"><div class="page-width"><p class="eyebrow">GITA · {translate(locale, 'nav.about')}</p><h1>{translate(locale, 'about.title')}</h1><p>{translate(locale, 'about.body')}</p></div></section>
+  <PageHero
+    className="about-hero"
+    eyebrow={`GITA · ${translate(locale, 'nav.about')}`}
+    title={translate(locale, 'about.title')}
+    description={translate(locale, 'about.body')}
+  />
   {#if locale === 'en'}
     <div class="reading-width about-content">
       <section><p class="eyebrow">CONTEXT</p><h2>The dialogue within the Mahabharata</h2><p>The Bhagavad Gita is a dialogue presented within the Mahabharata, in the Bhishma Parva. Its narrative setting is Kurukshetra, where Arjuna pauses before battle and turns to Krishna, his charioteer, for guidance. This describes the text’s literary setting; it does not claim a particular date of composition or settle historical questions.</p></section>
@@ -37,20 +43,16 @@
 </main>
 <style>
   .about-page { min-height:65vh; padding-bottom:5rem; }
-  .about-hero { padding:clamp(4rem,8vw,6.5rem) 0 3.5rem; color:var(--color-ivory); background:linear-gradient(110deg,#111e30,#20374f); }
-  .eyebrow { color:var(--color-gold); }
-  h1 { max-width:46rem; margin:.65rem 0 .8rem; font:500 clamp(2.5rem,5vw,4rem)/1.08 var(--font-display),Georgia,serif; letter-spacing:-.04em; }
-  .about-hero p:last-child { max-width:48rem; color:rgba(245,239,228,.76); font-size:1.05rem; line-height:1.75; }
   .about-content { display:grid; gap:3rem; padding-top:3.5rem; }
   .about-content section { display:grid; gap:.7rem; }
   .about-content .eyebrow { margin:0; color:var(--color-bronze); }
-  h2 { margin:0; font:500 clamp(1.55rem,3vw,2rem)/1.2 var(--font-display),Georgia,serif; }
+  h2 { margin:0; font:650 clamp(1.55rem,3vw,2rem)/1.2 var(--font-display),sans-serif; letter-spacing:-.04em; }
   .about-content section>p:not(.eyebrow) { margin:0; color:var(--ink-muted); line-height:1.85; }
   .yoga-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; }
   .yoga-grid article { border:1px solid var(--border); border-radius:var(--radius-md); padding:1rem; background:var(--surface-raised); }
   h3 { margin:0 0 .4rem; color:var(--color-bronze); font:550 1.1rem/1.3 var(--font-display),Georgia,serif; }
   .yoga-grid p { margin:0; color:var(--ink-muted); font-size:.88rem; line-height:1.65; }
-  .caveat { border-left:2px solid var(--color-gold); padding-left:.8rem; font-size:.86rem; }
+  .caveat { border-left:2px solid var(--accent); padding-left:.8rem; font-size:.86rem; }
   .method-section { border:1px solid var(--border); border-radius:var(--radius-card); padding:1.5rem; background:var(--surface-inset); }
   .method-section ul { display:grid; gap:.65rem; margin:.6rem 0 0; padding-left:1.25rem; color:var(--ink-muted); line-height:1.7; }
   .creator-section { display:grid; grid-template-columns:5rem minmax(0,1fr); align-items:start; gap:1.5rem; border:1px solid var(--border); border-radius:var(--radius-card); padding:clamp(1.25rem,4vw,2.25rem); background:linear-gradient(135deg,var(--surface-raised),var(--surface-inset)); }

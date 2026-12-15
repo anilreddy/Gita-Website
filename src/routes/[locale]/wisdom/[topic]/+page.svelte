@@ -280,10 +280,10 @@
     max-width: 46rem;
     margin: 0.5rem 0 0.8rem;
     font:
-      500 clamp(2.4rem, 5vw, 3.75rem)/1.1 var(--font-display),
+      650 clamp(2.4rem, 5vw, 3.75rem)/1.06 var(--font-display),
       Georgia,
       serif;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.055em;
     text-wrap: balance;
   }
   .lead {

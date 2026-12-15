@@ -6,6 +6,7 @@
   import { translate } from '$lib/i18n/messages';
   import ChapterGrid from '$lib/components/chapters/ChapterGrid.svelte';
   import Seo from '$lib/components/layout/Seo.svelte';
+  import PageHero from '$lib/components/layout/PageHero.svelte';
   import { Search } from '@lucide/svelte';
 
   export let data: PageData;
@@ -27,14 +28,18 @@
 
 <Seo title={translate(locale, 'nav.gita')} description={translate(locale, 'home.chaptersBody')} {locale} path={`/${locale}/gita`} />
 <main id="main-content" class="page-surface explorer">
-  <section class="explorer-hero">
-    <div class="page-width">
-      <p class="eyebrow">{translate(locale, 'nav.gita')} · 18 {translate(locale, 'ui.chapters')}</p>
-      <h1>{translate(locale, 'nav.gita')}</h1>
-      <p class="lead">{translate(locale, 'home.chaptersBody')}</p>
-      <div class="explorer-facts"><span>18 {translate(locale, 'ui.chapters')}</span><span>·</span><span>700 {translate(locale, 'ui.verses')}</span><span>·</span><span>{translate(locale, 'ui.contentPending')}</span></div>
+  <PageHero
+    className="explorer-hero"
+    eyebrow={`${translate(locale, 'nav.gita')} · 18 ${translate(locale, 'ui.chapters')}`}
+    title={translate(locale, 'nav.gita')}
+    description={translate(locale, 'home.chaptersBody')}
+  >
+    <div class="explorer-facts" aria-label={translate(locale, 'ui.gitaAtGlance')}>
+      <span>18 {translate(locale, 'ui.chapters')}</span>
+      <span>700 {translate(locale, 'ui.verses')}</span>
+      <span>{translate(locale, 'ui.contentPending')}</span>
     </div>
-  </section>
+  </PageHero>
   <section class="page-width completeness" aria-labelledby="completeness-title">
     <div class="completeness-heading">
       <p class="eyebrow">{translate(locale, 'ui.language')}</p>
@@ -78,7 +83,7 @@
   .explorer { min-height:70vh; }
   .completeness { display:grid; gap:1rem; padding-block:2rem 1rem; }
   .completeness-heading .eyebrow { margin:0 0 .35rem; }
-  .completeness-heading h2 { margin:0; font:500 clamp(1.45rem,2.5vw,2rem)/1.2 var(--font-display),Georgia,serif; }
+  .completeness-heading h2 { margin:0; font:650 clamp(1.45rem,2.5vw,2rem)/1.2 var(--font-display),sans-serif; letter-spacing:-.04em; }
   .coverage-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.7rem; margin:0; padding:0; list-style:none; }
   .coverage-list li { display:grid; gap:.55rem; border:1px solid var(--border); border-radius:var(--radius-card); padding:.85rem; background:var(--surface-raised); }
   .coverage-row { display:flex; align-items:flex-start; justify-content:space-between; gap:.5rem; }
@@ -88,17 +93,12 @@
   .coverage-list progress { width:100%; height:.7rem; accent-color:var(--color-bronze); }
   .editorial-coverage { margin:0; color:var(--ink-soft); font-size:.7rem; line-height:1.5; }
   .coverage-unavailable { margin:0; border:1px dashed var(--border); border-radius:var(--radius-card); padding:1rem; color:var(--ink-muted); }
-  .explorer-hero { position:relative; overflow:hidden; padding:clamp(4rem,8vw,7rem) 0 3.5rem; color:var(--color-ivory); background:linear-gradient(110deg,#111e30,#1e344c); }
-  .explorer-hero::after { position:absolute; right:-2rem; bottom:-8rem; width:25rem; height:25rem; border:1px solid rgba(215,180,106,.25); border-radius:50%; content:''; box-shadow:0 0 0 2rem rgba(215,180,106,.035),0 0 0 4rem rgba(215,180,106,.025); }
-  .explorer-hero .page-width { position:relative; z-index:1; }
-  .explorer-hero .eyebrow { color:var(--color-gold); }
-  h1 { max-width:48rem; margin:.7rem 0 .7rem; font:500 clamp(2.5rem,5vw,4.25rem)/1.08 var(--font-display),Georgia,serif; letter-spacing:-.035em; }
-  .lead { max-width:44rem; margin:0; color:rgba(245,239,228,.77); font-size:1.1rem; line-height:1.75; }
-  .explorer-facts { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1.5rem; color:rgba(245,239,228,.64); font-size:.78rem; }
+  .explorer-facts { display:flex; flex-wrap:wrap; gap:.55rem; }
+  .explorer-facts span { border:1px solid var(--border); border-radius:999px; padding:.43rem .72rem; color:var(--ink-muted); background:var(--surface-raised); font-size:.78rem; font-weight:600; }
   .explorer-content { padding-block:3.5rem 4rem; }
   .list-heading { display:flex; align-items:end; justify-content:space-between; gap:2rem; margin-bottom:1.7rem; }
   .list-heading .eyebrow { margin:0 0 .45rem; }
-  h2 { margin:0; font:500 clamp(1.6rem,3vw,2.3rem)/1.15 var(--font-display),Georgia,serif; }
+  h2 { margin:0; font:650 clamp(1.6rem,3vw,2.3rem)/1.15 var(--font-display),sans-serif; letter-spacing:-.045em; }
   .chapter-search { display:flex; min-width:min(100%,20rem); align-items:center; gap:.55rem; border:1px solid var(--border-strong); border-radius:999px; padding:.7rem 1rem; color:var(--ink-soft); background:var(--surface-raised); }
   input { width:100%; border:0; outline:0; color:var(--ink); background:transparent; }
   .no-match { border:1px dashed var(--border); border-radius:var(--radius-card); padding:1.5rem; color:var(--ink-muted); text-align:center; }

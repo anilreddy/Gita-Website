@@ -34,7 +34,8 @@
   .translation-panel { padding:1.35rem 0 1.5rem; border-bottom:1px solid var(--border); }
   .panel-label { display:flex; align-items:center; gap:.6rem; color:var(--color-bronze); }
   h2 { margin:0; font-size:.75rem; font-weight:750; letter-spacing:.1em; text-transform:uppercase; }
-  .translation { margin:1rem 0; color:var(--ink); font-family:var(--font-display),Georgia,serif; font-size:clamp(1.28rem,3vw,1.65rem); line-height:1.7; }
+  .translation { margin:1rem 0; color:var(--ink); font-family:var(--font-display),sans-serif; font-size:clamp(1.28rem,3vw,1.65rem); line-height:1.7; }
+  .translation:lang(en) { font-family:var(--font-editorial),Georgia,serif; font-weight:500; }
   .missing { margin:1rem 0 0; color:var(--ink-muted); font-size:1rem; line-height:1.75; }
   .provenance { display:flex; flex-wrap:wrap; gap:.4rem 1rem; margin:1rem 0 0; color:var(--ink-soft); font-size:.78rem; line-height:1.5; }
   .provenance div { display:flex; flex-wrap:wrap; gap:.3rem; }

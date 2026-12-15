@@ -15,7 +15,12 @@ export const reducedMotionPreference = writable(false);
 function applyTheme(theme: ThemePreference): void {
   if (!browser) return;
   const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
-  document.documentElement.dataset.theme = theme === 'system' ? (prefersDark ? 'dark' : 'light') : theme;
+  const resolvedTheme = theme === 'system' ? (prefersDark ? 'dark' : 'light') : theme;
+  document.documentElement.dataset.theme = resolvedTheme;
+  document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute(
+    'content',
+    resolvedTheme === 'dark' ? '#111a27' : '#f5f5f7',
+  );
 }
 
 function applyScale(scale: ReaderScale): void {

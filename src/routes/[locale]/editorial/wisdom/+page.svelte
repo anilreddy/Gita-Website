@@ -833,8 +833,8 @@
     cursor: pointer;
   }
   .primary-button {
-    color: white;
-    background: var(--color-bronze);
+    color: var(--button-foreground);
+    background: var(--color-gold);
   }
   .secondary-button {
     color: var(--color-bronze);

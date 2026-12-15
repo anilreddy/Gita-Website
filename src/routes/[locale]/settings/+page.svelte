@@ -9,6 +9,7 @@
   import FontSizeControl from '$lib/components/accessibility/FontSizeControl.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import Seo from '$lib/components/layout/Seo.svelte';
+  import PageHero from '$lib/components/layout/PageHero.svelte';
   import { Moon, Sun, Monitor, Wifi, WifiOff, Download, Accessibility } from '@lucide/svelte';
   export let data: PageData;
   $: locale = data.locale as Locale;
@@ -22,7 +23,12 @@
 </script>
 <Seo title={translate(locale, 'nav.settings')} description={translate(locale, 'settings.saved')} {locale} path={`/${locale}/settings`} />
 <main id="main-content" class="page-surface settings-page">
-  <section class="settings-hero"><div class="page-width"><p class="eyebrow">GITA · {translate(locale, 'nav.settings')}</p><h1>{translate(locale, 'nav.settings')}</h1><p>{translate(locale, 'settings.saved')}</p></div></section>
+  <PageHero
+    className="settings-hero"
+    eyebrow={`GITA · ${translate(locale, 'nav.settings')}`}
+    title={translate(locale, 'nav.settings')}
+    description={translate(locale, 'settings.saved')}
+  />
   <div class="reading-width settings-content">
     <section class="setting-card"><div class="setting-heading"><span class="setting-icon"><span lang="und">文</span></span><div><h2>{translate(locale, 'ui.language')}</h2><p>{translate(locale, 'home.languageBody')}</p></div></div><LanguageSelector {locale} currentPath={page.url.pathname} /></section>
     <section class="setting-card"><div class="setting-heading"><span class="setting-icon"><Sun size={18} /></span><div><h2>{translate(locale, 'ui.theme')}</h2><p>{translate(locale, 'settings.themeHint')}</p></div></div><div class="theme-options" role="radiogroup" aria-label={translate(locale, 'ui.theme')}>{#each themes as theme (theme.value)}<label class:chosen={$themePreference === theme.value}><input type="radio" name="theme" value={theme.value} checked={$themePreference === theme.value} onchange={() => themeChanged(theme.value)} /><theme.icon size={16} aria-hidden="true" />{translate(locale, theme.key)}</label>{/each}</div></section>
@@ -34,10 +40,6 @@
 </main>
 <style>
   .settings-page { min-height:65vh; padding-bottom:5rem; }
-  .settings-hero { padding:clamp(4rem,8vw,6rem) 0 3rem; color:var(--color-ivory); background:linear-gradient(110deg,#111e30,#20374f); }
-  .eyebrow { color:var(--color-gold); }
-  h1 { margin:.7rem 0 .6rem; font:500 clamp(2.4rem,5vw,3.8rem)/1.1 var(--font-display),Georgia,serif; }
-  .settings-hero p:last-child { color:rgba(245,239,228,.76); }
   .settings-content { display:grid; gap:1rem; padding-top:2.5rem; }
   .setting-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:1.5rem; border:1px solid var(--border); border-radius:var(--radius-card); padding:1.35rem; background:var(--surface-raised); }
   .setting-heading { display:flex; align-items:flex-start; gap:.9rem; }

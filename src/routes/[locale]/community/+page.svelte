@@ -2,6 +2,7 @@
   import { goto } from '$app/navigation';
   import type { PageData } from './$types';
   import Seo from '$lib/components/layout/Seo.svelte';
+  import PageHero from '$lib/components/layout/PageHero.svelte';
   import PageContainer from '$lib/components/ui/PageContainer.svelte';
   import { communityText } from '$lib/i18n/community';
   import {
@@ -380,11 +381,12 @@
   path={`/${locale}/community`}
 />
 <main id="main-content" class="page-surface community-page">
-  <section class="community-hero page-width">
-    <p class="eyebrow">{communityText(locale, 'eyebrow')}</p>
-    <h1>{communityText(locale, 'title')}</h1>
-    <p class="intro">{communityText(locale, 'intro')}</p>
-  </section>
+  <PageHero
+    className="community-hero"
+    eyebrow={communityText(locale, 'eyebrow')}
+    title={communityText(locale, 'title')}
+    description={communityText(locale, 'intro')}
+  />
 
   <PageContainer>
     <div class="notice-bar">
@@ -796,39 +798,15 @@
     min-height: 70vh;
     padding-bottom: 5rem;
   }
-  .community-hero {
-    padding: clamp(2.6rem, 6vw, 5.2rem) 0 2.5rem;
-  }
-  .community-hero .eyebrow {
-    margin: 0 0 0.8rem;
-  }
-  .community-hero h1 {
-    max-width: 55rem;
-    margin: 0;
-    color: var(--ink);
-    font:
-      500 clamp(2.4rem, 6vw, 4.4rem)/1.08 var(--font-display),
-      Georgia,
-      serif;
-    letter-spacing: -0.045em;
-    text-wrap: balance;
-  }
-  .intro {
-    max-width: 52rem;
-    margin: 1.2rem 0 0;
-    color: var(--ink-muted);
-    font-size: 1.04rem;
-    line-height: 1.8;
-  }
   .notice-bar {
     display: flex;
     gap: 0.8rem;
     margin: 0 0 1.4rem;
-    border: 1px solid rgba(159, 118, 55, 0.22);
+    border: 1px solid var(--border);
     border-radius: 1rem;
     padding: 0.9rem 1rem;
     color: var(--ink-muted);
-    background: rgba(230, 217, 193, 0.38);
+    background: var(--surface-highlight);
   }
   .notice-bar span {
     color: var(--color-bronze);
@@ -930,11 +908,11 @@
     opacity: 0.65;
   }
   .button--primary {
-    color: #fffaf0;
-    background: var(--color-bronze);
+    color: var(--button-foreground);
+    background: var(--color-gold);
   }
   .button--primary:hover:not(:disabled) {
-    background: var(--color-bronze-dark, #805d2c);
+    background: #e3c57f;
   }
   .button--outline {
     border-color: var(--border-strong, var(--border));
@@ -966,12 +944,12 @@
     line-height: 1.6;
   }
   .feedback.error {
-    color: #8b2929;
-    background: rgba(172, 65, 65, 0.09);
+    color: var(--status-error-ink);
+    background: var(--surface-status-error);
   }
   .feedback.success {
-    color: #286546;
-    background: rgba(53, 126, 84, 0.1);
+    color: var(--status-success-ink);
+    background: var(--surface-status-success);
   }
   .feedback.note {
     color: var(--ink-muted);
@@ -1211,12 +1189,12 @@
     font-weight: 700;
   }
   .status--accepted {
-    color: #286546;
-    background: rgba(53, 126, 84, 0.12);
+    color: var(--status-success-ink);
+    background: var(--surface-status-success);
   }
   .status--rejected {
-    color: #8b2929;
-    background: rgba(172, 65, 65, 0.1);
+    color: var(--status-error-ink);
+    background: var(--surface-status-error);
   }
   .status--withdrawn {
     opacity: 0.75;
@@ -1246,7 +1224,7 @@
     margin-top: 0.5rem;
   }
   .danger-link {
-    color: #8b2929;
+    color: var(--status-error-ink);
   }
   .suggestion-form-panel {
     margin-top: 1rem;
@@ -1284,9 +1262,6 @@
     }
   }
   @media (max-width: 560px) {
-    .community-hero {
-      padding-top: 2.3rem;
-    }
     .reference-form {
       align-items: stretch;
       flex-wrap: wrap;

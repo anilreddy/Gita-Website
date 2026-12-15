@@ -318,20 +318,20 @@
     line-height: 1.6;
   }
   button {
-    min-height: 2.7rem;
+    min-height: 2.75rem;
     border: 0;
     border-radius: 999px;
     padding: 0.55rem 0.95rem;
-    color: white;
-    background: var(--color-bronze);
+    color: var(--button-foreground);
+    background: var(--color-gold);
     font-weight: 700;
     cursor: pointer;
   }
   .error {
     border-radius: 0.6rem;
     padding: 0.7rem 0.8rem;
-    color: #8b2929;
-    background: rgba(172, 65, 65, 0.1);
+    color: var(--status-error-ink);
+    background: var(--surface-status-error);
   }
   .identity-bar {
     display: flex;
@@ -423,12 +423,12 @@
     text-transform: capitalize;
   }
   .status--accepted {
-    color: #286546;
-    background: rgba(53, 126, 84, 0.12);
+    color: var(--status-success-ink);
+    background: var(--surface-status-success);
   }
   .status--rejected {
-    color: #8b2929;
-    background: rgba(172, 65, 65, 0.1);
+    color: var(--status-error-ink);
+    background: var(--surface-status-error);
   }
   .suggestion-copy {
     margin-top: 0.9rem;

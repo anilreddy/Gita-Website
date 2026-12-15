@@ -46,6 +46,8 @@
     class:playing={isPlaying}
     type="button"
     aria-pressed={isPlaying}
+    aria-label={isPlaying ? 'Pause music' : 'Play divine flute'}
+    title={isPlaying ? 'Pause music' : 'Play divine flute'}
     onclick={togglePlayback}
   >
     <span class="music-symbol" aria-hidden="true">{isPlaying ? 'Ⅱ' : '♫'}</span>
@@ -97,9 +99,10 @@
     transition: border-color .2s ease, background .2s ease, transform .2s ease;
   }
 
-  button:hover { border-color: #dfbd7b; transform: translateY(-2px); }
-  button:focus-visible { outline: 3px solid #e8c987; outline-offset: 4px; }
+  button:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 4px; }
   button.playing { border-color: #dfbd7b; background: rgba(31, 48, 67, .97); }
+  button:active { transform: scale(.97); }
+  @media (hover: hover) { button:hover { border-color: #dfbd7b; transform: translateY(-2px); } }
 
   .music-symbol {
     display: grid;
@@ -132,10 +135,10 @@
 
   @media (max-width: 480px) {
     .ambient-music { right: max(.75rem, env(safe-area-inset-right)); bottom: max(.7rem, env(safe-area-inset-bottom)); }
-    button { min-height: 3.25rem; padding: .45rem .8rem .45rem .55rem; }
-    .music-symbol { width: 2rem; height: 2rem; }
-    .button-copy strong { font-size: .74rem; }
-    .sound-indicator { display: none; }
+    button { width: 3.25rem; min-height: 3.25rem; justify-content: center; padding: .45rem; }
+    .music-symbol { width: 2.1rem; height: 2.1rem; }
+    .button-copy, .sound-indicator, .music-credit { display: none; }
+    .playback-error { max-width: min(15rem, calc(100vw - 2rem)); }
   }
 
   @media (prefers-reduced-motion: reduce) {

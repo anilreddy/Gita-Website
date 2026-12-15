@@ -10,6 +10,7 @@
   import ReadingProgress from '$lib/components/scripture/ReadingProgress.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import Seo from '$lib/components/layout/Seo.svelte';
+  import PageHero from '$lib/components/layout/PageHero.svelte';
   import PersonalDataControls from '$lib/components/journey/PersonalDataControls.svelte';
 
   export let data: PageData;
@@ -24,11 +25,12 @@
 
 <Seo title={translate(locale, 'journey.open')} description={translate(locale, 'home.journeyBody')} {locale} path={'/' + locale + '/my-gita'} />
 <main id="main-content" class="page-surface my-gita-page">
-  <section class="journey-hero"><div class="page-width">
-    <p class="eyebrow">GITA · {translate(locale, 'journey.open')}</p>
-    <h1>{translate(locale, 'home.journeyTitle')}</h1>
-    <p>{translate(locale, 'home.journeyBody')}</p>
-  </div></section>
+  <PageHero
+    className="journey-hero"
+    eyebrow={`GITA · ${translate(locale, 'journey.open')}`}
+    title={translate(locale, 'home.journeyTitle')}
+    description={translate(locale, 'home.journeyBody')}
+  />
   <div class="page-width journey-layout">
     <aside class="journey-sidebar">
       <ReadingProgress {locale} />
@@ -114,10 +116,6 @@
 
 <style>
   .my-gita-page { min-height:65vh; padding-bottom:5rem; }
-  .journey-hero { padding:clamp(4rem,8vw,6rem) 0 3rem; color:var(--color-ivory); background:linear-gradient(110deg,#111e30,#20374f); }
-  .eyebrow { color:var(--color-gold); }
-  h1 { max-width:50rem; margin:.7rem 0 .8rem; font:500 clamp(2.4rem,5vw,3.8rem)/1.1 var(--font-display),Georgia,serif; letter-spacing:-.04em; }
-  .journey-hero p:last-child { max-width:44rem; color:rgba(245,239,228,.76); line-height:1.75; }
   .journey-layout { display:grid; grid-template-columns:17rem minmax(0,1fr); align-items:start; gap:2rem; padding-top:2.5rem; }
   .journey-sidebar { position:sticky; top:1rem; display:grid; gap:.8rem; }
   .summary-card { display:grid; grid-template-columns:1fr auto; align-items:center; gap:.25rem .8rem; border:1px solid var(--border); border-radius:var(--radius-card); padding:1rem; background:var(--surface-raised); }
@@ -128,7 +126,7 @@
   .journey-section { display:grid; gap:1rem; }
   .section-heading { display:flex; align-items:end; justify-content:space-between; gap:1rem; }
   .section-heading .eyebrow { margin:0 0 .3rem; color:var(--color-bronze); font-size:.75rem; }
-  h2 { margin:0; font:500 1.55rem/1.2 var(--font-display),Georgia,serif; }
+  h2 { margin:0; font:650 1.5rem/1.2 var(--font-display),sans-serif; letter-spacing:-.04em; }
   .section-heading>a { color:var(--color-bronze); font-size:.82rem; font-weight:650; text-decoration:none; }
   .journey-list { display:grid; gap:.55rem; }
   .journey-item { display:flex; align-items:center; gap:.85rem; min-width:0; border:1px solid var(--border); border-radius:.8rem; padding:.75rem; color:inherit; background:var(--surface-raised); text-decoration:none; }

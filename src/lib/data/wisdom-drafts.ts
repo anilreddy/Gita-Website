@@ -9,9 +9,9 @@ export interface WisdomDraft {
   summary: string;
   body: string;
   reflection: string;
-  language: "en";
-  status: "provisional";
-  isAiAssisted: true;
+  language?: "en";
+  status?: "provisional";
+  isAiAssisted?: true;
 }
 
 export const wisdomDrafts: WisdomDraft[] = [

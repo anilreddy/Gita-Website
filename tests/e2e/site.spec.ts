@@ -120,6 +120,23 @@ test('community comparison is discoverable and localized without exposing unpubl
   ).toBeVisible();
 });
 
+
+test('provisional verse corrections open the localized community contribution flow', async ({ page }) => {
+  await page.goto('/te/gita/chapter-2/verse-47');
+  const correctionLink = page.getByRole('link', { name: 'సవరణను సూచించండి' });
+  await expect(correctionLink).toHaveAttribute(
+    'href',
+    '/te/community?chapter=2&verse=47',
+  );
+  await correctionLink.click();
+  await expect(page).toHaveURL(/\/te\/community\?chapter=2&verse=47$/);
+  await expect(page.locator('.provisional-target')).toBeVisible();
+  await expect(page.locator('.provisional-target')).toContainText('తాత్కాలిక ముసాయిదా');
+  await expect(
+    page.getByRole('button', { name: 'సహకరించడానికి సైన్ ఇన్ చేయండి' }),
+  ).toBeVisible();
+});
+
 test('chapter exploration and localized navigation work', async ({ page }) => {
   await page.goto('/te/gita');
   await expect(

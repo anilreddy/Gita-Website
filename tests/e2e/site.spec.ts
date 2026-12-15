@@ -4,6 +4,9 @@ import AxeBuilder from '@axe-core/playwright';
 const targetWidths = [320, 360, 390, 430, 768, 1024, 1280, 1440];
 const localizedAlignmentWidths = [320, 390, 768, 1440];
 const localizedLocales = ['en', 'te', 'hi', 'kn', 'ta', 'ml'];
+const communityResponsiveWidths = [
+  320, 390, 480, 481, 560, 561, 680, 768, 850, 851, 1024, 1150, 1280, 1440,
+];
 const localizedLayoutRoutes = [
   { path: '/wisdom', top: '.page-hero__inner', content: '.category-list' },
   { path: '/gita', top: '.page-hero__inner', content: '.explorer-content' },
@@ -177,6 +180,11 @@ test('community page sections align on desktop and remain usable on mobile', asy
         chapterInput: rect('.reference-form label:nth-child(1) input'),
         verseInput: rect('.reference-form label:nth-child(2) input'),
         compareButton: rect('.reference-form .button'),
+        compareHeading: rect('.compare-panel .panel-heading'),
+        accountHeading: rect('.account-panel .panel-heading'),
+        accountIntro: rect('.account-panel > .subtle-copy'),
+        suggestionsHeading: rect('.suggestions-panel .panel-heading'),
+        suggestionsIntro: rect('.suggestions-panel > .empty-state'),
         ambientMusic: rect('.ambient-music'),
         ambientPosition: ambientStyle.position,
       };
@@ -197,6 +205,15 @@ test('community page sections align on desktop and remain usable on mobile', asy
   expect(desktop.ambientPosition).toBe('absolute');
   expect(desktop.ambientMusic.top).toBeGreaterThan(0);
   expect(desktop.ambientMusic.top).toBeLessThan(120);
+  expect(desktop.form.top - desktop.compareHeading.bottom).toBeGreaterThanOrEqual(
+    27,
+  );
+  expect(
+    desktop.accountIntro.top - desktop.accountHeading.bottom,
+  ).toBeGreaterThanOrEqual(15);
+  expect(
+    desktop.suggestionsIntro.top - desktop.suggestionsHeading.bottom,
+  ).toBeGreaterThanOrEqual(15);
   for (const section of [
     desktop.notice,
     desktop.compare,
@@ -227,6 +244,15 @@ test('community page sections align on desktop and remain usable on mobile', asy
   expect(mobile.ambientPosition).toBe('absolute');
   expect(mobile.ambientMusic.top).toBeGreaterThan(0);
   expect(mobile.ambientMusic.top).toBeLessThan(120);
+  expect(mobile.form.top - mobile.compareHeading.bottom).toBeGreaterThanOrEqual(
+    27,
+  );
+  expect(
+    mobile.accountIntro.top - mobile.accountHeading.bottom,
+  ).toBeGreaterThanOrEqual(15);
+  expect(
+    mobile.suggestionsIntro.top - mobile.suggestionsHeading.bottom,
+  ).toBeGreaterThanOrEqual(15);
   for (const section of [mobile.notice, mobile.compare, mobile.contribution]) {
     expect(Math.abs(section.left - mobile.content.left)).toBeLessThanOrEqual(1);
     expect(Math.abs(section.right - mobile.content.right)).toBeLessThanOrEqual(
@@ -251,6 +277,94 @@ test('community page sections align on desktop and remain usable on mobile', asy
   ).toBeLessThanOrEqual(1);
   expect(mobile.compareButton.top).toBeGreaterThan(mobile.chapterInput.bottom);
   expect(overlaps(mobile.ambientMusic, mobile.content)).toBe(false);
+});
+
+test('localized community hero text clears the music player and panels keep consistent spacing', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+
+  for (const locale of localizedLocales) {
+    const path = `/${locale}/community`;
+    const response = await page.goto(path, { waitUntil: 'domcontentloaded' });
+    expect(response?.status(), `${path} should load successfully`).toBe(200);
+    await expect(page.locator('main')).toBeVisible();
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+
+    for (const width of communityResponsiveWidths) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          ),
+      );
+      const layout = await page.evaluate(() => {
+        const readBox = (selector: string) => {
+          const element = document.querySelector(selector);
+          if (!element) throw new Error(`Missing layout element: ${selector}`);
+          const { left, right, top, bottom } = element.getBoundingClientRect();
+          return { left, right, top, bottom };
+        };
+        const overlapsAudio = (selector: string) => {
+          const element = document.querySelector(selector);
+          const player = document.querySelector('.ambient-music');
+          if (!element || !player) return false;
+          const playerBounds = player.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          return [...range.getClientRects()].some(
+            (bounds) =>
+              bounds.left < playerBounds.right &&
+              bounds.right > playerBounds.left &&
+              bounds.top < playerBounds.bottom &&
+              bounds.bottom > playerBounds.top,
+          );
+        };
+        const player = document.querySelector('.ambient-music');
+        if (!player) throw new Error('Missing ambient music control');
+
+        return {
+          viewportWidth: window.innerWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+          playerPosition: getComputedStyle(player).position,
+          player: readBox('.ambient-music'),
+          eyebrowOverlap: overlapsAudio('.community-hero .page-hero__eyebrow'),
+          titleOverlap: overlapsAudio('.community-hero h1'),
+          descriptionOverlap: overlapsAudio(
+            '.community-hero .page-hero__description',
+          ),
+          compareGap:
+            readBox('.reference-form').top -
+            readBox('.compare-panel .panel-heading').bottom,
+          accountGap:
+            readBox('.account-panel > .subtle-copy').top -
+            readBox('.account-panel .panel-heading').bottom,
+          suggestionsGap:
+            readBox('.suggestions-panel > .empty-state').top -
+            readBox('.suggestions-panel .panel-heading').bottom,
+        };
+      });
+      const description = `${path} at ${width}px`;
+
+      expect(layout.scrollWidth, `${description} should not overflow`).toBe(
+        layout.viewportWidth,
+      );
+      expect(layout.playerPosition, `${description} player placement`).toBe(
+        'absolute',
+      );
+      expect(layout.player.top, `${description} player should stay below the header`).toBeGreaterThan(0);
+      expect(layout.player.top, `${description} player should stay near the hero top`).toBeLessThan(120);
+      expect(layout.eyebrowOverlap, `${description} eyebrow should clear the player`).toBe(false);
+      expect(layout.titleOverlap, `${description} title should clear the player`).toBe(false);
+      expect(layout.descriptionOverlap, `${description} description should clear the player`).toBe(false);
+      expect(layout.compareGap, `${description} compare form spacing`).toBeGreaterThanOrEqual(27);
+      expect(layout.accountGap, `${description} account intro spacing`).toBeGreaterThanOrEqual(15);
+      expect(layout.suggestionsGap, `${description} private-submissions spacing`).toBeGreaterThanOrEqual(15);
+    }
+  }
 });
 
 test('provisional verse corrections open the localized community contribution flow', async ({ page }) => {

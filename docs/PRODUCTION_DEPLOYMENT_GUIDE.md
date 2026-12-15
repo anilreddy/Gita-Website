@@ -4,7 +4,7 @@
 
 This guide targets the repository's Cloudflare Worker frontend, Go API service, and managed PostgreSQL database. It is a runbook for a controlled release, not evidence that a production environment is configured. Do not deploy until the release gate in [`PRODUCTION_READINESS_AUDIT.md`](../PRODUCTION_READINESS_AUDIT.md) is satisfied and an authorized operator approves the release.
 
-**Current audit decision: NOT READY FOR PRODUCTION.** No Cloudflare, DNS, OAuth, database, SMTP, or live deployment settings were changed by this audit.
+**Current audit decision: NOT READY FOR PRODUCTION.** The Phase 7.3 base at `6756a753039b9f298f26072952e012b1d821a146` passed hosted CI ([49524463283](https://github.com/anilreddy/Gita-Website/actions/runs/49524463283)). Phase 7.4 PR #46 test/documentation commit `d9820aecfbd26357679ee6b6033742e0506a3618` also passed all six checks ([49531053657](https://github.com/anilreddy/Gita-Website/actions/runs/49531053657)); the Cloudflare Workers Builds result is a preview build, not a live deployment. CI is not production evidence; the PR checks page is authoritative for later head changes. No Cloudflare, DNS, OAuth, database, SMTP, or live deployment settings were inspected or changed by this assessment.
 
 ## Architecture
 
@@ -47,6 +47,8 @@ Do not proceed on a skipped integration test, red check, unreviewed schema chang
 5. Store `EDITORIAL_SESSION_SECRET` in Worker secret storage only if editorial desk sessions are enabled. Do not bind database/API provider credentials to the Worker.
 6. Set security headers, cache rules, WAF/rate controls, and observability according to the reviewed platform policy. Do not cache authenticated or private API responses.
 7. Run `npx wrangler deploy --dry-run` and review bundle/asset output before an explicitly approved deployment. The dry run does not validate account bindings or a live API.
+
+The checked-in `wrangler.jsonc` currently declares the Worker name, compatibility settings, observability, and static `ASSETS` binding. It does not declare production routes/custom domains, environments, `API_INTERNAL_URL`, or cache rules. `API_INTERNAL_URL` is read from the Worker runtime binding and must be provisioned and verified in the target account. `observability.enabled` does not by itself prove that alert policies, dashboards, log retention, or incident routing exist. The repository's Workers Builds CI check is a preview build; no deployment automation or production deployment evidence is present here.
 
 ### Go API service
 

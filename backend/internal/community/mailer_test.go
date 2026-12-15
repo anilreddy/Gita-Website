@@ -1,8 +1,13 @@
 package community
 
 import (
+	"bufio"
+	"context"
+	"io"
+	"net"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/anilreddy/Gita-Website/backend/internal/content"
 )
@@ -50,6 +55,85 @@ func TestMagicLinkCopyExistsForEveryLocale(t *testing.T) {
 		subject, opening, instructions, ignore := magicCopy(locale)
 		if subject == "" || opening == "" || instructions == "" || ignore == "" {
 			t.Errorf("magic-link copy for %s must be complete", locale)
+		}
+	}
+}
+
+func TestSMTPMailerRefusesPlaintextWhenSTARTTLSIsUnavailable(t *testing.T) {
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("start local SMTP test server: %v", err)
+	}
+	defer listener.Close()
+
+	commands := make(chan string, 8)
+	serverDone := make(chan error, 1)
+	go func() {
+		connection, err := listener.Accept()
+		if err != nil {
+			serverDone <- err
+			return
+		}
+		defer connection.Close()
+		if _, err := io.WriteString(connection, "220 smtp.test ESMTP\r\n"); err != nil {
+			serverDone <- err
+			return
+		}
+		scanner := bufio.NewScanner(connection)
+		for scanner.Scan() {
+			command := scanner.Text()
+			commands <- command
+			switch {
+			case strings.HasPrefix(strings.ToUpper(command), "EHLO "):
+				if _, err := io.WriteString(connection, "250-smtp.test\r\n250 SIZE 4096\r\n"); err != nil {
+					serverDone <- err
+					return
+				}
+			case strings.HasPrefix(strings.ToUpper(command), "HELO "):
+				if _, err := io.WriteString(connection, "250 smtp.test\r\n"); err != nil {
+					serverDone <- err
+					return
+				}
+			case strings.EqualFold(command, "QUIT"):
+				_, err := io.WriteString(connection, "221 closing connection\r\n")
+				serverDone <- err
+				return
+			default:
+				_, _ = io.WriteString(connection, "502 command not expected\r\n")
+			}
+		}
+		serverDone <- scanner.Err()
+	}()
+
+	port := listener.Addr().(*net.TCPAddr).Port
+	mailer, err := NewSMTPMailer(SMTPConfig{
+		Host: "127.0.0.1", Port: port, Username: "test-user", Password: "test-password",
+		From: "GITA <noreply@example.org>",
+	})
+	if err != nil {
+		t.Fatalf("create SMTP test client: %v", err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	err = mailer.SendMagicLink(ctx, "reader@example.org", "en", "https://gita.example/en/community/verify#test-token")
+	if err == nil || !strings.Contains(err.Error(), "does not offer STARTTLS") {
+		t.Fatalf("SMTP send error = %v, want a STARTTLS-required error", err)
+	}
+
+	select {
+	case serverErr := <-serverDone:
+		if serverErr != nil {
+			t.Fatalf("local SMTP test server: %v", serverErr)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("SMTP client did not close the connection after rejecting plaintext transport")
+	}
+	for len(commands) > 0 {
+		command := <-commands
+		upper := strings.ToUpper(command)
+		if strings.HasPrefix(upper, "AUTH ") || strings.HasPrefix(upper, "MAIL FROM:") ||
+			strings.HasPrefix(upper, "RCPT TO:") || strings.EqualFold(upper, "DATA") {
+			t.Fatalf("SMTP client sent %q before establishing TLS", command)
 		}
 	}
 }

@@ -4,6 +4,8 @@
 
 Run the complete list in staging first. Production checks below are read-only unless explicitly called out. Use dedicated test accounts and a sink mailbox; do not send emails to real users. Never create or publish real scripture content during a smoke test. Record request IDs and outcomes, not tokens, cookies, personal data, or secret values.
 
+**Phase 7.4 execution status:** no staging or production smoke test, provider callback, migration, or deployment was run. The green CI run linked from the deployment guide is not a live smoke test. Use this document as a controlled procedure, not as evidence that the target environment passed.
+
 ## Pre-deployment checks
 
 - Confirm the release SHA, hosted CI status, and an executed PostgreSQL integration test.
@@ -37,8 +39,8 @@ The current seed/data may have no published verse; an operator must use an appro
 
 ## OAuth and email checks (staging only)
 
-- Follow the negative/positive flow in `GOOGLE_OAUTH_SETUP.md` with a test account.
-- Follow `SMTP_CONFIGURATION.md` using a sink inbox. Check TLS, sender authentication, retries, and outbox alerting.
+- Follow the positive and negative flow in `GOOGLE_OAUTH_SETUP.md` with a dedicated staging account: PKCE S256, state-cookie match, callback, verified email, session issuance, replay rejection, account linking, logout, and no editorial privilege inheritance.
+- Follow `SMTP_CONFIGURATION.md` using a sink inbox. Verify TLS/authentication and delivery failures. Magic-link mail is synchronous and is not automatically retried; test the neutral failure response and fresh-link recovery. Suggestion-status notifications use the separate outbox retry path; test its attempts/backoff, 10-attempt stop, and alert ownership.
 - Do not test with real user addresses or log links/tokens.
 
 ## Operational read checks

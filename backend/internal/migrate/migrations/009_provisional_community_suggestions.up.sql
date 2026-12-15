@@ -72,10 +72,10 @@ REVOKE ALL ON FUNCTION validate_community_provisional_suggestion() FROM PUBLIC;
 
 -- The application needs read-only access to the canonical reference registry
 -- for the same server-side target validation performed before insertion.
-DO $
+DO $grant$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'gita_app') THEN
     GRANT SELECT ON scripture_verse_revisions TO gita_app;
   END IF;
 END;
-$;
+$grant$;

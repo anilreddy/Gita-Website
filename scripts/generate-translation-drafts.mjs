@@ -126,7 +126,9 @@ async function requestBatch(task) {
           authorization: 'Bearer ' + apiKey,
           'content-type': 'application/json'
         },
-        body: JSON.stringify({ model, messages, response_format: schema, store: false }),
+        // Google's OpenAI-compatible Gemini endpoint does not need the
+        // OpenAI-specific store flag; omit it for maximum compatibility.
+        body: JSON.stringify({ model, messages, response_format: schema }),
         signal: AbortSignal.timeout(120000)
       });
     } catch (error) {
@@ -185,9 +187,18 @@ async function requestBatch(task) {
       continue;
     }
     if (!response.ok) {
-      const message = body?.error?.message ?? 'HTTP ' + response.status;
-      const requestId = response.headers.get('x-request-id') ?? 'not provided';
-      throw new Error('Translation API request failed: ' + message + ' (request ID: ' + requestId + ').');
+      const message = body?.error?.message
+        ?? body?.message
+        ?? body?.error?.status
+        ?? JSON.stringify(body).slice(0, 1600)
+        ?? 'HTTP ' + response.status;
+      const requestId = response.headers.get('x-request-id')
+        ?? response.headers.get('request-id')
+        ?? 'not provided';
+      throw new Error(
+        'Translation API request failed (HTTP ' + response.status + '): ' +
+        String(message) + ' (request ID: ' + requestId + ').'
+      );
     }
     const choice = body?.choices?.[0];
     if (choice?.finish_reason !== 'stop') {

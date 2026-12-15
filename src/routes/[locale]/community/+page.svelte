@@ -434,14 +434,14 @@
             <span class="language-badge" lang={data.provisionalTarget.language}>
               {LOCALE_NATIVE_NAMES[data.provisionalTarget.language as Locale] ?? data.provisionalTarget.language}
             </span>
-            <span class="version">Provisional · AI-assisted</span>
+            <span class="version">{communityText(locale, 'provisionalDraft')}</span>
           </div>
           <p class="translation-text" lang={data.provisionalTarget.language}>{data.provisionalTarget.text}</p>
-          <p class="ai-note">Not independently verified. Source rights review: {data.provisionalTarget.sourceRightsReviewStatus}. Corrections are reviewed before any change is applied.</p>
+          <p class="ai-note">{communityText(locale, 'provisionalNotice')} Source rights review: {data.provisionalTarget.sourceRightsReviewStatus}.</p>
           <div class="card-footer">
             <span class="subtle-copy">Draft reference {data.provisionalTarget.chapter}:{data.provisionalTarget.verse}</span>
             <button class="text-button" type="button" onclick={() => chooseProvisionalSuggestion(data.provisionalTarget!)}>
-              {user ? 'Suggest a correction' : 'Sign in to suggest a correction'}
+              {user ? communityText(locale, 'suggestCorrection') : communityText(locale, 'signInToSuggest')}
             </button>
           </div>
         </article>

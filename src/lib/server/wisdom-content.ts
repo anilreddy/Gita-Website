@@ -1,4 +1,5 @@
 import { chapters } from "$lib/data/chapters";
+import { getWisdomDraft } from "$lib/data/wisdom-drafts";
 import {
   getWisdomCategory,
   getWisdomTopic,
@@ -18,12 +19,27 @@ function backendConfigured(bindings?: RuntimeBindings): boolean {
   return Boolean(apiInternalURL(bindings));
 }
 
+function provisionalTopic(slug: string, categorySlug: string, locale: Locale): ApiWisdomTopic | null {
+  const draft = getWisdomDraft(slug, locale);
+  if (!draft) return null;
+  return {
+    slug, categorySlug, title: draft.title, titleLanguage: draft.language,
+    summary: draft.summary, body: draft.body, reflection: draft.reflection,
+    safetyNote: "Provisional, AI-assisted original reflection. This is not scripture, a verified translation, or an authoritative traditional commentary. No verse mapping has been independently reviewed.",
+    interpretationType: "practical_interpretation", author: "GITA editorial team (AI-assisted draft)",
+    attribution: "Original explanatory draft prepared for GITA; pending independent editorial, theological, and language review.",
+    language: locale, contentPublished: false, contentStatus: "provisional", isAiAssisted: true, references: [],
+  };
+}
+
 function topicStub(
   slug: string,
   categorySlug: string,
   locale: Locale,
   titleEn?: string,
 ): ApiWisdomTopic {
+  const draft = provisionalTopic(slug, categorySlug, locale);
+  if (draft) return draft;
   return {
     slug,
     categorySlug,
@@ -147,7 +163,8 @@ function sanitizeTopic(
   )
     return null;
   if (!item.contentPublished)
-    return topicStub(item.slug, item.categorySlug, locale, definition.titleEn);
+    return provisionalTopic(item.slug, item.categorySlug, locale) ??
+      topicStub(item.slug, item.categorySlug, locale, definition.titleEn);
 
   const references = Array.isArray(item.references) ? item.references : [];
   const validInterpretation =
@@ -309,15 +326,18 @@ export async function fetchWisdomTopic(
   const definition = getWisdomTopic(slug);
   if (!definition) return null;
   if (!backendConfigured(bindings))
-    return topicStub(slug, definition.categorySlug, locale, definition.titleEn);
+    return provisionalTopic(slug, definition.categorySlug, locale) ??
+      topicStub(slug, definition.categorySlug, locale, definition.titleEn);
   try {
     const item = await gitaApi.wisdomTopic(slug, locale, fetcher);
     return (
       sanitizeTopic(item, locale) ??
+      provisionalTopic(slug, definition.categorySlug, locale) ??
       topicStub(slug, definition.categorySlug, locale, definition.titleEn)
     );
   } catch {
-    return topicStub(slug, definition.categorySlug, locale, definition.titleEn);
+    return provisionalTopic(slug, definition.categorySlug, locale) ??
+      topicStub(slug, definition.categorySlug, locale, definition.titleEn);
   }
 }
 

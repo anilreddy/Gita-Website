@@ -15,7 +15,7 @@
     <p lang={topic.contentPublished ? locale : undefined}>{topic.summary ?? translate(locale, 'ui.contentUnavailable')}</p>
   {/if}
   <span class="topic-meta">
-    {#if topic.contentPublished}{topic.references.length} {translate(locale, 'ui.references')}{:else}{translate(locale, 'ui.notAvailable')}{/if}
+    {#if topic.contentPublished}{topic.references.length} {translate(locale, 'ui.references')}{:else if topic.contentStatus === "provisional"}Provisional draft · AI-assisted{:else}{translate(locale, 'ui.notAvailable')}{/if}
     <ArrowUpRight size={15} />
   </span>
 </a>

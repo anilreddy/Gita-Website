@@ -35,6 +35,13 @@ const outputPath = resolve(root, option('--output', 'data/translations/drafts.bu
 const batchSize = Number(option('--batch-size', '10'));
 const concurrency = Number(option('--concurrency', '1'));
 const minIntervalMs = Number(option('--min-interval-ms', '15000'));
+const languageCodes = option('--languages', 'en,te,hi').split(',').map((code) => code.trim()).filter(Boolean);
+const supportedLanguageCodes = new Set(TRANSLATION_LANGUAGES.map(({ code }) => code));
+if (!languageCodes.length || new Set(languageCodes).size !== languageCodes.length ||
+    languageCodes.some((code) => !supportedLanguageCodes.has(code))) {
+  throw new Error('--languages must be a comma-separated list of unique supported codes: ' +
+    TRANSLATION_LANGUAGES.map(({ code }) => code).join(',') + '.');
+}
 if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 20) throw new Error('--batch-size must be an integer from 1 to 20.');
 if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 4) throw new Error('--concurrency must be an integer from 1 to 4.');
 if (!Number.isInteger(minIntervalMs) || minIntervalMs < 0 || minIntervalMs > 120000) throw new Error('--min-interval-ms must be an integer from 0 to 120000.');
@@ -77,8 +84,9 @@ for (const record of existingRecords) {
   recordsByKey.set(key, record);
 }
 
+const selectedLanguages = TRANSLATION_LANGUAGES.filter(({ code }) => languageCodes.includes(code));
 const tasks = [];
-for (const language of TRANSLATION_LANGUAGES) {
+for (const language of selectedLanguages) {
   for (let start = 0; start < sourceVerses.length; start += batchSize) {
     const batch = sourceVerses.slice(start, start + batchSize);
     const missing = batch.filter((verse) => !recordsByKey.has(language.code + ':' + verse.chapter + '.' + verse.verse));
@@ -159,13 +167,32 @@ async function requestBatch(task) {
       continue;
     }
     const rawBody = await response.text();
-    let body = {};
-    try { body = rawBody ? JSON.parse(rawBody) : {}; } catch { /* retain raw provider body for diagnostics */ }
+    let parsedBody = {};
+    try { parsedBody = rawBody ? JSON.parse(rawBody) : {}; } catch { /* retain raw provider body for diagnostics */ }
+    const body = Array.isArray(parsedBody) ? (parsedBody[0] ?? {}) : parsedBody;
     if (response.status === 429) {
       const apiError = body?.error ?? {};
-      const detailReason = apiError?.details?.find?.((detail) => detail?.reason)?.reason;
+      const details = apiError?.details ?? [];
+      const quotaViolation = details.find((detail) => detail?.['@type']?.includes?.('QuotaFailure'))
+        ?.violations?.[0];
+      const retryInfo = details.find((detail) => detail?.['@type']?.includes?.('RetryInfo'));
+      const detailReason = quotaViolation?.reason ?? apiError?.status;
       const code = apiError.code ?? apiError.status ?? apiError.type ?? detailReason ?? 'unknown_429';
       const message = apiError.message ?? body?.message ?? (rawBody || 'The provider returned an empty error body.').slice(0, 1600);
+      const isDailyFreeTierLimit = String(quotaViolation?.quotaMetric ?? message)
+        .includes('generate_content_free_tier_requests') ||
+        /per day limit exceeded on Free Tier/i.test(String(message));
+      if (isDailyFreeTierLimit) {
+        const retryDelay = retryInfo?.retryDelay ?? '';
+        throw new Error(
+          'Gemini free-tier daily request quota is exhausted for model ' + model +
+          '. This is not a temporary per-minute rate limit; retries will not help. ' +
+          'Google says to retry after ' + (retryDelay || 'the quota reset') +
+          '. Completed draft records have been checkpointed. Check https://aistudio.google.com/rate-limit ' +
+          'and rerun with resume_from_run_id after the quota resets. Provider message: ' +
+          String(message).slice(0, 1200)
+        );
+      }
       const requestId = response.headers.get('x-request-id')
         ?? response.headers.get('request-id')
         ?? response.headers.get('x-goog-request-id')
@@ -286,7 +313,7 @@ async function worker() {
 await Promise.all(Array.from({ length: concurrency }, () => worker()));
 if (failure) throw failure;
 await persist();
-const expected = TRANSLATION_LANGUAGES.length * 700;
+const expected = selectedLanguages.length * 700;
 if (recordsByKey.size !== expected) {
   throw new Error('Draft generation incomplete: expected ' + expected + ' records, found ' + recordsByKey.size + '. The partial bundle is preserved for safe resume.');
 }

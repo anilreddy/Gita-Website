@@ -11,6 +11,7 @@
   export let chapter: number;
   export let verse: number;
   export let publishedVerse: ApiVerse | null = null;
+  export let provisionalVerse: { text: string; sanskrit: string; transliteration: string; sourceTitle: string; sourceUrl: string; sourceLicense: string; sourceRightsReviewStatus: string } | null = null;
   export let publishedTranslation: ApiPublishedTranslation | null = null;
   export let publishedWordMeanings: ApiPublishedWordMeaningSet | null = null;
   export let publishedExplanation: ApiPublishedExplanation | null = null;
@@ -26,15 +27,17 @@
   }
 </script>
 <div class="reader-stack">
-  <SanskritVerse {locale} sanskrit={publishedVerse?.sanskrit ?? null} transliteration={publishedVerse?.transliteration ?? null} emptyMessage={translate(locale, 'ui.contentPending')} />
+  <SanskritVerse {locale} sanskrit={publishedVerse?.sanskrit ?? provisionalVerse?.sanskrit ?? null} transliteration={publishedVerse?.transliteration ?? provisionalVerse?.transliteration ?? null} emptyMessage={translate(locale, 'ui.contentPending')} />
   <TranslationPanel
     {locale}
-    text={translationText}
-    source={translationSource}
+    text={translationText ?? provisionalVerse?.text ?? null}
+    source={translationSource ?? provisionalVerse?.sourceTitle ?? null}
     translator={publishedTranslation?.translator ?? null}
     license={publishedTranslation?.source.license ?? null}
     attribution={publishedTranslation?.source.attribution ?? null}
-    aiAssisted={publishedTranslation?.isAiAssisted ?? false}
+    aiAssisted={publishedTranslation?.isAiAssisted ?? Boolean(provisionalVerse)}
+    provisional={Boolean(!publishedTranslation && provisionalVerse)}
+    provisionalNotice={provisionalVerse ? `AI-assisted draft · source rights review: ${provisionalVerse.sourceRightsReviewStatus}. ${provisionalVerse.sourceLicense}. ${provisionalVerse.sourceUrl}` : null}
   />
   <VerseLanguageNavigation {locale} {chapter} {verse} publishedLanguages={translationLanguages} />
 

@@ -81,10 +81,12 @@ test('language switching retains the chapter and verse reference without an Engl
   await expect(page).toHaveURL(/\/te\/gita\/chapter-2\/verse-47$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'te');
   await expect(
-    page
-      .getByRole('region', { name: /శ్లోకం/ })
-      .getByText('ఈ భాషలో సమీక్షించిన సమాచారం ఇంకా అందుబాటులో లేదు.', { exact: true }),
+    page.getByText(
+      'Provisional community draft · AI-assisted · not independently verified. Corrections are welcome and will be reviewed before publication.',
+      { exact: true },
+    ),
   ).toBeVisible();
+  await expect(page.locator('.translation[lang="te"]')).toBeVisible();
   await expect(
     page.getByText(
       'This reference is valid, but its text and translation are not yet reviewed for publication.',

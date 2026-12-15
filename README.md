@@ -31,6 +31,8 @@ The Vite server runs at `http://localhost:5173`. The frontend can run without th
 
 The protected editorial desk is available at `/{locale}/editorial/wisdom` (for example, `/en/editorial/wisdom`). It requires `API_INTERNAL_URL` and a random `EDITORIAL_SESSION_SECRET` of at least 32 characters. Editors sign in with provisioned editorial API keys; the Go API enforces roles and publication checks. On Cloudflare Workers, configure `API_INTERNAL_URL` as a Worker variable and `EDITORIAL_SESSION_SECRET` as a Worker secret. See `backend/openapi/openapi.yaml` for the API contract.
 
+The community translation workflow is available at `/{locale}/community`. It compares only published, rights-cleared translations and lets verified readers submit proposals for editorial review; proposals never modify canonical text or publish content. Optional email magic-link and Google sign-in are configured with the backend `COMMUNITY_AUTH_SECRET`, SMTP variables, and/or Google OAuth variables in `.env`. Editorial reviewers use the private `/{locale}/editorial/community-suggestions` desk; community and editorial identities remain separate. See [the Phase 7.2 operations guide](docs/phase-7-community-auth.md) before enabling sign-in or deploying the migration.
+
 ## Backend and local stack
 
 The API requires Go 1.26+. Docker Compose runs the local PostgreSQL, migration, API, and web services.

@@ -16,9 +16,11 @@ import (
 )
 
 type handler struct {
-	repo       content.Repository
-	logger     *slog.Logger
-	adminToken string
+	repo           content.Repository
+	logger         *slog.Logger
+	adminToken     string
+	allowedOrigins []string
+	community      CommunityOptions
 }
 
 type listResponse[T any] struct {

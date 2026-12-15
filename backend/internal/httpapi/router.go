@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/anilreddy/Gita-Website/backend/internal/community"
 	"github.com/anilreddy/Gita-Website/backend/internal/content"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -13,10 +14,20 @@ import (
 )
 
 func NewRouter(repo content.Repository, logger *slog.Logger, allowedOrigins []string, adminToken string) http.Handler {
+	return NewRouterWithCommunity(repo, logger, allowedOrigins, adminToken, CommunityOptions{})
+}
+
+func NewRouterWithCommunity(repo content.Repository, logger *slog.Logger, allowedOrigins []string, adminToken string, communityOptions CommunityOptions) http.Handler {
 	if logger == nil {
 		logger = slog.Default()
 	}
-	h := &handler{repo: repo, logger: logger, adminToken: adminToken}
+	if communityOptions.GoogleProvider == nil {
+		communityOptions.GoogleProvider = community.NewGoogleHTTPProvider()
+	}
+	h := &handler{
+		repo: repo, logger: logger, adminToken: adminToken,
+		allowedOrigins: append([]string(nil), allowedOrigins...), community: communityOptions,
+	}
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
 	r.Use(middleware.RealIP)
@@ -29,7 +40,7 @@ func NewRouter(repo content.Repository, logger *slog.Logger, allowedOrigins []st
 		r.Use(cors.Handler(cors.Options{
 			AllowedOrigins:   allowedOrigins,
 			AllowedMethods:   []string{http.MethodGet, http.MethodPost, http.MethodOptions},
-			AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "X-Admin-Actor", "X-Request-ID"},
+			AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "X-Admin-Actor", "X-CSRF-Token", "X-Request-ID"},
 			MaxAge:           300,
 			AllowCredentials: false,
 		}))
@@ -53,6 +64,7 @@ func NewRouter(repo content.Repository, logger *slog.Logger, allowedOrigins []st
 		api.Get("/scripture/edition", h.scriptureEdition)
 		api.Get("/scripture/offline-bundle", h.offlineScriptureBundle)
 		registerMultilingualRoutes(api, h)
+		registerCommunityRoutes(api, h)
 		registerScriptureGovernanceRoutes(api, h)
 		api.Post("/admin/scripture/validate", h.adminValidateScripture)
 		api.Post("/admin/scripture/imports", h.adminStageScriptureImport)

@@ -6,7 +6,10 @@ import (
 	"time"
 )
 
-var ErrNotFound = errors.New("content not found")
+var (
+	ErrNotFound = errors.New("content not found")
+	ErrConflict = errors.New("content conflict")
+)
 
 type Language struct {
 	Code       string `json:"code"`

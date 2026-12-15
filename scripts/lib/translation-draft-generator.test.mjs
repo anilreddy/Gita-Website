@@ -69,6 +69,17 @@ test('keeps generated records explicitly unreviewed and traces source verse', ()
   assert.equal(record.sourceSanskrit, sample[0].devanagari);
 });
 
+
+test('writes only the selected locales into a phased draft bundle', () => {
+  const sourceBundle = {
+    source: { title: 'Sanskrit Gita', url: 'https://example.org/source', rootRevision: 12, license: 'CC BY-SA 4.0', attribution: 'Source attribution' },
+    edition: { title: 'Pinned edition' },
+    chapters: [{ revision: 101 }, { revision: 202 }]
+  };
+  const bundle = makeDraftBundle(sourceBundle, 'abc123', [], '2026-12-14T00:00:00.000Z', ['en', 'te', 'hi']);
+  assert.deepEqual(bundle.languages.map(({ code }) => code), ['en', 'hi', 'te']);
+});
+
 test('records source attribution and keeps source rights review pending', () => {
   const sourceBundle = {
     source: { title: 'Sanskrit Gita', url: 'https://example.org/source', rootRevision: 12, license: 'CC BY-SA 4.0', attribution: 'Source attribution' },

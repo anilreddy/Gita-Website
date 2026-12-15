@@ -4,7 +4,7 @@
 
 Run the complete list in staging first. Production checks below are read-only unless explicitly called out. Use dedicated test accounts and a sink mailbox; do not send emails to real users. Never create or publish real scripture content during a smoke test. Record request IDs and outcomes, not tokens, cookies, personal data, or secret values.
 
-**Phase 7.4 execution status:** no staging or production smoke test, provider callback, migration, or deployment was run. The green CI run linked from the deployment guide is not a live smoke test. Use this document as a controlled procedure, not as evidence that the target environment passed.
+**Phase 7.4/7.5 execution status:** no staging or production smoke test, provider callback, migration, or production deployment was run. The provisional-correction workflow passed hosted CI after merge; this is not evidence of a live account/database deployment. The green CI run linked from the deployment guide is not a live smoke test. Use this document as a controlled procedure, not as evidence that the target environment passed.
 
 ## Pre-deployment checks
 
@@ -21,7 +21,7 @@ For each supported locale (`en`, `te`, `hi`, `kn`, `ta`, `ml`):
 2. Check translations, provenance/licensing labels, navigation, and fallback behavior.
 3. Run public search for a known published term and an unpublished fixture marker.
 4. Check wisdom list, category, topic/detail, daily/random, sitemap, and API discovery endpoints.
-5. Verify anonymous responses contain no draft, unverified, rights-unapproved, private suggestion, editorial note, email, auth/session token, or unpublished fixture.
+5. Verify anonymous published-content APIs, public comparison, and search contain no draft, unverified, rights-unapproved, private suggestion, editorial note, email, auth/session token, or unpublished fixture. Separately verify that the reader's approved provisional-bundle path shows only the intended English/Hindi/Telugu drafts with clear AI-assisted, unverified, and source-rights-pending notices; do not describe these as official publications.
 6. Verify `404`/empty behavior does not reveal whether a private record exists.
 
 The current seed/data may have no published verse; an operator must use an approved public record and an isolated unpublished fixture rather than interpreting an empty result as a healthy publication path.
@@ -29,9 +29,9 @@ The current seed/data may have no published verse; an operator must use an appro
 ## Community and editorial checks (staging only)
 
 1. Sign in with a dedicated test community account by the configured auth path; verify secure session handling and logout.
-2. Create one clearly marked staging suggestion against a public translation; verify it is visible to the owner and authorized editorial queue only.
+2. Create one clearly marked staging suggestion against a public translation and one correction against a provisional `en`, `hi`, or `te` verse reference; verify both are visible to the owner and authorized editorial queue only, and neither appears in public comparison/search.
 3. Attempt cross-account access, anonymous access, missing CSRF, wrong origin, stale session, and over-limit requests; confirm denial.
-4. Accept the suggestion as an authorized reviewer. Confirm API response is `published: false`, canonical text is unchanged, and public detail/search still show the old content.
+4. Accept each suggestion as an authorized reviewer. Confirm API response is `published: false`, canonical text is unchanged, and public detail/search still show the previously published state. Provisional draft display must remain explicitly provisional.
 5. As a non-publisher, attempt publication and confirm denial.
 6. Prepare and rights-review a separate staging canonical revision, then publish with a designated publisher account.
 7. Confirm it appears publicly only after the explicit publication action; confirm audit entries identify the editorial action without leaking credentials.

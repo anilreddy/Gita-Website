@@ -26,6 +26,7 @@ func registerMultilingualRoutes(api chi.Router, h *handler) {
 	api.Get("/chapters/{number}/verses/{verse}/explanations/{language}", h.getPublishedExplanation)
 
 	api.Get("/editorial/me", h.editorialMe)
+	api.Get("/editorial/translation-intake", h.listTranslationDraftIntake)
 	api.Get("/editorial/content", h.listEditorialContent)
 	api.Post("/editorial/content", h.createEditorialDraft)
 	api.Get("/editorial/content/{contentID}", h.getEditorialContent)

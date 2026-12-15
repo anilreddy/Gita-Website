@@ -2,7 +2,7 @@
 
 ## Approval and scope
 
-This workflow prepares original AI-assisted translations directly from the pinned Sanskrit source. It does not copy modern published translations. The target is 700 canonical references in each of English, Hindi, Telugu, Tamil, Kannada, and Malayalam (4,200 draft records).
+This workflow prepares original AI-assisted translations directly from the pinned Sanskrit source. It does not copy modern published translations. The long-term target is 700 canonical references in each of English, Hindi, Telugu, Tamil, Kannada, and Malayalam (4,200 draft records). The initial rollout is limited to English, Telugu, and Hindi (2,100 records); Kannada, Tamil, and Malayalam remain marked “Coming soon” until their drafts and editorial review are complete.
 
 User approval to proceed authorizes this project to prepare the draft content. It does not establish the legal rights status of the underlying source edition or approve any translation for publication. The generator therefore records source rights as pending and every translation as AI-assisted, draft, and pending review.
 
@@ -12,6 +12,7 @@ Before running the workflow, configure:
 
 - Repository secret `GEMINI_API_KEY` (preferred) or `OPENAI_API_KEY` (legacy name): a Gemini API key from Google AI Studio. The workflow maps this secret to the request client's key variable. Never paste the key into chat, source files, workflow inputs, or logs.
 - Repository variable `GITA_TRANSLATION_MODEL`: a Gemini model identifier enabled for your Gemini API project. For example, Google's OpenAI-compatibility guide currently demonstrates `gemini-4-hydrogen`.
+- Workflow input `languages`: comma-separated locale codes. It defaults to `en,te,hi` for the initial release; supported values are `en,te,hi,kn,ta,ml`.
 - The workflow routes requests to `https://generativelanguage.googleapis.com/v1beta/openai`; do not point a Gemini key at the default OpenAI endpoint.
 
 The generator uses Google's OpenAI-compatible Chat Completions endpoint with a strict JSON Schema response format. See Google's [OpenAI compatibility guide](https://ai.google.dev/gemini-api/docs/openai) and [structured outputs guide](https://ai.google.dev/gemini-api/docs/structured-output).

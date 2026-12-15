@@ -124,7 +124,9 @@
   .all-bookmarks { color:var(--color-bronze); font-size:.82rem; font-weight:650; text-decoration:none; }
   .journey-main { min-width:0; display:grid; gap:2.5rem; }
   .journey-section { display:grid; gap:1rem; }
-  .section-heading { display:flex; align-items:end; justify-content:space-between; gap:1rem; }
+  .section-heading { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:.5rem 1rem; }
+  .section-heading > div { min-width:0; }
+  .section-heading > a { min-width:0; white-space:normal; text-align:right; overflow-wrap:anywhere; }
   .section-heading .eyebrow { margin:0 0 .3rem; color:var(--color-bronze); font-size:.75rem; }
   h2 { margin:0; font:650 1.5rem/1.2 var(--font-display),sans-serif; letter-spacing:-.04em; }
   .section-heading>a { color:var(--color-bronze); font-size:.82rem; font-weight:650; text-decoration:none; }

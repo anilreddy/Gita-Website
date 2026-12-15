@@ -7,14 +7,23 @@ const PAGE_CACHE = `gita-pages-${version}`;
 const PRECACHE = [...assets, ...immutable, ...prerendered].map((entry) => entry.path);
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(ASSET_CACHE).then((cache) => cache.addAll(PRECACHE)));
-  self.skipWaiting();
+  // A single stale or unavailable manifest asset must not reject the entire
+  // service-worker install. Cache the resources that are currently reachable.
+  event.waitUntil((async () => {
+    const cache = await caches.open(ASSET_CACHE);
+    await Promise.allSettled(PRECACHE.map((path) => cache.add(path)));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((key) => key.startsWith('gita-') && key !== ASSET_CACHE && key !== PAGE_CACHE).map((key) => caches.delete(key)));
+    await Promise.all(
+      keys
+        .filter((key) => key.startsWith('gita-') && key !== ASSET_CACHE && key !== PAGE_CACHE)
+        .map((key) => caches.delete(key)),
+    );
     await self.clients.claim();
   })());
 });
@@ -29,22 +38,44 @@ self.addEventListener('fetch', (event) => {
       try {
         const response = await fetch(request);
         if (response.ok && response.headers.get('content-type')?.includes('text/html')) {
-          const cache = await caches.open(PAGE_CACHE);
-          await cache.put(request, response.clone());
+          try {
+            const cache = await caches.open(PAGE_CACHE);
+            await cache.put(request, response.clone());
+          } catch {
+            // A cache quota/private-mode failure must not fail online navigation.
+          }
         }
         return response;
       } catch {
-        const cached = await caches.match(request);
-        if (cached) return cached;
-        return (await caches.match('/offline.html')) || Response.error();
+        try {
+          const cached = await caches.match(request);
+          if (cached) return cached;
+          const offline = await caches.match('/offline.html');
+          if (offline) return offline;
+        } catch {
+          // Fall through to a controlled offline response if Cache Storage fails.
+        }
+        return new Response('You are offline. Reconnect and try again.', {
+          status: 503,
+          statusText: 'Offline',
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+        });
       }
     })());
     return;
   }
 
   event.respondWith((async () => {
-    const cached = await caches.match(request);
-    if (cached) return cached;
-    return fetch(request);
+    try {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+    } catch {
+      // Continue to the network if Cache Storage is unavailable.
+    }
+    try {
+      return await fetch(request);
+    } catch {
+      return new Response(null, { status: 504, statusText: 'Offline' });
+    }
   })());
 });

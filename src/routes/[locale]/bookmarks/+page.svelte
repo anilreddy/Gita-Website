@@ -26,7 +26,7 @@
   >
     <a class="my-gita-link" href={localizePath(locale, '/my-gita')}>{translate(locale, 'journey.open')} ↗</a>
   </PageHero>
-  <section class="reading-width bookmarks-content">
+  <section class="page-width bookmarks-content">
     <BookmarkCollections {locale} />
     {#if !$bookmarkStorageAvailable}<EmptyState title={translate(locale, 'ui.notAvailable')} description={translate(locale, 'ui.offlineNote')} />
     {:else if $bookmarkEntries.length === 0}<EmptyState title={translate(locale, 'bookmarks.emptyTitle')} description={translate(locale, 'bookmarks.emptyBody')} />

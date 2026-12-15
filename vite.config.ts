@@ -29,6 +29,13 @@ export default defineConfig(({ mode }) => {
           'media-src': ['self', 'https://commons.wikimedia.org', 'https://upload.wikimedia.org'],
           'font-src': ['self'],
           'style-src': ['self'],
+          // SvelteKit's root wrapper and live-region announcer use these two
+          // fixed attributes. Permit only their hashes, never arbitrary inline CSS.
+          'style-src-attr': [
+            'unsafe-hashes',
+            'sha256-tcbDxjMo+xKqM21aCGYbs/QAJqB7yUXC06oPWDapBgc=',
+            'sha256-S8qMpvofolR8Mpjy4kQvEm7m1q8clzU4dfDH0AmvZjo='
+          ],
           'script-src': ['self'],
           'connect-src': ['self'],
           'object-src': ['none'],

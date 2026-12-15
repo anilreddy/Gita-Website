@@ -6,6 +6,11 @@ const localizedAlignmentWidths = [320, 390, 768, 1440];
 const localizedLocales = ['en', 'te', 'hi', 'kn', 'ta', 'ml'];
 const localizedLayoutRoutes = [
   { path: '/wisdom', top: '.page-hero__inner', content: '.category-list' },
+  { path: '/gita', top: '.page-hero__inner', content: '.explorer-content' },
+  { path: '/learn', top: '.page-hero__inner', content: '.learning-layout' },
+  { path: '/bookmarks', top: '.page-hero__inner', content: '.bookmarks-content' },
+  { path: '/my-gita', top: '.page-hero__inner', content: '.journey-layout' },
+  { path: '/search', top: '.page-hero__inner', content: '.search-results-section' },
   {
     path: '/wisdom/category/emotions-and-resilience',
     top: '.breadcrumb',
@@ -420,6 +425,24 @@ test('localized wisdom, daily wisdom, about, and settings pages stay aligned at 
             return {
               viewportWidth: window.innerWidth,
               scrollWidth: document.documentElement.scrollWidth,
+              overflowingElements: [...document.querySelectorAll('body *')]
+                .map((element) => {
+                  const bounds = element.getBoundingClientRect();
+                  return {
+                    tag: element.tagName.toLowerCase(),
+                    className: typeof element.className === 'string' ? element.className : '',
+                    left: Math.round(bounds.left),
+                    right: Math.round(bounds.right),
+                    width: Math.round(bounds.width),
+                    scrollWidth: element.scrollWidth,
+                    style: element.getAttribute('style'),
+                    text: (element.textContent ?? '').trim().slice(0, 80),
+                    href: element instanceof HTMLAnchorElement ? element.href : '',
+                    parent: element.parentElement?.outerHTML.slice(0, 700) ?? '',
+                  };
+                })
+                .filter((element) => element.right > window.innerWidth + 1 || element.left < -1)
+                .slice(0, 12),
               top: readBox(topSelector),
               content: readBox(contentSelector),
               heroAudioOverlap: overlapsAudio('.page-hero__eyebrow'),
@@ -447,9 +470,10 @@ test('localized wisdom, daily wisdom, about, and settings pages stay aligned at 
         );
         const description = `${path} at ${width}px`;
 
-        expect(layout.scrollWidth, `${description} should not overflow`).toBe(
-          layout.viewportWidth,
-        );
+        expect(
+          layout.scrollWidth,
+          `${description} should not overflow: ${JSON.stringify(layout.overflowingElements)}`,
+        ).toBe(layout.viewportWidth);
         expect(
           layout.audioPosition,
           `${description} should keep music fixed to the viewport`,
@@ -484,6 +508,52 @@ test('localized wisdom, daily wisdom, about, and settings pages stay aligned at 
       }
     }
   }
+});
+
+test('daily wisdom safely handles unavailable content without browser or CSP errors', async ({ page }) => {
+  const pageErrors: string[] = [];
+  const consoleErrors: string[] = [];
+  const policyViolations: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message.text());
+  });
+  await page.addInitScript(() => {
+    window.addEventListener('securitypolicyviolation', (event) => {
+      const violation = event as SecurityPolicyViolationEvent;
+      const target = violation.target instanceof HTMLElement
+        ? violation.target.outerHTML.slice(0, 500)
+        : String(violation.target);
+      const inlineStyles = [...document.querySelectorAll<HTMLElement>('[style]')]
+        .map((element) => element.outerHTML.slice(0, 400));
+      const list = (window as Window & { __cspViolations?: string[] }).__cspViolations ?? [];
+      list.push(JSON.stringify({
+        directive: violation.violatedDirective,
+        blockedURI: violation.blockedURI,
+        sourceFile: violation.sourceFile,
+        lineNumber: violation.lineNumber,
+        sample: violation.sample,
+        target,
+        inlineStyles,
+      }));
+      (window as Window & { __cspViolations?: string[] }).__cspViolations = list;
+    });
+  });
+
+  for (const route of ['/en/daily-wisdom', '/en/daily-wisdom?date=not-a-date', '/te/daily-wisdom']) {
+    const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
+    expect(response?.status(), `${route} should render`).toBe(200);
+    await expect(page.locator('main')).toBeVisible();
+    await expect(page.locator('.daily-card')).toBeVisible();
+  }
+
+  const violations = await page.evaluate(
+    () => (window as Window & { __cspViolations?: string[] }).__cspViolations ?? [],
+  );
+  policyViolations.push(...violations);
+  expect(pageErrors).toEqual([]);
+  expect(policyViolations).toEqual([]);
+  expect(consoleErrors).toEqual([]);
 });
 
 test('no horizontal overflow at target browser widths across key routes', async ({

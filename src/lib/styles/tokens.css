@@ -42,6 +42,7 @@
   --accent-soft: #f1e7d7;
   --focus-ring: #8a5d17;
   --button-foreground: #172233;
+  --reader-scale: 1;
 
   --font-display: 'Inter Variable';
   --font-body: 'Inter Variable';
@@ -88,6 +89,9 @@
   --breakpoint-mobile: 48rem;
   --breakpoint-tablet: 80rem;
 }
+
+:root[data-reader-scale='small'] { --reader-scale: 0.92; }
+:root[data-reader-scale='large'] { --reader-scale: 1.14; }
 
 :root[data-theme='dark'] {
   color-scheme: dark;

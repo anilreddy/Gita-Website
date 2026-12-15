@@ -24,14 +24,40 @@ export async function fetchPublishedDailyWisdom(
   bindings?: RuntimeBindings,
   date?: string,
 ): Promise<DailyWisdomSelection | null> {
-  if (!backendConfigured(bindings)) return null;
   try {
+    if (!backendConfigured(bindings)) return null;
     const selection = await gitaApi.dailyWisdom(locale, fetcher, date);
-    if (selection.language !== locale) return null;
+    if (!isValidDailyWisdomSelection(selection, locale)) return null;
     return selection;
   } catch {
+    // Daily wisdom is optional content. API, parsing, and runtime failures must
+    // degrade to the page's reviewed-content empty state, never reject the load.
     return null;
   }
+}
+
+function isValidDailyWisdomSelection(
+  value: DailyWisdomSelection,
+  locale: Locale,
+): boolean {
+  if (!value || typeof value !== "object" || value.language !== locale) return false;
+  const date = typeof value.date === "string" ? new Date(value.date) : new Date(Number.NaN);
+  return (
+    typeof value.date === "string" &&
+    !Number.isNaN(date.getTime()) &&
+    Number.isInteger(value.reference?.chapter) &&
+    value.reference.chapter >= 1 &&
+    value.reference.chapter <= 18 &&
+    Number.isInteger(value.reference?.verse) &&
+    value.reference.verse >= 1 &&
+    value.reference.verse <= 100 &&
+    typeof value.sanskrit === "string" &&
+    (typeof value.transliteration === "string" || value.transliteration === null) &&
+    typeof value.translation === "string" &&
+    typeof value.source === "string" &&
+    typeof value.explanation === "string" &&
+    typeof value.reflection === "string"
+  );
 }
 
 export async function fetchPublishedChapter(

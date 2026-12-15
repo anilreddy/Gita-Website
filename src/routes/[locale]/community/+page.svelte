@@ -150,19 +150,35 @@
     actionError = '';
     actionNotice = '';
     if (!user) {
-      document
-        .getElementById('community-sign-in')
-        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('community-sign-in')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     selectedBase = translation;
     suggestedText = translation.text;
     rationale = '';
-    requestAnimationFrame(() =>
-      document
-        .getElementById('suggestion-form')
-        ?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
-    );
+    requestAnimationFrame(() => document.getElementById('suggestion-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  }
+
+  function chooseProvisionalSuggestion(target: NonNullable<PageData['provisionalTarget']>) {
+    chooseSuggestion({
+      contentId: '',
+      chapter: target.chapter,
+      verse: target.verse,
+      language: target.language,
+      text: target.text,
+      version: 0,
+      translator: 'Provisional AI-assisted draft',
+      isAiAssisted: true,
+      licenseReference: target.sourceLicense,
+      source: {
+        id: 0,
+        name: target.sourceTitle,
+        license: target.sourceLicense,
+        attribution: 'Source rights review is pending; this draft is not a verified edition.',
+        url: target.sourceUrl,
+      },
+      publishedAt: '',
+    });
   }
 
   async function requestMagicLink(event: SubmitEvent) {
@@ -274,7 +290,9 @@
           'x-csrf-token': csrfToken(),
         },
         body: JSON.stringify({
-          baseContentId: selectedBase.contentId,
+          ...(selectedBase.contentId
+            ? { baseContentId: selectedBase.contentId }
+            : { chapter: selectedBase.chapter, verse: selectedBase.verse, language: selectedBase.language }),
           suggestedText,
           rationale,
         }),
@@ -410,6 +428,24 @@
       {#if notPublic}<p class="feedback note" role="status">
           {communityText(locale, 'notPublic')}
         </p>{/if}
+      {#if data.provisionalTarget}
+        <article class="translation-card provisional-target">
+          <div class="translation-topline">
+            <span class="language-badge" lang={data.provisionalTarget.language}>
+              {LOCALE_NATIVE_NAMES[data.provisionalTarget.language as Locale] ?? data.provisionalTarget.language}
+            </span>
+            <span class="version">{communityText(locale, 'provisionalDraft')}</span>
+          </div>
+          <p class="translation-text" lang={data.provisionalTarget.language}>{data.provisionalTarget.text}</p>
+          <p class="ai-note">{communityText(locale, 'provisionalNotice')} Source rights review: {data.provisionalTarget.sourceRightsReviewStatus}.</p>
+          <div class="card-footer">
+            <span class="subtle-copy">Draft reference {data.provisionalTarget.chapter}:{data.provisionalTarget.verse}</span>
+            <button class="text-button" type="button" onclick={() => chooseProvisionalSuggestion(data.provisionalTarget!)}>
+              {user ? communityText(locale, 'suggestCorrection') : communityText(locale, 'signInToSuggest')}
+            </button>
+          </div>
+        </article>
+      {/if}
       {#if comparison}
         <div class="verse-context">
           <div class="verse-copy">

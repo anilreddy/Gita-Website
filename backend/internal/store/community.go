@@ -278,22 +278,42 @@ func (p *Postgres) UpdateCommunityProfile(ctx context.Context, userID, displayNa
 }
 
 func (p *Postgres) CreateCommunitySuggestion(ctx context.Context, userID string, input content.CommunitySuggestionInput) (content.CommunitySuggestion, error) {
-	base, err := scanPublishedTranslation(p.pool.QueryRow(ctx, publishedTranslationSelect+`
-		AND item.content_id = $1::uuid`, input.BaseContentID))
-	if errors.Is(err, pgx.ErrNoRows) {
-		return content.CommunitySuggestion{}, content.ErrNotFound
-	}
-	if err != nil {
-		return content.CommunitySuggestion{}, fmt.Errorf("check public translation suggestion target: %w", err)
+	var baseID any
+	chapter, verse, language := input.Chapter, input.Verse, input.Language
+	if input.BaseContentID != "" {
+		base, err := scanPublishedTranslation(p.pool.QueryRow(ctx, publishedTranslationSelect+`
+			AND item.content_id = $1::uuid`, input.BaseContentID))
+		if errors.Is(err, pgx.ErrNoRows) {
+			return content.CommunitySuggestion{}, content.ErrNotFound
+		}
+		if err != nil {
+			return content.CommunitySuggestion{}, fmt.Errorf("check public translation suggestion target: %w", err)
+		}
+		baseID, chapter, verse, language = base.ContentID, base.Chapter, base.Verse, base.Language
+	} else {
+		if chapter < 1 || chapter > 18 || verse < 1 || verse > 100 ||
+			(language != "en" && language != "hi" && language != "te") {
+			return content.CommunitySuggestion{}, content.ErrNotFound
+		}
+		var exists bool
+		err := p.pool.QueryRow(ctx, `SELECT EXISTS (
+			SELECT 1 FROM scripture_verse_revisions
+			WHERE chapter_number = $1 AND verse_number = $2
+		)`, chapter, verse).Scan(&exists)
+		if err != nil {
+			return content.CommunitySuggestion{}, fmt.Errorf("validate provisional verse reference: %w", err)
+		}
+		if !exists {
+			return content.CommunitySuggestion{}, content.ErrNotFound
+		}
 	}
 	var suggestion content.CommunitySuggestion
-	err = p.pool.QueryRow(ctx, `INSERT INTO community_translation_suggestions(
+	err := p.pool.QueryRow(ctx, `INSERT INTO community_translation_suggestions(
 		user_id, base_content_id, chapter_number, verse_number, language_code, suggested_text, rationale
 	) VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7)
-	RETURNING suggestion_id::text, base_content_id::text, chapter_number, verse_number,
+	RETURNING suggestion_id::text, COALESCE(base_content_id::text, ''), chapter_number, verse_number,
 		language_code, suggested_text, rationale, status::text, created_at, updated_at`,
-		userID, base.ContentID, base.Chapter, base.Verse, base.Language,
-		input.SuggestedText, input.Rationale).Scan(
+		userID, baseID, chapter, verse, language, input.SuggestedText, input.Rationale).Scan(
 		&suggestion.ID, &suggestion.BaseContentID, &suggestion.Chapter, &suggestion.Verse,
 		&suggestion.Language, &suggestion.SuggestedText, &suggestion.Rationale,
 		&suggestion.Status, &suggestion.CreatedAt, &suggestion.UpdatedAt,
@@ -308,7 +328,7 @@ func (p *Postgres) ListCommunitySuggestions(ctx context.Context, userID string, 
 	if filter.Limit < 1 || filter.Limit > 100 {
 		filter.Limit = 50
 	}
-	query := `SELECT suggestion_id::text, base_content_id::text, chapter_number, verse_number,
+	query := `SELECT suggestion_id::text, COALESCE(base_content_id::text, ''), chapter_number, verse_number,
 		language_code, suggested_text, rationale, status::text, COALESCE(decision_note, ''), created_at, updated_at,
 		''::text AS contributor_name
 		FROM community_translation_suggestions WHERE user_id = $1::uuid`
@@ -331,7 +351,7 @@ func (p *Postgres) WithdrawCommunitySuggestion(ctx context.Context, userID, sugg
 	err := p.pool.QueryRow(ctx, `UPDATE community_translation_suggestions
 		SET status = 'withdrawn', withdrawn_by_community_user_id = $1::uuid
 		WHERE suggestion_id = $2::uuid AND user_id = $1::uuid AND status = 'pending'
-		RETURNING suggestion_id::text, base_content_id::text, chapter_number, verse_number,
+		RETURNING suggestion_id::text, COALESCE(base_content_id::text, ''), chapter_number, verse_number,
 			language_code, suggested_text, rationale, status::text, COALESCE(decision_note, ''), created_at, updated_at`,
 		userID, suggestionID).Scan(
 		&suggestion.ID, &suggestion.BaseContentID, &suggestion.Chapter, &suggestion.Verse,
@@ -354,7 +374,7 @@ func (p *Postgres) ListCommunityModerationQueue(ctx context.Context, identity co
 	if !identity.HasRole(content.RoleLanguageReviewer) && !identity.HasRole(content.RoleScripturalReviewer) {
 		return nil, errors.New("an editorial reviewer role is required to moderate community suggestions")
 	}
-	query := `SELECT suggestion.suggestion_id::text, suggestion.base_content_id::text,
+	query := `SELECT suggestion.suggestion_id::text, COALESCE(suggestion.base_content_id::text, ''),
 		suggestion.chapter_number, suggestion.verse_number, suggestion.language_code,
 		suggestion.suggested_text, suggestion.rationale, suggestion.status::text,
 		COALESCE(suggestion.decision_note, ''), suggestion.created_at, suggestion.updated_at,
@@ -393,7 +413,7 @@ func (p *Postgres) ModerateCommunitySuggestion(ctx context.Context, identity con
 		SET status = $2::translation_suggestion_status,
 			moderated_by_editorial_user_id = $3::uuid, decision_note = $4
 		WHERE suggestion_id = $1::uuid AND status IN ('pending', 'in_review')
-		RETURNING suggestion_id::text, base_content_id::text, chapter_number, verse_number,
+		RETURNING suggestion_id::text, COALESCE(base_content_id::text, ''), chapter_number, verse_number,
 			language_code, suggested_text, rationale, status::text, decision_note, created_at, updated_at`,
 		suggestionID, string(input.Decision), identity.ID, input.Note).Scan(
 		&suggestion.ID, &suggestion.BaseContentID, &suggestion.Chapter, &suggestion.Verse,

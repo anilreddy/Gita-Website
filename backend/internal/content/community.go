@@ -44,7 +44,10 @@ type CommunitySuggestion struct {
 }
 
 type CommunitySuggestionInput struct {
-	BaseContentID string `json:"baseContentId"`
+	BaseContentID string `json:"baseContentId,omitempty"`
+	Chapter       int    `json:"chapter,omitempty"`
+	Verse         int    `json:"verse,omitempty"`
+	Language      string `json:"language,omitempty"`
 	SuggestedText string `json:"suggestedText"`
 	Rationale     string `json:"rationale"`
 }

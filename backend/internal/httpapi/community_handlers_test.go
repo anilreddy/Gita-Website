@@ -136,3 +136,32 @@ func TestAcceptingCommunitySuggestionDoesNotPublishCanonicalContent(t *testing.T
 		t.Fatalf("acceptance response must explain the publication boundary, got %q", result.Message)
 	}
 }
+
+func TestCommunitySuggestionTargetValidation(t *testing.T) {
+	valid := []content.CommunitySuggestionInput{
+		{BaseContentID: "123e4567-e89b-12d3-a456-426614174000"},
+		{Chapter: 2, Verse: 47, Language: "en"},
+		{Chapter: 2, Verse: 47, Language: "hi"},
+		{Chapter: 2, Verse: 47, Language: "te"},
+	}
+	for _, input := range valid {
+		if !validCommunitySuggestionTarget(input) {
+			t.Errorf("expected valid suggestion target: %+v", input)
+		}
+	}
+	invalid := []content.CommunitySuggestionInput{
+		{},
+		{BaseContentID: "not-a-uuid"},
+		{BaseContentID: "123e4567-e89b-12d3-a456-426614174000", Chapter: 2, Verse: 47, Language: "en"},
+		{Chapter: 0, Verse: 47, Language: "en"},
+		{Chapter: 19, Verse: 1, Language: "en"},
+		{Chapter: 2, Verse: 0, Language: "en"},
+		{Chapter: 2, Verse: 101, Language: "en"},
+		{Chapter: 2, Verse: 47, Language: "kn"},
+	}
+	for _, input := range invalid {
+		if validCommunitySuggestionTarget(input) {
+			t.Errorf("expected invalid suggestion target: %+v", input)
+		}
+	}
+}

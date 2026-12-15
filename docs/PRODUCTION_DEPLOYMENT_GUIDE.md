@@ -78,7 +78,7 @@ See [`DATABASE_MIGRATION_GUIDE.md`](../DATABASE_MIGRATION_GUIDE.md). In summary:
 4. Deploy the API version compatible with the expanded schema; monitor readiness, errors, latency, pool usage, and outbox retries.
 5. Roll back the API image, not the schema, unless the database owner has separately approved a destructive schema rollback and verified recovery plan.
 
-Migration 008 is forward-only. It narrows direct `gita_app` community table writes and changes the audit trigger's execution privileges. Apply only after PostgreSQL 17 staging rehearsal. Do not run migration 007's down script with migration 008 installed.
+Migration 008 is forward-only. Migration 009 extends the community suggestion table for provisional verse targets and must be included in the PostgreSQL 17 staging rehearsal; verify the published-target trigger, provisional-target trigger, insert/update moderation transitions, audit event writes, and `gita_app` read access to canonical verse references. Do not run migration 007's down script with migration 008 or 009 installed.
 
 ## Google OAuth and SMTP
 

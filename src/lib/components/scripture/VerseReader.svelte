@@ -40,6 +40,9 @@
     provisionalNotice={provisionalVerse ? `AI-assisted draft · source rights review: ${provisionalVerse.sourceRightsReviewStatus}. ${provisionalVerse.sourceLicense}. ${provisionalVerse.sourceUrl}` : null}
   />
   <VerseLanguageNavigation {locale} {chapter} {verse} publishedLanguages={translationLanguages} />
+  {#if provisionalVerse && !publishedTranslation}
+    <p class="provisional-contribution-link"><a href={`/${locale}/community?chapter=${chapter}&verse=${verse}`}>Suggest a correction to this provisional draft</a></p>
+  {/if}
 
   <section class="editorial-section" aria-labelledby="word-meanings-heading">
     <h2 id="word-meanings-heading">{translate(locale, 'ui.wordMeaning')}</h2>
@@ -112,6 +115,8 @@
   .explanation { color:var(--ink); font:400 1.13rem/1.85 var(--font-body),serif; white-space:pre-wrap; }
   .interpretation-meta { color:var(--ink-soft); font-size:.82rem; }
   .ai-note { color:var(--ink-soft); font-size:.8rem; }
+  .provisional-contribution-link { margin: -.8rem 0 0; font-size: .86rem; }
+  .provisional-contribution-link a { color: var(--color-bronze); font-weight: 650; text-underline-offset: .18em; }
   .reference-note { margin:0; border-left:2px solid var(--color-gold); padding-left:.85rem; color:var(--ink-soft); font-size:.85rem; line-height:1.7; }
   @media (max-width:540px) { .word-pair { grid-template-columns:1fr; gap:.15rem; } .word-notes { grid-column:auto; } }
 </style>

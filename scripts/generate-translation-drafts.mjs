@@ -119,6 +119,8 @@ async function waitForRequestSlot() {
 
 async function requestBatch(task) {
   const messages = buildTranslationMessages(task.languageCode, task.verses);
+  const expectedReferences = task.verses.map((verse) => verse.chapter + '.' + verse.verse);
+  let invalidResponseCount = 0;
   const schema = {
     type: 'json_schema',
     json_schema: {
@@ -267,7 +269,37 @@ async function requestBatch(task) {
     } catch {
       throw new Error('Translation API returned invalid JSON for ' + task.languageCode + ' batch.');
     }
-    return validateTranslationBatch(task.languageCode, task.verses, payload);
+    try {
+      return validateTranslationBatch(task.languageCode, task.verses, payload);
+    } catch (error) {
+      invalidResponseCount += 1;
+      if (invalidResponseCount >= 3 || attempt === 6) {
+        throw new Error(
+          task.languageCode + ' batch failed validation after ' + invalidResponseCount +
+          ' model response(s). Expected only these references: ' + expectedReferences.join(', ') +
+          '. Last validation error: ' + error.message
+        );
+      }
+      // Keep the malformed response out of the draft bundle. Ask the model to
+      // repair only the requested references, explicitly enumerating the
+      // allowed chapter/verse pairs. The next response must pass the same
+      // independent local validator before any record can be checkpointed.
+      messages.push({ role: 'assistant', content: choice.message.content });
+      messages.push({
+        role: 'user',
+        content: [
+          'Your previous response failed validation: ' + error.message,
+          'Regenerate the ENTIRE translations array. Do not add commentary.',
+          'The ONLY allowed references are: ' + expectedReferences.join(', ') + '.',
+          'Use each allowed reference exactly once. Do not infer, add, substitute, or renumber any chapter or verse.',
+          'Preserve the original Sanskrit verse order and translate the exact corresponding Sanskrit text from the original request.'
+        ].join(' ')
+      });
+      process.stderr.write(
+        'Invalid ' + task.languageCode + ' batch response; requesting corrected references (' +
+        invalidResponseCount + '/3).\n'
+      );
+    }
   }
   throw new Error('Translation API retries exhausted.');
 }

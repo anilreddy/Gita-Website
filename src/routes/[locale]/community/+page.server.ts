@@ -96,10 +96,7 @@ export const load: PageServerLoad = async ({
   platform,
   setHeaders,
 }) => {
-  setHeaders({
-    'cache-control': 'no-store',
-    'referrer-policy': 'strict-origin-when-cross-origin',
-  });
+  setHeaders({ 'cache-control': 'no-store' });
   const locale = params.locale as Locale;
   const binding = serverBindings(platform);
   const [authResponse, userResponse] = await Promise.all([

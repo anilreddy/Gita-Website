@@ -108,7 +108,7 @@ func (m *SMTPMailer) send(ctx context.Context, recipient *mail.Address, subject,
 	}
 	defer client.Close()
 	if m.config.Port != 465 {
-		if _, supported := client.Extension("STARTTLS"); !supported {
+		if supported, _ := client.Extension("STARTTLS"); !supported {
 			return errors.New("SMTP server does not offer STARTTLS")
 		}
 		if err := client.StartTLS(tlsConfig); err != nil {

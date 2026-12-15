@@ -73,10 +73,7 @@ export const load: PageServerLoad = async ({
   url,
   setHeaders,
 }) => {
-  setHeaders({
-    'cache-control': 'no-store',
-    'referrer-policy': 'strict-origin-when-cross-origin',
-  });
+  setHeaders({ 'cache-control': 'no-store' });
   const locale = params.locale ?? 'en';
   const bindings = serverBindings(platform);
   const sessionConfigured = editorialSessionEnabled(bindings);

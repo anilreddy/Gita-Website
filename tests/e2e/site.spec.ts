@@ -96,7 +96,12 @@ test('language switching retains the chapter and verse reference without an Engl
 test('community comparison is discoverable and localized without exposing unpublished content', async ({
   page,
 }) => {
-  await page.goto('/te/community');
+  const response = await page.goto('/te/community');
+  expect(response?.headers()['referrer-policy']).toBe(
+    'strict-origin-when-cross-origin',
+  );
+  const verificationResponse = await page.request.get('/te/community/verify');
+  expect(verificationResponse.headers()['referrer-policy']).toBe('no-referrer');
   await expect(page.locator('html')).toHaveAttribute('lang', 'te');
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
     'అనువాదాలను పోల్చండి',

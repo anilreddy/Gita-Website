@@ -2,10 +2,13 @@ import type { Handle } from '@sveltejs/kit/hooks';
 import { isLocale } from '$lib/types/locale';
 
 export const handle: Handle = async ({ event, resolve }) => {
+  const referrerPolicy = /\/community\/verify\/?$/.test(event.url.pathname)
+    ? 'no-referrer'
+    : 'strict-origin-when-cross-origin';
   event.setHeaders({
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',
-    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Referrer-Policy': referrerPolicy,
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
     'Cross-Origin-Opener-Policy': 'same-origin',
     'Cross-Origin-Resource-Policy': 'same-origin',

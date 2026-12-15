@@ -80,11 +80,11 @@
   .menu-toggle { display:none; width:2.8rem; height:2.8rem; place-items:center; border:1px solid var(--border); border-radius:50%; color:inherit; background:transparent; cursor:pointer; }
   .header--home .menu-toggle { border-color:rgba(245,239,228,.25); }
   .mobile-navigation { display:none; }
-  @media (max-width:1150px) {
+  @media (max-width:1500px) {
     .desktop-nav { gap:.85rem; }
     .desktop-nav a,.search-link { font-size:.8rem; }
     .header-tools { gap:.55rem; }
-    :global(.header-cta) { display:none; }
+    :global(.button.header-cta) { display:none; }
     :global(.brand-line) { display:none; }
   }
   @media (max-width:1150px) {

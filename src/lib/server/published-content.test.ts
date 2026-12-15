@@ -64,6 +64,40 @@ describe('approved server content boundary', () => {
     await expect(fetchPublishedDailyWisdom('te', fetcher)).resolves.toBeNull();
   });
 
+  it('accepts valid daily wisdom payloads and safely rejects malformed dates and references', async () => {
+    process.env.API_INTERNAL_URL = 'http://content.internal:8080';
+    const valid = {
+      date: '2026-12-14T00:00:00Z',
+      reference: { chapter: 2, verse: 47 },
+      sanskrit: 'approved Sanskrit source',
+      transliteration: null,
+      translation: 'Reviewed translation',
+      source: 'approved source edition',
+      explanation: 'Reviewed explanation',
+      reflection: 'Reviewed reflection',
+      language: 'en'
+    };
+    const fetcher: typeof fetch = vi.fn(async () => Response.json(valid));
+
+    await expect(fetchPublishedDailyWisdom('en', fetcher)).resolves.toMatchObject({
+      date: valid.date,
+      reference: valid.reference,
+      language: 'en'
+    });
+
+    const malformedFetcher: typeof fetch = vi.fn(async () => Response.json({
+      ...valid,
+      date: 'not-a-date'
+    }));
+    await expect(fetchPublishedDailyWisdom('en', malformedFetcher)).resolves.toBeNull();
+
+    const invalidReferenceFetcher: typeof fetch = vi.fn(async () => Response.json({
+      ...valid,
+      reference: { chapter: 99, verse: 47 }
+    }));
+    await expect(fetchPublishedDailyWisdom('en', invalidReferenceFetcher)).resolves.toBeNull();
+  });
+
   it('accepts only exact-reference published translations, word meanings, and explanations', async () => {
     process.env.API_INTERNAL_URL = 'http://content.internal:8080';
     const source = { id: 9, name: 'Approved source', license: 'CC BY 4.0', attribution: 'Required attribution' };

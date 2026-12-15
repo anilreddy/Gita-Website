@@ -41,12 +41,10 @@ function isValidDailyWisdomSelection(
   locale: Locale,
 ): boolean {
   if (!value || typeof value !== "object" || value.language !== locale) return false;
-  const date = typeof value.date === "string" ? new Date(`${value.date}T00:00:00Z`) : new Date(Number.NaN);
+  const date = typeof value.date === "string" ? new Date(value.date) : new Date(Number.NaN);
   return (
     typeof value.date === "string" &&
-    /^\d{4}-\d{2}-\d{2}$/.test(value.date) &&
     !Number.isNaN(date.getTime()) &&
-    date.toISOString().slice(0, 10) === value.date &&
     Number.isInteger(value.reference?.chapter) &&
     value.reference.chapter >= 1 &&
     value.reference.chapter <= 18 &&
@@ -58,7 +56,8 @@ function isValidDailyWisdomSelection(
     typeof value.translation === "string" &&
     typeof value.source === "string" &&
     typeof value.explanation === "string" &&
-    typeof value.reflection === "string";
+    typeof value.reflection === "string"
+  );
 }
 
 export async function fetchPublishedChapter(

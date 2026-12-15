@@ -10,11 +10,15 @@
   export let license: string | null = null;
   export let attribution: string | null = null;
   export let aiAssisted = false;
+  export let provisional = false;
+  export let provisionalNotice: string | null = null;
 </script>
 <section class="translation-panel" aria-labelledby="translation-heading">
   <div class="panel-label"><Languages size={17} strokeWidth={1.6} aria-hidden="true" /><h2 id="translation-heading">{LOCALE_NATIVE_NAMES[locale]} · {translate(locale, 'ui.verse')}</h2></div>
   {#if text}
+    {#if provisional}<p class="provisional-notice" role="note">Provisional community draft · AI-assisted · not independently verified. Corrections are welcome and will be reviewed before publication.</p>{/if}
     <p class="translation" lang={locale}>{text}</p>
+    {#if provisionalNotice}<p class="provisional-source">{provisionalNotice}</p>{/if}
     <dl class="provenance">
       {#if translator}<div><dt>{translate(locale, 'ui.translator')}</dt><dd>{translator}</dd></div>{/if}
       {#if source}<div><dt>{translate(locale, 'ui.source')}</dt><dd>{source}</dd></div>{/if}
@@ -36,5 +40,7 @@
   .provenance div { display:flex; flex-wrap:wrap; gap:.3rem; }
   .provenance dt { font-weight:700; }
   .provenance dd { margin:0; }
+  .provisional-notice { margin:1rem 0 .5rem; border-left:3px solid var(--color-bronze); padding:.55rem .75rem; color:var(--ink-muted); background:var(--surface-highlight); font-size:.78rem; line-height:1.55; }
+  .provisional-source { margin:.4rem 0; color:var(--ink-soft); font-size:.72rem; line-height:1.5; overflow-wrap:anywhere; }
   .ai-note { margin:.75rem 0 0; color:var(--ink-soft); font-size:.76rem; line-height:1.5; }
 </style>

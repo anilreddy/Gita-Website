@@ -9,7 +9,7 @@ import (
 func validBundle() Bundle {
  b:=Bundle{SchemaVersion:1,TranslationMethod:"original_ai_assisted_draft",GeneratedAt:time.Date(2026,12,15,0,0,0,0,time.UTC),
  Source:Source{EditionTitle:"Test edition",URL:"https://example.org/gita",Revision:"rev-1",License:"CC BY-SA 4.0",Attribution:"Test attribution",RightsStatus:"pending"},
- Languages:[]Language{{"en","original_ai_assisted_draft"},{"te","original_ai_assisted_draft"},{"hi","original_ai_assisted_draft"}}}
+ Languages:[]Language{{Code:"en",Method:"original_ai_assisted_draft"},{Code:"te",Method:"original_ai_assisted_draft"},{Code:"hi",Method:"original_ai_assisted_draft"}}}
  for lang:=range expectedLanguages { for ch:=1;ch<=18;ch++ { for v:=1;v<=canonicalCounts[ch];v++ {
  b.Records=append(b.Records,Record{Chapter:ch,Verse:v,Language:lang,Text:"Draft",ContentOrigin:"original_ai_assisted_draft",WorkflowStatus:"draft",ReviewStatus:"pending",IsAIAssisted:true,SourceSanskrit:"संस्कृत",SourceIAST:"sanskrit",SourceReference:"1.1",GenerationModel:"test-model",PromptVersion:"test-v1",GeneratedAt:b.GeneratedAt})
  }}}

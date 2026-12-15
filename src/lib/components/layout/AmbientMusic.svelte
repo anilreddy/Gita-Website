@@ -46,7 +46,7 @@
     class:playing={isPlaying}
     type="button"
     aria-pressed={isPlaying}
-    aria-label={isPlaying ? 'Pause music' : 'Play divine flute'}
+    aria-label={isPlaying ? 'Now playing Pause music' : 'A moment of stillness Play divine flute'}
     title={isPlaying ? 'Pause music' : 'Play divine flute'}
     onclick={togglePlayback}
   >

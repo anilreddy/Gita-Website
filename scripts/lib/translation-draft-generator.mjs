@@ -117,7 +117,7 @@ export function makeDraftRecord(languageCode, translation, sourceVerse, model, g
   };
 }
 
-export function makeDraftBundle(sourceBundle, sourceBundleSha256, records, generatedAt = new Date().toISOString()) {
+export function makeDraftBundle(sourceBundle, sourceBundleSha256, records, generatedAt = new Date().toISOString(), languageCodes = TRANSLATION_LANGUAGES.map(({ code }) => code)) {
   const source = sourceBundle?.source ?? {};
   const edition = sourceBundle?.edition ?? {};
   const chapters = Array.isArray(sourceBundle?.chapters) ? sourceBundle.chapters : [];
@@ -137,7 +137,7 @@ export function makeDraftBundle(sourceBundle, sourceBundleSha256, records, gener
       sourceAttribution: source.attribution ?? 'Sanskrit Wikisource contributors; preserve revision-level attribution and change notices.',
       rightsReviewStatus: 'pending'
     },
-    languages: TRANSLATION_LANGUAGES.map(({ code, name, nativeName }) => ({
+    languages: TRANSLATION_LANGUAGES.filter(({ code }) => languageCodes.includes(code)).map(({ code, name, nativeName }) => ({
       code, name, nativeName, translationMethod: 'original_ai_assisted_draft'
     })),
     records

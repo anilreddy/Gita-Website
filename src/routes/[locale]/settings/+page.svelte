@@ -25,6 +25,7 @@
 <main id="main-content" class="page-surface settings-page">
   <PageHero
     className="settings-hero"
+    width="reading"
     eyebrow={`GITA · ${translate(locale, 'nav.settings')}`}
     title={translate(locale, 'nav.settings')}
     description={translate(locale, 'settings.saved')}
@@ -74,5 +75,17 @@
   .offline-note p { margin:0; font-size:.82rem; line-height:1.7; }
   .status-card { grid-template-columns:1fr; }
   .settings-footnote { margin:.5rem 0; color:var(--ink-soft); font-size:.8rem; text-align:center; }
-  @media (max-width:680px) { .setting-card,.setting-card:nth-of-type(3) { grid-template-columns:1fr; justify-items:start; } .setting-card :global(.language-select),.setting-card :global(.font-control) { grid-column:auto; justify-self:start; } .theme-options { grid-column:auto; } .system-note { grid-column:1; margin:0; } }
+  @media (max-width:680px) {
+    .setting-card,.setting-card:nth-of-type(3) { grid-template-columns:minmax(0,1fr); justify-items:start; }
+    .setting-card :global(.language-select),.setting-card :global(.font-control) { grid-column:auto; justify-self:start; }
+    .theme-options { display:grid; width:100%; grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .theme-options label { justify-content:center; min-width:0; padding-inline:.45rem; text-align:center; }
+    .setting-heading>div { min-width:0; }
+    .system-note { grid-column:1; margin:0; }
+  }
+  @media (min-width:380px) and (max-width:680px) {
+    .setting-card:nth-of-type(3) { grid-template-columns:minmax(0,1fr) auto; column-gap:.75rem; }
+    .setting-card:nth-of-type(3) .setting-heading { grid-column:1 / -1; }
+    .setting-card:nth-of-type(3) :global(.font-control) { grid-column:auto; justify-self:end; }
+  }
 </style>

@@ -169,7 +169,9 @@ test('community page sections align on desktop and remain usable on mobile', asy
 
       return {
         viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight,
         scrollWidth: document.documentElement.scrollWidth,
+        hero: rect('.community-hero'),
         content: rect('.community-content'),
         notice: rect('.notice-bar'),
         compare: rect('.compare-panel'),
@@ -177,6 +179,7 @@ test('community page sections align on desktop and remain usable on mobile', asy
         account: rect('.account-panel'),
         suggestions: rect('.suggestions-panel'),
         form: rect('.reference-form'),
+        comparisonGuidance: rect('.comparison-guidance'),
         chapterInput: rect('.reference-form label:nth-child(1) input'),
         verseInput: rect('.reference-form label:nth-child(2) input'),
         compareButton: rect('.reference-form .button'),
@@ -202,18 +205,25 @@ test('community page sections align on desktop and remain usable on mobile', asy
   await page.goto('/en/community');
   const desktop = await readLayout();
   expect(desktop.scrollWidth).toBe(desktop.viewportWidth);
-  expect(desktop.ambientPosition).toBe('absolute');
-  expect(desktop.ambientMusic.top).toBeGreaterThan(0);
-  expect(desktop.ambientMusic.top).toBeLessThan(120);
+  expect(desktop.ambientPosition).toBe('fixed');
+  expect(
+    desktop.viewportHeight - desktop.ambientMusic.bottom,
+  ).toBeGreaterThan(0);
+  expect(
+    desktop.viewportHeight - desktop.ambientMusic.bottom,
+  ).toBeLessThan(32);
   expect(desktop.form.top - desktop.compareHeading.bottom).toBeGreaterThanOrEqual(
     27,
   );
   expect(
+    desktop.comparisonGuidance.top - desktop.form.bottom,
+  ).toBeGreaterThanOrEqual(17);
+  expect(
     desktop.accountIntro.top - desktop.accountHeading.bottom,
-  ).toBeGreaterThanOrEqual(15);
+  ).toBeGreaterThanOrEqual(19);
   expect(
     desktop.suggestionsIntro.top - desktop.suggestionsHeading.bottom,
-  ).toBeGreaterThanOrEqual(15);
+  ).toBeGreaterThanOrEqual(19);
   for (const section of [
     desktop.notice,
     desktop.compare,
@@ -236,23 +246,30 @@ test('community page sections align on desktop and remain usable on mobile', asy
     Math.abs(desktop.account.width - desktop.suggestions.width),
   ).toBeLessThanOrEqual(1);
   expect(desktop.suggestions.left).toBeGreaterThan(desktop.account.right);
-  expect(overlaps(desktop.ambientMusic, desktop.content)).toBe(false);
+  expect(overlaps(desktop.ambientMusic, desktop.hero)).toBe(false);
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobile = await readLayout();
   expect(mobile.scrollWidth).toBe(mobile.viewportWidth);
-  expect(mobile.ambientPosition).toBe('absolute');
-  expect(mobile.ambientMusic.top).toBeGreaterThan(0);
-  expect(mobile.ambientMusic.top).toBeLessThan(120);
+  expect(mobile.ambientPosition).toBe('fixed');
+  expect(
+    mobile.viewportHeight - mobile.ambientMusic.bottom,
+  ).toBeGreaterThan(0);
+  expect(
+    mobile.viewportHeight - mobile.ambientMusic.bottom,
+  ).toBeLessThan(32);
   expect(mobile.form.top - mobile.compareHeading.bottom).toBeGreaterThanOrEqual(
     27,
   );
   expect(
+    mobile.comparisonGuidance.top - mobile.form.bottom,
+  ).toBeGreaterThanOrEqual(17);
+  expect(
     mobile.accountIntro.top - mobile.accountHeading.bottom,
-  ).toBeGreaterThanOrEqual(15);
+  ).toBeGreaterThanOrEqual(19);
   expect(
     mobile.suggestionsIntro.top - mobile.suggestionsHeading.bottom,
-  ).toBeGreaterThanOrEqual(15);
+  ).toBeGreaterThanOrEqual(19);
   for (const section of [mobile.notice, mobile.compare, mobile.contribution]) {
     expect(Math.abs(section.left - mobile.content.left)).toBeLessThanOrEqual(1);
     expect(Math.abs(section.right - mobile.content.right)).toBeLessThanOrEqual(
@@ -276,7 +293,7 @@ test('community page sections align on desktop and remain usable on mobile', asy
     Math.abs(mobile.compareButton.right - mobile.form.right),
   ).toBeLessThanOrEqual(1);
   expect(mobile.compareButton.top).toBeGreaterThan(mobile.chapterInput.bottom);
-  expect(overlaps(mobile.ambientMusic, mobile.content)).toBe(false);
+  expect(overlaps(mobile.ambientMusic, mobile.hero)).toBe(false);
 });
 
 test('localized community hero text clears the music player and panels keep consistent spacing', async ({
@@ -330,7 +347,8 @@ test('localized community hero text clears the music player and panels keep cons
           viewportWidth: window.innerWidth,
           scrollWidth: document.documentElement.scrollWidth,
           playerPosition: getComputedStyle(player).position,
-          player: readBox('.ambient-music'),
+          playerBottomGap:
+            window.innerHeight - player.getBoundingClientRect().bottom,
           eyebrowOverlap: overlapsAudio('.community-hero .page-hero__eyebrow'),
           titleOverlap: overlapsAudio('.community-hero h1'),
           descriptionOverlap: overlapsAudio(
@@ -339,6 +357,9 @@ test('localized community hero text clears the music player and panels keep cons
           compareGap:
             readBox('.reference-form').top -
             readBox('.compare-panel .panel-heading').bottom,
+          guidanceGap:
+            readBox('.comparison-guidance').top -
+            readBox('.reference-form').bottom,
           accountGap:
             readBox('.account-panel > .subtle-copy').top -
             readBox('.account-panel .panel-heading').bottom,
@@ -353,16 +374,44 @@ test('localized community hero text clears the music player and panels keep cons
         layout.viewportWidth,
       );
       expect(layout.playerPosition, `${description} player placement`).toBe(
-        'absolute',
+        'fixed',
       );
-      expect(layout.player.top, `${description} player should stay below the header`).toBeGreaterThan(0);
-      expect(layout.player.top, `${description} player should stay near the hero top`).toBeLessThan(120);
-      expect(layout.eyebrowOverlap, `${description} eyebrow should clear the player`).toBe(false);
-      expect(layout.titleOverlap, `${description} title should clear the player`).toBe(false);
-      expect(layout.descriptionOverlap, `${description} description should clear the player`).toBe(false);
-      expect(layout.compareGap, `${description} compare form spacing`).toBeGreaterThanOrEqual(27);
-      expect(layout.accountGap, `${description} account intro spacing`).toBeGreaterThanOrEqual(15);
-      expect(layout.suggestionsGap, `${description} private-submissions spacing`).toBeGreaterThanOrEqual(15);
+      expect(
+        layout.playerBottomGap,
+        `${description} player bottom spacing`,
+      ).toBeGreaterThan(0);
+      expect(
+        layout.playerBottomGap,
+        `${description} player bottom spacing`,
+      ).toBeLessThan(32);
+      expect(
+        layout.eyebrowOverlap,
+        `${description} eyebrow should clear the player`,
+      ).toBe(false);
+      expect(
+        layout.titleOverlap,
+        `${description} title should clear the player`,
+      ).toBe(false);
+      expect(
+        layout.descriptionOverlap,
+        `${description} description should clear the player`,
+      ).toBe(false);
+      expect(
+        layout.compareGap,
+        `${description} compare form spacing`,
+      ).toBeGreaterThanOrEqual(27);
+      expect(
+        layout.guidanceGap,
+        `${description} comparison guidance spacing`,
+      ).toBeGreaterThanOrEqual(17);
+      expect(
+        layout.accountGap,
+        `${description} account intro spacing`,
+      ).toBeGreaterThanOrEqual(19);
+      expect(
+        layout.suggestionsGap,
+        `${description} private-submissions spacing`,
+      ).toBeGreaterThanOrEqual(19);
     }
   }
 });

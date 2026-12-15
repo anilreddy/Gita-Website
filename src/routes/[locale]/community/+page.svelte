@@ -546,7 +546,9 @@
           </div>
         {/if}
       {:else if !notPublic && !comparisonError}
-        <p class="empty-state">{communityText(locale, 'compareHint')}</p>
+        <p class="empty-state comparison-guidance">
+          {communityText(locale, 'compareHint')}
+        </p>
       {/if}
     </section>
 
@@ -805,14 +807,8 @@
     gap: 1.25rem;
     padding-top: 1.25rem;
   }
-  :global(body .community-page ~ .ambient-music) {
-    position: absolute;
-    top: calc(var(--header-height) + 1rem);
-    bottom: auto;
-  }
   :global(body .community-page .community-hero.page-hero h1),
   :global(body .community-page .community-hero.page-hero .page-hero__eyebrow) {
-    max-width: calc(100% - 16.5rem);
     overflow-wrap: anywhere;
   }
   .notice-bar {
@@ -1152,7 +1148,11 @@
     padding: 1rem;
     color: var(--ink-muted);
     font-size: 0.88rem;
+    line-height: 1.65;
     overflow-wrap: anywhere;
+  }
+  .comparison-guidance {
+    margin-top: 1.1rem;
   }
   .contribution-grid {
     display: grid;
@@ -1166,9 +1166,10 @@
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: 1rem;
+    gap: 1.25rem;
   }
-  .account-panel .feedback {
+  .account-panel .feedback,
+  .account-panel > .subtle-copy {
     margin: 0;
   }
   .account-heading {
@@ -1311,12 +1312,6 @@
   }
   .page-feedback {
     margin: 0;
-  }
-  @media (max-width: 480px) {
-    :global(body .community-page .community-hero.page-hero h1),
-    :global(body .community-page .community-hero.page-hero .page-hero__eyebrow) {
-      max-width: calc(100% - 4rem);
-    }
   }
   @media (max-width: 850px) {
     .contribution-grid {

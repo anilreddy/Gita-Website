@@ -34,6 +34,8 @@ An accepted suggestion remains a separate record. A later canonical edit, rights
 
 ## API surface
 
+Suggestion creation accepts either a currently public, rights-cleared translation UUID or a provisional chapter/verse reference with language `en`, `hi`, or `te`. The provisional bundle is rendered through the clearly labelled reader path and is not exposed as published API content or in public translation comparison. The existing published-target rights validator remains in force; provisional submissions use a separate canonical-reference and verified-account validator. Both paths retain the same reviewer permissions, immutable target/content rules, audit history, and non-publication semantics.
+
 Public/community routes are under `/api/v1/community`: auth configuration, email-link request/verification, Google start/callback, current profile, profile update, logout, published verse comparison, suggestion create/list, and owner-only pending withdrawal. Editorial moderation is under `/api/v1/editorial/community-suggestions` and requires the existing editorial authentication middleware and reviewer role checks.
 
 Migration `007_community_translations.down.sql` drops all community identity, session, proposal, audit, and notification tables and is destructive. Migration `008_community_privilege_hardening.up.sql` is forward-only; do not roll back schema by running `007` down while `008` is active. Prefer rolling back application images while keeping the expanded schema. Any destructive schema rollback requires a verified backup, an approved maintenance window, and a database administrator.

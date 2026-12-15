@@ -8,7 +8,8 @@
   export let locale: Locale;
   export let selection: DailyWisdomSelection | null = null;
 
-  $: date = selection ? new Date(selection.date) : new Date();
+  $: parsedDate = selection ? new Date(`${selection.date}T00:00:00Z`) : new Date();
+  $: date = Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
   $: formattedDate = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(date);
 </script>
 

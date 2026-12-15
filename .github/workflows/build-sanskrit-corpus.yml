@@ -21,7 +21,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
-          go-version: '1.23'
+          go-version: '1.26.12'
 
       - name: Check source-integrity verifier syntax
         run: node --check scripts/verify-wikisource-revisions.mjs

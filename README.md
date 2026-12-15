@@ -53,7 +53,7 @@ go test ./...
 go vet ./...
 ```
 
-The PostgreSQL integration test is opt-in; point `TEST_DATABASE_URL` at a disposable test database before running it.
+The PostgreSQL integration test is opt-in locally; point `TEST_DATABASE_URL` at a fresh disposable PostgreSQL database before running it. CI starts an ephemeral PostgreSQL 17 service and runs this test with the complete migration chain.
 
 ## Checks
 
@@ -70,3 +70,7 @@ Install Chromium before running the browser suite:
 npx playwright install chromium
 npm run test:e2e
 ```
+
+## Production and operations documentation
+
+The production deployment guide is in [`docs/PRODUCTION_DEPLOYMENT_GUIDE.md`](docs/PRODUCTION_DEPLOYMENT_GUIDE.md), and the audit and operations references are [`PRODUCTION_READINESS_AUDIT.md`](PRODUCTION_READINESS_AUDIT.md), [`ENVIRONMENT_VARIABLES.md`](ENVIRONMENT_VARIABLES.md), [`GOOGLE_OAUTH_SETUP.md`](GOOGLE_OAUTH_SETUP.md), [`SMTP_CONFIGURATION.md`](SMTP_CONFIGURATION.md), [`DATABASE_MIGRATION_GUIDE.md`](DATABASE_MIGRATION_GUIDE.md), [`CONTRIBUTION_WORKFLOW.md`](CONTRIBUTION_WORKFLOW.md), [`SECURITY_AND_RBAC.md`](SECURITY_AND_RBAC.md), [`PRODUCTION_SMOKE_TESTS.md`](PRODUCTION_SMOKE_TESTS.md), and [`ROLLBACK_AND_RECOVERY.md`](ROLLBACK_AND_RECOVERY.md).

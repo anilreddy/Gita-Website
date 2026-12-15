@@ -310,7 +310,7 @@ function persist() {
     const records = [...recordsByKey.values()].sort((a, b) =>
       a.language.localeCompare(b.language) || a.chapter - b.chapter || a.verse - b.verse
     );
-    const bundle = makeDraftBundle(sourceBundle, sourceHash, records);
+    const bundle = makeDraftBundle(sourceBundle, sourceHash, records, new Date().toISOString(), languageCodes);
     await mkdir(dirname(outputPath), { recursive: true });
     const temporaryPath = outputPath + '.tmp';
     await writeFile(temporaryPath, JSON.stringify(bundle, null, 2) + '\n', 'utf8');

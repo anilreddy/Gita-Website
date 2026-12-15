@@ -1,6 +1,6 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import { LOCALE_NATIVE_NAMES, localizePath, SUPPORTED_LOCALES, type Locale } from '$lib/types/locale';
+  import { CONTENT_AVAILABLE_LOCALES, LOCALE_NATIVE_NAMES, localizePath, SUPPORTED_LOCALES, type Locale } from '$lib/types/locale';
   import { translate } from '$lib/i18n/messages';
   import { Globe2 } from '@lucide/svelte';
   export let locale: Locale;
@@ -18,7 +18,9 @@
   <span class="sr-only">{translate(locale, 'ui.language')}</span>
   <select aria-label={translate(locale, 'ui.language')} value={locale} onchange={(event) => switchLocale(event.currentTarget.value)}>
     {#each SUPPORTED_LOCALES as code}
-      <option value={code}>{LOCALE_NATIVE_NAMES[code]}</option>
+      <option value={code} disabled={!CONTENT_AVAILABLE_LOCALES.includes(code as (typeof CONTENT_AVAILABLE_LOCALES)[number])}>
+        {LOCALE_NATIVE_NAMES[code]}{CONTENT_AVAILABLE_LOCALES.includes(code as (typeof CONTENT_AVAILABLE_LOCALES)[number]) ? '' : ' — Coming soon'}
+      </option>
     {/each}
   </select>
 </label>

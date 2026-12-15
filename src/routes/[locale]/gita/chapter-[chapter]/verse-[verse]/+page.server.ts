@@ -44,9 +44,9 @@ export const load: PageServerLoad = async ({ fetch, params, platform }) => {
         : null;
 
   const locale = params.locale as Locale;
+  const provisionalVerse = getProvisionalVerse(chapterNumber, verseNumber, locale);
   const [
     publishedVerse,
-    provisionalVerse: getProvisionalVerse(chapterNumber, verseNumber, locale),
     publishedTranslation,
     publishedWordMeanings,
     publishedExplanation,
@@ -93,6 +93,7 @@ export const load: PageServerLoad = async ({ fetch, params, platform }) => {
     previous,
     next,
     publishedVerse,
+    provisionalVerse,
     publishedTranslation,
     publishedWordMeanings,
     publishedExplanation,

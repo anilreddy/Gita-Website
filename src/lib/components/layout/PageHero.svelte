@@ -6,12 +6,14 @@
   export let tone: 'surface' | 'ink' = 'surface';
   export let className = '';
   export let headingId = 'page-title';
+  export let titleLanguage: string | undefined = undefined;
 </script>
 
 <section class={`page-hero page-hero--${tone} ${className}`} aria-labelledby={headingId}>
   <div class={`${width === 'reading' ? 'reading-width' : 'page-width'} page-hero__inner`}>
+    {#if $$slots.leading}<div class="page-hero__leading"><slot name="leading" /></div>{/if}
     <p class="page-hero__eyebrow">{eyebrow}</p>
-    <h1 id={headingId}>{title}</h1>
+    <h1 id={headingId} lang={titleLanguage}>{title}</h1>
     {#if description}<p class="page-hero__description">{description}</p>{/if}
     {#if $$slots.default}<div class="page-hero__extras"><slot /></div>{/if}
   </div>
@@ -29,6 +31,11 @@
     position: relative;
     padding-block: clamp(3.5rem, 7vw, 5.6rem) clamp(2.8rem, 5vw, 3.8rem);
   }
+  .page-hero__leading { margin: 0 0 1.15rem; }
+  :global(.page-hero__breadcrumb) { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; color:var(--ink-soft); font-size:.82rem; line-height:1.5; }
+  :global(.page-hero__breadcrumb a) { color:var(--color-bronze); text-decoration:none; text-underline-offset:.18em; }
+  :global(.page-hero__breadcrumb a:hover) { text-decoration:underline; }
+  :global(.page-hero__breadcrumb [aria-current="page"]) { color:var(--ink-muted); overflow-wrap:anywhere; }
   .page-hero__eyebrow {
     margin: 0 0 0.8rem;
     color: var(--accent);

@@ -13,13 +13,13 @@ const localizedLayoutRoutes = [
   { path: '/search', top: '.page-hero__inner', content: '.search-results-section' },
   {
     path: '/wisdom/category/emotions-and-resilience',
-    top: '.breadcrumb',
-    content: '.category-article',
+    top: '.page-hero__inner',
+    content: '.wisdom-detail-content',
   },
   {
     path: '/wisdom/purpose-of-life',
-    top: '.breadcrumb',
-    content: '.topic-article',
+    top: '.page-hero__inner',
+    content: '.wisdom-detail-content',
   },
   {
     path: '/daily-wisdom',

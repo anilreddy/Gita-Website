@@ -7,6 +7,7 @@
   import VerseCard from "$lib/components/scripture/VerseCard.svelte";
   import Button from "$lib/components/ui/Button.svelte";
   import Seo from "$lib/components/layout/Seo.svelte";
+  import PageHero from "$lib/components/layout/PageHero.svelte";
   export let data: PageData;
   $: locale = data.locale as Locale;
   $: topic = data.topic;
@@ -29,27 +30,30 @@
   path={`/${locale}/wisdom/${topic.slug}`}
 />
 <main id="main-content" class="page-surface topic-page">
-  <div class="reading-width breadcrumb">
-    <a href={localizePath(locale, "/wisdom")}
-      >{translate(locale, "nav.wisdom")}</a
-    ><span aria-hidden="true">/</span>
-    {#if category}<a
-        href={localizePath(locale, `/wisdom/category/${category.slug}`)}
-        lang={locale === "en" ? "en" : locale}
-        >{locale === "en"
-          ? category.titleEn
-          : translate(locale, "ui.contentUnavailable")}</a
-      ><span aria-hidden="true">/</span>{/if}
-    <span lang={topic.titleLanguage ?? locale}>{title}</span>
-  </div>
-  <article class="reading-width topic-article">
-    <p class="eyebrow">
-      {translate(locale, "nav.wisdom")} · {topic.contentStatus === "provisional" ? "PROVISIONAL · AI-ASSISTED DRAFT" : translate(locale, "ui.available")}
-    </p>
-    <span class="topic-symbol" aria-hidden="true">✺</span>
-    <h1 lang={topic.titleLanguage ?? locale}>{title}</h1>
+  <PageHero
+    className="wisdom-detail-hero"
+    eyebrow={`${translate(locale, "nav.wisdom")} · ${topic.contentStatus === "provisional" ? "PROVISIONAL · AI-ASSISTED DRAFT" : translate(locale, "ui.available")}`}
+    title={title}
+    titleLanguage={topic.titleLanguage ?? locale}
+    description={(topic.contentPublished || topic.contentStatus === "provisional") && topic.summary ? topic.summary : translate(locale, "ui.contentUnavailable")}
+  >
+    <svelte:fragment slot="leading">
+      <nav class="page-hero__breadcrumb" aria-label={translate(locale, "nav.wisdom")}>
+        <a href={localizePath(locale, "/wisdom")}>{translate(locale, "nav.wisdom")}</a>
+        {#if category}
+          <span aria-hidden="true">/</span>
+          <a href={localizePath(locale, `/wisdom/category/${category.slug}`)} lang={locale === "en" ? "en" : locale}>
+            {locale === "en" ? category.titleEn : translate(locale, "ui.contentUnavailable")}
+          </a>
+        {/if}
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" lang={topic.titleLanguage ?? locale}>{title}</span>
+      </nav>
+    </svelte:fragment>
+  </PageHero>
+  <section class="page-width wisdom-detail-content">
+    <article class="wisdom-reading-column topic-article">
     {#if (topic.contentPublished || topic.contentStatus === "provisional") && topic.summary}
-      <p class="lead" lang={locale}>{topic.summary}</p>
       {#if topic.interpretationType}<p class="interpretation-label">
           {translate(locale, "ui.explanation")}:
           <span lang="en">{topic.interpretationType.replaceAll("_", " ")}</span>
@@ -97,8 +101,6 @@
             </p>{/if}
         </aside>
       {/if}
-    {:else}
-      <p class="lead">{translate(locale, "ui.contentUnavailable")}</p>
     {/if}
     <div class="editorial-note">
       <span aria-hidden="true">i</span>
@@ -245,7 +247,8 @@
           : translate(locale, "nav.wisdom")}</Button
       >
     </div>
-  </article>
+    </article>
+  </section>
 </main>
 
 <style>
@@ -253,46 +256,11 @@
     min-height: 70vh;
     padding-bottom: 5rem;
   }
-  .breadcrumb {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6rem;
-    padding-block: 1.2rem;
-    color: var(--ink-soft);
-    font-size: 0.82rem;
-  }
-  .breadcrumb a {
-    color: var(--color-bronze);
-    text-decoration: none;
-  }
-  .topic-article {
-    padding-top: 2rem;
-  }
+  .wisdom-detail-content { padding-block: clamp(2rem, 5vw, 3.5rem) 1rem; }
+  .wisdom-reading-column { width: min(100%, 58rem); margin-inline: auto; min-width: 0; }
+  .topic-article { padding-top: 0; }
   .eyebrow {
     margin: 0 0 0.9rem;
-  }
-  .topic-symbol {
-    color: var(--color-bronze);
-    font-size: 2rem;
-  }
-  h1 {
-    max-width: 46rem;
-    margin: 0.5rem 0 0.8rem;
-    font:
-      650 clamp(2.4rem, 5vw, 3.75rem)/1.06 var(--font-display),
-      Georgia,
-      serif;
-    letter-spacing: -0.055em;
-    text-wrap: balance;
-    overflow-wrap: anywhere;
-  }
-  .lead {
-    max-width: 44rem;
-    margin: 0;
-    color: var(--ink-muted);
-    font-size: 1.12rem;
-    line-height: 1.8;
   }
   .interpretation-label {
     margin: 1.1rem 0 0.4rem;
@@ -454,12 +422,5 @@
   .return {
     margin-top: 2.5rem;
   }
-  @media (max-width: 650px) {
-    .topic-article {
-      padding-top: 1rem;
-    }
-    .traceability {
-      margin-left: 0;
-    }
-  }
+  @media (max-width: 650px) { .traceability { margin-left: 0; } }
 </style>

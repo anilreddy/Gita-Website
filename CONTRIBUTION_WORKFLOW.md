@@ -2,19 +2,19 @@
 
 ## Purpose and boundaries
 
-The community contribution feature creates suggestions against translations that are already public. A suggestion is not canonical content and cannot publish itself. Community identities are stored separately from editorial identities and role assignments. The app UI/API must preserve the distinction between a contribution, editorial acceptance, and explicit publication.
+The community contribution feature creates suggestions against either (a) a currently public, rights-cleared translation or (b) a separately labelled provisional English, Hindi, or Telugu draft shown in the reader. Provisional drafts are AI-assisted and remain unverified with source-rights review pending. A suggestion is not canonical content and cannot publish itself. Community identities are stored separately from editorial identities and role assignments. The app UI/API must preserve the distinction between a contribution, editorial acceptance, and explicit publication.
 
 ## User journey
 
-1. A visitor selects a currently public verse/translation and starts community sign-in by email magic link or configured Google OAuth.
+1. A visitor selects a currently public verse/translation or follows the correction link on a provisional reader draft, then starts community sign-in by email magic link or configured Google OAuth.
 2. The API validates origin, rate limits the request, and issues a short-lived single-use auth flow. Email delivery uses the transactional outbox. Google OAuth uses state and PKCE.
-3. The authenticated community user submits a language-specific translation suggestion, rationale, and optional reference details through the same-origin API.
-4. The API checks session, CSRF token, request origin, language/verse validity, and that the target translation is still public. A user can view and withdraw only their own pending proposal. Duplicate open proposals are prevented by a database constraint.
+3. The authenticated community user submits a language-specific translation suggestion and rationale through the same-origin API. Published targets use their content UUID; provisional targets use a chapter/verse reference and one of the draft languages (`en`, `hi`, `te`).
+4. The API checks session, CSRF token, request origin, language/verse validity, and the selected target mode. Published targets must still pass the existing rights-cleared publication query. Provisional targets must use an allowed draft language and an existing canonical verse reference; the database independently enforces the target and verified community account. A user can view and withdraw only their own pending proposal. Duplicate open proposals are prevented by database constraints for both target modes.
 5. A reviewer/editor with an active editorial identity and the required role sees the queue and reviews the suggestion. The review action records an append-only status event and an audited decision.
 6. A moderation decision of **accepted** means the suggestion is suitable for a separate editorial follow-up. It does not copy text into the canonical translation, update a published revision, or expose the suggestion publicly.
 7. A qualified editor separately prepares/edits a canonical content revision. Copy editing, source/license review, language/verse validation, and provenance must be complete.
 8. A distinct authorized publisher explicitly publishes the canonical revision through the publication workflow. Rights approval and publication remain independent decisions.
-9. The public reading/search APIs return only content that satisfies publication, verification, and source-rights filters. Private suggestions, drafts, notes, and audit events remain unavailable to anonymous users.
+9. The published-content reading/search APIs return only content that satisfies publication, verification, and source-rights filters. The reader has a separate, explicitly labelled local-bundle path for provisional AI-assisted drafts; those drafts are not returned by the published-content API or public comparison API. Private suggestions, notes, and audit events remain unavailable to anonymous users.
 
 ## Status vocabulary
 
@@ -42,6 +42,8 @@ The current language-review role is global rather than locale-scoped. If operati
 - An owner can retrieve/withdraw only their own pending item; another user cannot infer private content.
 - A stale/expired/revoked session, missing CSRF, wrong origin, invalid payload, and rate-limit excess fail closed.
 - A reviewer can moderate only with an active authorized editorial key.
+- Provisional suggestions can be created only for `en`, `hi`, or `te` and an existing canonical verse reference; published suggestions continue to require a currently public, rights-cleared content UUID.
+- Provisional suggestion insert and subsequent moderation/withdrawal transitions preserve immutable target/content fields and append-only audit events.
 - Accepted suggestion response explicitly states that nothing was published and returns `published: false`.
 - Acceptance does not alter canonical text, published revision, or anonymous search results.
 - A separate publisher with required rights checks can publish a prepared canonical revision; other roles cannot.

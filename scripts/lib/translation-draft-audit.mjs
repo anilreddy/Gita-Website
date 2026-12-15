@@ -77,20 +77,24 @@ export function auditTranslationBundle(bundle) {
       errors.push(`languages[${language.code}] must disclose original_ai_assisted_draft.`);
     }
   }
-  for (const { code } of SUPPORTED_TRANSLATION_LANGUAGES) {
-    if (!languageMetadata.has(code)) errors.push(`Missing language metadata: ${code}.`);
-  }
+  const selectedLanguages = SUPPORTED_TRANSLATION_LANGUAGES.filter(({ code }) => languageMetadata.has(code));
+  if (selectedLanguages.length === 0) errors.push('At least one supported language must be declared in bundle.languages.');
   for (const code of languageMetadata.keys()) {
     if (!LANGUAGE_CODES.has(code)) errors.push(`Unexpected language metadata: ${code}.`);
+  }
+  for (const record of records) {
+    if (LANGUAGE_CODES.has(record?.language) && !languageMetadata.has(record.language)) {
+      errors.push(`Record language ${record.language} is missing from bundle.languages metadata.`);
+    }
   }
 
   const seen = new Map();
   const receivedByLanguage = Object.fromEntries(
-    SUPPORTED_TRANSLATION_LANGUAGES.map(({ code }) => [code, 0])
+    selectedLanguages.map(({ code }) => [code, 0])
   );
   const reviewRows = [];
   const missingByLanguage = Object.fromEntries(
-    SUPPORTED_TRANSLATION_LANGUAGES.map(({ code }) => [code, []])
+    selectedLanguages.map(({ code }) => [code, []])
   );
 
   for (const [index, record] of records.entries()) {
@@ -147,7 +151,7 @@ export function auditTranslationBundle(bundle) {
     });
   }
 
-  for (const { code } of SUPPORTED_TRANSLATION_LANGUAGES) {
+  for (const { code } of selectedLanguages) {
     for (let chapter = 1; chapter <= 18; chapter += 1) {
       for (let verse = 1; verse <= CANONICAL_VERSE_COUNTS[chapter - 1]; verse += 1) {
         const key = `${code}:${chapter}.${verse}`;
@@ -159,14 +163,15 @@ export function auditTranslationBundle(bundle) {
     }
   }
 
-  const completeLanguages = SUPPORTED_TRANSLATION_LANGUAGES.filter(
+  const completeLanguages = selectedLanguages.filter(
     ({ code }) => missingByLanguage[code].length === 0 &&
       receivedByLanguage[code] === EXPECTED_VERSE_COUNT
   ).length;
-  const expectedRecords = EXPECTED_VERSE_COUNT * SUPPORTED_TRANSLATION_LANGUAGES.length;
+  const expectedRecords = EXPECTED_VERSE_COUNT * selectedLanguages.length;
   const summary = {
     expectedVersesPerLanguage: EXPECTED_VERSE_COUNT,
-    expectedLanguages: SUPPORTED_TRANSLATION_LANGUAGES.length,
+    expectedLanguages: selectedLanguages.length,
+    selectedLanguageCodes: selectedLanguages.map(({ code }) => code),
     expectedRecords,
     receivedRecords: records.length,
     completeLanguages,
@@ -174,7 +179,7 @@ export function auditTranslationBundle(bundle) {
     missingByLanguage,
     structurallyComplete: errors.length === 0 &&
       records.length === expectedRecords &&
-      completeLanguages === SUPPORTED_TRANSLATION_LANGUAGES.length,
+      completeLanguages === selectedLanguages.length,
     humanReviewRequired: true,
     publicationReady: false
   };

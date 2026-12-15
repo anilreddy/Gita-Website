@@ -7,6 +7,11 @@ on:
         description: 'Optional prior run ID containing a partial draft-bundle artifact'
         required: false
         type: string
+      languages:
+        description: 'Comma-separated locales to generate (default: English, Telugu, Hindi)'
+        required: true
+        default: 'en,te,hi'
+        type: string
 
 permissions:
   actions: read
@@ -74,10 +79,10 @@ jobs:
           node --test scripts/lib/translation-draft-generator.test.mjs
           node --test scripts/lib/translation-draft-audit.test.mjs
 
-      - name: Generate or resume all 4,200 translation drafts
+      - name: Generate or resume selected language translation drafts
         # Gemini project quotas are shared across workers. Pace requests below
         # common low-tier RPM ceilings to avoid parallel bursts.
-        run: node scripts/generate-translation-drafts.mjs --input data/scripture/wikisource-700.bundle.json --output data/translations/drafts.bundle.json --batch-size 10 --concurrency 1 --min-interval-ms 15000
+        run: node scripts/generate-translation-drafts.mjs --languages "${{ inputs.languages }}" --input data/scripture/wikisource-700.bundle.json --output data/translations/drafts.bundle.json --batch-size 10 --concurrency 1 --min-interval-ms 15000
 
       - name: Audit six-language coverage and create review register
         run: node scripts/audit-translation-drafts.mjs --input data/translations/drafts.bundle.json --out-dir artifacts/translation-draft-review

@@ -7,6 +7,7 @@
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import type { Locale } from '$lib/types/locale';
   import { translate } from '$lib/i18n/messages';
+  import { communityText } from '$lib/i18n/community';
   export let locale: Locale;
   export let chapter: number;
   export let verse: number;
@@ -37,11 +38,11 @@
     attribution={publishedTranslation?.source.attribution ?? null}
     aiAssisted={publishedTranslation?.isAiAssisted ?? Boolean(provisionalVerse)}
     provisional={Boolean(!publishedTranslation && provisionalVerse)}
-    provisionalNotice={provisionalVerse ? `AI-assisted draft · source rights review: ${provisionalVerse.sourceRightsReviewStatus}. ${provisionalVerse.sourceLicense}. ${provisionalVerse.sourceUrl}` : null}
+    provisionalNotice={provisionalVerse ? `${communityText(locale, 'provisionalNotice')} Source rights review: ${provisionalVerse.sourceRightsReviewStatus}. ${provisionalVerse.sourceLicense}. ${provisionalVerse.sourceUrl}` : null}
   />
   <VerseLanguageNavigation {locale} {chapter} {verse} publishedLanguages={translationLanguages} />
   {#if provisionalVerse && !publishedTranslation}
-    <p class="provisional-contribution-link"><a href={`/${locale}/community?chapter=${chapter}&verse=${verse}`}>Suggest a correction to this provisional draft</a></p>
+    <p class="provisional-contribution-link"><a href={`/${locale}/community?chapter=${chapter}&verse=${verse}`}>{communityText(locale, 'suggestCorrection')}</a></p>
   {/if}
 
   <section class="editorial-section" aria-labelledby="word-meanings-heading">

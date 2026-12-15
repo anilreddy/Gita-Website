@@ -2,7 +2,7 @@
 
 ## Authority and safety
 
-Only the named incident/release owner and database owner may authorize a production rollback or restore. This guide describes decision points; it does not authorize a production action. The audit did not access, modify, or deploy any production service. Never paste credentials, connection strings, backup identifiers that disclose sensitive information, or user data into incident chat.
+Only the named incident/release owner and database owner may authorize a production rollback or restore. This guide describes decision points; it does not authorize a production action. This assessment did not access, verify, modify, or deploy any production service and did not verify a target backup or restore point. Never paste credentials, connection strings, backup identifiers that disclose sensitive information, or user data into incident chat.
 
 ## Preferred rollback order
 
@@ -15,7 +15,7 @@ Only the named incident/release owner and database owner may authorize a product
 
 ## Schema changes
 
-Migration execution is transactional per migration, but previously committed migrations are not automatically reversed if a later migration fails. Inspect `schema_migrations` and actual schema state using an authorized database operator before retrying or applying a forward fix.
+Migration execution is transactional per migration, but previously committed migrations are not automatically reversed if a later migration fails. The runner records filenames only (no checksum/drift detection) in `schema_migrations`; inspect both that ledger and actual schema state using an authorized database operator before retrying or applying a forward fix. The assessment verified no target database or backup state.
 
 Migration `008_community_privilege_hardening.up.sql` is forward-only. Do not create an ad hoc down migration or run migration 007's destructive down script while 008 is installed. If a privilege change breaks the service, restore service through a reviewed forward fix or a compatible application version; preserve the stricter grants where possible.
 

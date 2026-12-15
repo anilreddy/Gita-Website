@@ -2,7 +2,7 @@
 
 ## Status and safety
 
-Google OAuth is implemented in the Go API but has not been exercised with a real Google project or account in this audit. No production client settings or credentials were viewed or changed. Validate only with a dedicated staging OAuth client and test account.
+Google OAuth is implemented in the Go API but has not been exercised with a real Google project or account in this assessment. No production client settings or credentials were viewed or changed. The Phase 7.4 repository tests use a fake provider to check state, PKCE S256, callback, verified-email rejection, secure session cookies, and replay; a PostgreSQL integration test checks magic-link single-use, verified-email/Google account linking, and session revocation when `TEST_DATABASE_URL` is set. These are code-level tests, not proof of Google Console configuration or live provider behavior. Validate only with a dedicated staging OAuth client and test account.
 
 ## Flow implemented by the application
 

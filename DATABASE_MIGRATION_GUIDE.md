@@ -2,7 +2,9 @@
 
 ## Scope and safety
 
-The API embeds SQL migrations from `backend/internal/migrate/migrations/` and applies them in lexical filename order. The migrator serializes startup with PostgreSQL advisory lock `728140621` and records migration filenames in `schema_migrations`. This table does not currently store checksums. Use a separate schema-owner/migrator role for one-shot migration execution; application replicas use non-owner `gita_app`.
+The API embeds SQL migrations from `backend/internal/migrate/migrations/` and applies them in lexical filename order. The migrator serializes execution with PostgreSQL advisory lock `728140621` and records migration filenames in `schema_migrations`; the ledger insert is in the same transaction as that migration. This table does not currently store checksums or detect edits/drift to an already-recorded migration. The runner skips recorded filenames, but the SQL files themselves are not generally rerunnable (`007` creates types/tables/functions without `IF NOT EXISTS`). If schema objects exist without the corresponding ledger record, do not retry blindly—inspect the actual schema and restore/repair plan first. Use a separate schema-owner/migrator role for one-shot migration execution; application replicas use non-owner `gita_app`.
+
+Migration 007 adds new community-owned tables, constraints, indexes, and triggers; it does not rewrite existing canonical scripture/translation rows. Migration 008 changes grants, role/function ownership, and trusted search paths rather than content records. This source-level compatibility review does not prove compatibility with any external database contents or custom roles; rehearse against an isolated sanitized copy before rollout.
 
 **Never point a local/test migration command at production.** This audit did not connect to or alter any production database. Migration `008_community_privilege_hardening.up.sql` is forward-only. There is no `008` down migration. Do not execute `007_community_translations.down.sql` after 008 is installed.
 
@@ -30,7 +32,7 @@ Review actual SQL source and deploy diffs; this inventory is descriptive, not a 
 
 ## Fresh disposable database rehearsal
 
-Provision a **throwaway** PostgreSQL 17 database and set `TEST_DATABASE_URL` locally. Never reuse a production URL. The integration test creates or prepares `gita_app` where privileges permit, applies the migration chain, and exercises least-privilege/public-read behavior. CI provides an ephemeral PostgreSQL 17 service for the same test.
+Provision a **throwaway** PostgreSQL 17 database and set `TEST_DATABASE_URL` locally. Never reuse a production URL. The integration test creates or prepares `gita_app` where privileges permit, applies the migration chain, and exercises least-privilege/public-read behavior. CI provides an ephemeral PostgreSQL 17 service for the same test; the Phase 7.3 base run [49524463283](https://github.com/anilreddy/Gita-Website/actions/runs/49524463283) passed. This is not evidence that a staging or production database has the same schema, role attributes, data, or backup state.
 
 The integration test expects a fresh test database and must not be used against a shared database. After it completes, inspect the exit status and logs; no secrets should be printed. PGlite can be used for quick syntax/privilege prototyping but is not a PostgreSQL replacement.
 

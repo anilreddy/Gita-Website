@@ -47,6 +47,6 @@ The Worker does not need `COMMUNITY_AUTH_SECRET`, Google client secret, SMTP cre
 
 - The API advertises email magic-link sign-in only when the database, `PUBLIC_SITE_URL`, `COMMUNITY_AUTH_SECRET`, and a valid SMTP mailer are configured.
 - Google sign-in additionally requires both Google credentials and an exact redirect URI.
-- SMTP username and password must be set as a pair. Port 465 uses implicit TLS; other configured ports require STARTTLS.
+- SMTP username and password must be set as a pair. Port 465 uses implicit TLS; other configured ports require STARTTLS. Magic-link delivery is synchronous and is not automatically retried; suggestion-status notifications use the database outbox worker.
 - Community and editorial auth secrets must each contain at least 32 characters. They serve different systems and are not interchangeable.
 - Production secrets were not inspected during this audit. Confirm presence and scope in the platform UI without printing their values into logs or chat.

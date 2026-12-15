@@ -36,8 +36,11 @@
   .my-gita-link { display:inline-flex; color:var(--accent); font-size:.88rem; font-weight:650; text-decoration:none; }
   .my-gita-link:hover { text-decoration:underline; text-underline-offset:.2em; }
   .learning-layout { display:grid; grid-template-columns:minmax(0,1fr) 17rem; align-items:start; gap:2rem; padding-top:2.7rem; }
+  .learning-layout,.learning-main,.learning-aside { min-width:0; }
   .learning-main { min-width:0; }
-  .section-title { display:flex; align-items:end; justify-content:space-between; gap:1rem; margin-bottom:1rem; }
+  .section-title { display:flex; min-width:0; align-items:end; justify-content:space-between; gap:1rem; margin-bottom:1rem; }
+  .section-title > div { min-width:0; }
+  .section-title h2 { overflow-wrap:anywhere; }
   .section-title .eyebrow { margin:0 0 .35rem; color:var(--color-bronze); }
   h2 { margin:0; font:650 1.55rem/1.2 var(--font-display),sans-serif; letter-spacing:-.04em; }
   .section-title>a { color:var(--color-bronze); font-size:.83rem; font-weight:700; text-decoration:none; white-space:nowrap; }

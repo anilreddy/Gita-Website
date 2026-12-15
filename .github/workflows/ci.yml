@@ -56,6 +56,22 @@ jobs:
   backend:
     name: Go checks
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: gita_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d gita_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/gita_test?sslmode=disable
     defaults:
       run:
         working-directory: backend
@@ -67,6 +83,8 @@ jobs:
           cache: true
           cache-dependency-path: backend/go.sum
       - run: go mod tidy
+      - name: Ensure module manifests are already tidy
+        run: git diff --exit-code -- go.mod go.sum
       - run: go mod download
       - run: go test -race ./...
       - run: go vet ./...

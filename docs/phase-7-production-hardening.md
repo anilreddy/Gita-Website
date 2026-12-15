@@ -17,7 +17,7 @@ The Cloudflare frontend requires a reachable HTTPS API origin. Configure `API_IN
 
 ## Implemented in this phase
 
-- GitHub Actions CI on pull requests and pushes to `main`: Svelte/TypeScript checks, frontend unit tests, production build, Playwright Chromium E2E, Go race tests, Go vet/build, dependency vulnerability checks, and container build smoke tests.
+- GitHub Actions CI on pull requests and pushes to `main`: Svelte/TypeScript checks, frontend unit tests, production build, Playwright Chromium E2E, Go race tests, Go vet/build, dependency vulnerability checks, and container build smoke tests. The backend job provisions an ephemeral PostgreSQL 17 service for the opt-in migration/read-path integration test.
 - Least-privilege workflow token permissions and concurrency cancellation.
 - Weekly Dependabot updates for npm, Go modules, and GitHub Actions.
 - Browser security response headers in SvelteKit, with HSTS emitted only for HTTPS requests. SvelteKit's configured CSP remains the source of script/style policy.

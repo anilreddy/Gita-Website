@@ -612,9 +612,7 @@ func (h *handler) submitCommunitySuggestion(w http.ResponseWriter, r *http.Reque
 	input.Language = strings.TrimSpace(input.Language)
 	input.SuggestedText = strings.TrimSpace(strings.ReplaceAll(input.SuggestedText, "\r\n", "\n"))
 	input.Rationale = strings.TrimSpace(strings.ReplaceAll(input.Rationale, "\r\n", "\n"))
-	publishedTarget := input.BaseContentID != "" && uuidPattern.MatchString(input.BaseContentID) && input.Chapter == 0 && input.Verse == 0 && input.Language == ""
-	provisionalTarget := input.BaseContentID == "" && input.Chapter >= 1 && input.Chapter <= 18 && input.Verse >= 1 && input.Verse <= 100 && (input.Language == "en" || input.Language == "hi" || input.Language == "te")
-	if (!publishedTarget && !provisionalTarget) || !validContributionText(input.SuggestedText, 5000) ||
+	if !validCommunitySuggestionTarget(input) || !validContributionText(input.SuggestedText, 5000) ||
 		!validContributionText(input.Rationale, 1500) {
 		writeError(w, r, http.StatusBadRequest, "invalid_suggestion", "Choose a valid published or provisional verse target and provide a suggestion (up to 5,000 characters) with a short rationale (up to 1,500 characters).")
 		return
@@ -818,6 +816,16 @@ func decodeCommunityJSON(w http.ResponseWriter, r *http.Request, target any, max
 		return false
 	}
 	return true
+}
+
+func validCommunitySuggestionTarget(input content.CommunitySuggestionInput) bool {
+	if input.BaseContentID != "" {
+		return uuidPattern.MatchString(input.BaseContentID) &&
+			input.Chapter == 0 && input.Verse == 0 && input.Language == ""
+	}
+	return input.Chapter >= 1 && input.Chapter <= 18 &&
+		input.Verse >= 1 && input.Verse <= 100 &&
+		(input.Language == "en" || input.Language == "hi" || input.Language == "te")
 }
 
 func validContributionText(value string, maximum int) bool {

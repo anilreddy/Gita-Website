@@ -106,6 +106,30 @@ describe("wisdom discovery localization and publication gates", () => {
     ).toBe(true);
   });
 
+  it("serves an English provisional wisdom draft without inventing scripture references", async () => {
+    delete process.env.API_INTERNAL_URL;
+    const topic = await fetchWisdomTopic("controlling-the-mind", "en", fetch);
+    expect(topic).toMatchObject({
+      slug: "controlling-the-mind",
+      contentPublished: false,
+      contentStatus: "provisional",
+      isAiAssisted: true,
+      title: "Steadying the mind",
+      references: [],
+    });
+    expect(topic?.body).toContain("The Gita presents the mind");
+    expect(topic?.reflection).toBeTruthy();
+    expect(topic?.safetyNote).toContain("not scripture");
+  });
+
+  it("includes provisional English topics in their category without calling them published", async () => {
+    delete process.env.API_INTERNAL_URL;
+    const category = await fetchWisdomCategory("mind-and-attention", "en", fetch);
+    expect(category?.contentPublished).toBe(false);
+    expect(category?.topics.filter((topic) => topic.contentStatus === "provisional")).toHaveLength(3);
+    expect(category?.publishedTopicCount).toBe(0);
+  });
+
   it("accepts only exact-locale published content with complete scripture traceability", async () => {
     process.env.API_INTERNAL_URL = "http://127.0.0.1:8080";
     const response = publishedTopic();

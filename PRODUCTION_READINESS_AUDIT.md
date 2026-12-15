@@ -1,10 +1,18 @@
 # Production Readiness Audit
 
-**Phase 7.4 assessment baseline:** `6756a753039b9f298f26072952e012b1d821a146` (latest `main`, including merged PR #45).
+**Phase 7.4 assessment baseline:** `6756a753039b9f298f26072952e012b1d821a146` (historical baseline, including merged PR #45). Phase 7.5 evidence for merged PR #48 and the later `main` documentation commits is recorded below.
 
 **Production decision: NOT READY FOR PRODUCTION**
 
 This is a repository, isolated-test, and hosted-CI assessment—not a production certification. No production secrets were read, displayed, or changed. No production or staging database, Cloudflare account, DNS, Google OAuth client, SMTP provider, or live deployment was accessed. No migration, email, or deployment was run against a live service.
+
+## Phase 7.5 evidence update
+
+- PR #48, “Enable community corrections for provisional Gita verses,” merged into `main` at merge commit `04c824b57b92c655308b612e6bcc565070497b74`. Its post-merge hosted CI run [49548372860](https://github.com/anilreddy/Gita-Website/actions/runs/49548372860) passed all five jobs: Frontend checks, Go checks (including the PostgreSQL 17 migration/integration suite), dependency security checks, Browser E2E, and container build smoke test.
+- Migration `009_provisional_community_suggestions.up.sql` adds the provisional verse target path. Provisional reader drafts remain clearly labelled AI-assisted/unverified and are not published through the verified published-content API. Community suggestions remain proposals; reviewer acceptance is not publication.
+- Documentation was updated after merge to describe the reader, contribution, migration, and smoke-test behavior. Those documentation commits are on `main` after the PR merge.
+- The Cloudflare bot reported a PR preview deployment, not a production deployment. The repository CI workflow runs `wrangler deploy --dry-run`; it does not itself deploy the production Worker. No Cloudflare account, custom domain, production Worker deployment, production API, database, OAuth, or SMTP settings were inspected. No production migration or real-user workflow was executed.
+- Production readiness therefore remains **NOT READY FOR PRODUCTION** until an authorized operator completes the staging rehearsal, migration 009 upgrade and privilege checks, end-to-end staging contribution/moderation checks, provider verification, backup/restore and rollback checks, and explicitly approved production release.
 
 ## Phase 7.4 evidence update
 

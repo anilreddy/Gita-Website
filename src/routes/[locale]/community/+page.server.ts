@@ -1,7 +1,7 @@
 import type { PageServerLoad } from './$types';
 import { serverBindings } from '$lib/server/runtime-env';
 import type { Locale } from '$lib/types/locale';
-import { getProvisionalVerse, type ProvisionalVerseContent } from '$lib/server/provisional-content';
+import { getProvisionalVerse } from '$lib/server/provisional-content';
 
 export interface CommunityAuthConfig {
   googleEnabled: boolean;

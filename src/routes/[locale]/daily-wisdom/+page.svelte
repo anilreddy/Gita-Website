@@ -14,12 +14,12 @@
 <main id="main-content" class="page-surface daily-page">
   <PageHero
     className="daily-hero"
-    width="reading"
+    width="page"
     eyebrow={`${translate(locale, 'nav.daily')} · ${translate(locale, 'home.dailyBody')}`}
     title={translate(locale, 'home.dailyTitle')}
     description={translate(locale, 'home.dailyBody')}
   />
-  <div class="reading-width daily-content">
+  <div class="page-width daily-content">
     <form class="archive-filter" method="GET" aria-label={translate(locale, 'daily.archive')}>
       <label for="daily-date">{translate(locale, 'daily.chooseDate')}</label>
       <input id="daily-date" type="date" name="date" value={data.selectedDate ?? ''} />

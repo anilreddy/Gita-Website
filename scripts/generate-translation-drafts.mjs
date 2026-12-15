@@ -33,9 +33,11 @@ const endpoint = (process.env.OPENAI_BASE_URL ?? 'https://api.openai.com/v1').re
 const inputPath = resolve(root, option('--input', 'data/scripture/wikisource-700.bundle.json'));
 const outputPath = resolve(root, option('--output', 'data/translations/drafts.bundle.json'));
 const batchSize = Number(option('--batch-size', '10'));
-const concurrency = Number(option('--concurrency', '2'));
+const concurrency = Number(option('--concurrency', '1'));
+const minIntervalMs = Number(option('--min-interval-ms', '15000'));
 if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 20) throw new Error('--batch-size must be an integer from 1 to 20.');
 if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 4) throw new Error('--concurrency must be an integer from 1 to 4.');
+if (!Number.isInteger(minIntervalMs) || minIntervalMs < 0 || minIntervalMs > 120000) throw new Error('--min-interval-ms must be an integer from 0 to 120000.');
 
 const sourceBundle = JSON.parse(await readFile(inputPath, 'utf8'));
 const sourceVerses = Array.isArray(sourceBundle?.verses) ? sourceBundle.verses : [];
@@ -88,6 +90,25 @@ let completedTasks = 0;
 let cursor = 0;
 let failure = null;
 
+// A shared request gate spaces calls across all workers, including retries.
+// Gemini quotas are project/model scoped, so separate workers must not burst
+// requests independently.
+let requestGate = Promise.resolve();
+let nextRequestAt = 0;
+async function waitForRequestSlot() {
+  let release;
+  const previous = requestGate;
+  requestGate = new Promise((resolve) => { release = resolve; });
+  await previous;
+  try {
+    const delay = Math.max(0, nextRequestAt - Date.now());
+    if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
+    nextRequestAt = Date.now() + minIntervalMs;
+  } finally {
+    release();
+  }
+}
+
 async function requestBatch(task) {
   const messages = buildTranslationMessages(task.languageCode, task.verses);
   const schema = {
@@ -120,6 +141,7 @@ async function requestBatch(task) {
   for (let attempt = 1; attempt <= 6; attempt += 1) {
     let response;
     try {
+      await waitForRequestSlot();
       response = await fetch(endpoint, {
         method: 'POST',
         headers: {
@@ -136,12 +158,18 @@ async function requestBatch(task) {
       await new Promise((resolve) => setTimeout(resolve, Math.min(60000, 1500 * (2 ** (attempt - 1)))));
       continue;
     }
-    const body = await response.json().catch(() => ({}));
+    const rawBody = await response.text();
+    let body = {};
+    try { body = rawBody ? JSON.parse(rawBody) : {}; } catch { /* retain raw provider body for diagnostics */ }
     if (response.status === 429) {
       const apiError = body?.error ?? {};
-      const code = apiError.code ?? apiError.type ?? 'unknown_429';
-      const message = apiError.message ?? 'The API did not provide an error message.';
-      const requestId = response.headers.get('x-request-id') ?? 'not provided';
+      const detailReason = apiError?.details?.find?.((detail) => detail?.reason)?.reason;
+      const code = apiError.code ?? apiError.status ?? apiError.type ?? detailReason ?? 'unknown_429';
+      const message = apiError.message ?? body?.message ?? (rawBody || 'The provider returned an empty error body.').slice(0, 1600);
+      const requestId = response.headers.get('x-request-id')
+        ?? response.headers.get('request-id')
+        ?? response.headers.get('x-goog-request-id')
+        ?? 'not provided';
 
       // Quota/billing failures do not recover by retrying. Stop immediately with
       // an actionable message instead of waiting through exponential backoff.
@@ -169,8 +197,9 @@ async function requestBatch(task) {
         );
       }
       process.stderr.write(
-        'OpenAI rate limit for ' + task.languageCode + ' batch; retrying in ' +
-        Math.ceil(delay / 1000) + 's (attempt ' + attempt + '/6, code: ' + code + ').\\n'
+        'Gemini/API rate limit for ' + task.languageCode + ' batch; retrying in ' +
+        Math.ceil(delay / 1000) + 's (attempt ' + attempt + '/6, code: ' + code +
+        '). Provider message: ' + String(message).slice(0, 500) + '\\n'
       );
       await new Promise((resolve) => setTimeout(resolve, delay));
       continue;
@@ -189,9 +218,7 @@ async function requestBatch(task) {
     if (!response.ok) {
       const message = body?.error?.message
         ?? body?.message
-        ?? body?.error?.status
-        ?? JSON.stringify(body).slice(0, 1600)
-        ?? 'HTTP ' + response.status;
+        ?? (rawBody || 'HTTP ' + response.status).slice(0, 1600);
       const requestId = response.headers.get('x-request-id')
         ?? response.headers.get('request-id')
         ?? 'not provided';

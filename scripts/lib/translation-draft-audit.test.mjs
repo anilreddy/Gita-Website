@@ -61,6 +61,22 @@ test('validates exactly 700 draft references in each of the six locales', () => 
   assert.equal(report.reviewRows.length, 4200);
 });
 
+
+test('audits a phased bundle containing only English, Telugu and Hindi', () => {
+  const bundle = fixture();
+  const selected = new Set(['en', 'te', 'hi']);
+  bundle.languages = bundle.languages.filter(({ code }) => selected.has(code));
+  bundle.records = bundle.records.filter(({ language }) => selected.has(language));
+  const report = auditTranslationBundle(bundle);
+  assert.equal(report.summary.expectedLanguages, 3);
+  assert.deepEqual(report.summary.selectedLanguageCodes, ['en', 'hi', 'te']);
+  assert.equal(report.summary.expectedRecords, 2100);
+  assert.equal(report.summary.receivedRecords, 2100);
+  assert.equal(report.summary.completeLanguages, 3);
+  assert.equal(report.summary.structurallyComplete, true);
+  assert.deepEqual(report.errors, []);
+});
+
 test('rejects missing and duplicate references', () => {
   const bundle = fixture();
   bundle.records.pop();

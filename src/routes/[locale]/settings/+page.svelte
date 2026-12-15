@@ -25,7 +25,7 @@
 <main id="main-content" class="page-surface settings-page">
   <PageHero
     className="settings-hero"
-    width="reading"
+    width="page"
     eyebrow={`GITA · ${translate(locale, 'nav.settings')}`}
     title={translate(locale, 'nav.settings')}
     description={translate(locale, 'settings.saved')}

@@ -5,6 +5,7 @@
   import type { Locale } from '$lib/types/locale';
   import { localizePath } from '$lib/types/locale';
   import { translate } from '$lib/i18n/messages';
+  import { communityText } from '$lib/i18n/community';
   import { bookmarkEntries, toggleBookmark } from '$lib/stores/bookmarks';
   import { markVerseVisited } from '$lib/stores/reading-progress';
   import { BookMarked, Bookmark, Share2 } from '@lucide/svelte';
@@ -79,6 +80,7 @@
     <PersonalReflection {locale} chapter={chapter.number} {verse} />
 
     <div class="source-method"><span aria-hidden="true">✦</span><p>{translate(locale, 'wisdom.referenceNote')}</p></div>
+    <p class="community-link"><a href={localizePath(locale, `/community?chapter=${chapter.number}&verse=${verse}`)}>{communityText(locale, 'compare')} →</a></p>
     <VerseNavigation {locale} previous={data.previous} next={data.next} />
     <div class="return-link"><a href={localizePath(locale, `/gita/chapter-${chapter.number}`)}>← {translate(locale, 'ui.chapter')} {chapter.number}</a></div>
   </article>
@@ -103,6 +105,9 @@
   .source-method { display:flex; gap:.7rem; margin-top:2rem; border-top:1px solid var(--border); padding-top:1rem; color:var(--ink-muted); }
   .source-method span { color:var(--color-bronze); }
   .source-method p { margin:0; font-size:.84rem; line-height:1.7; }
+  .community-link { margin:1.3rem 0; text-align:center; }
+  .community-link a { color:var(--color-bronze); font-size:.9rem; font-weight:700; text-decoration:none; }
+  .community-link a:hover { text-decoration:underline; }
   .return-link { margin-top:1.6rem; text-align:center; }
   .return-link a { color:var(--color-bronze); font-size:.9rem; font-weight:650; text-decoration:none; }
   @media (max-width:520px) { .reading-article { padding-top:1.25rem; } .reader-tools { gap:.45rem; } .reader-tools button { padding:.55rem .72rem; font-size:.78rem; } }

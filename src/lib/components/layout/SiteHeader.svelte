@@ -16,8 +16,9 @@
     { key: 'nav.wisdom', href: '/wisdom' },
     { key: 'nav.daily', href: '/daily-wisdom' },
     { key: 'nav.learn', href: '/learn' },
+    { key: 'nav.community', href: '/community' },
     { key: 'journey.open', href: '/my-gita' },
-    { key: 'nav.about', href: '/about' }
+    { key: 'nav.about', href: '/about' },
   ] as const;
 
   function active(path: string): boolean {

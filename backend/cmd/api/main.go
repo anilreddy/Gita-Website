@@ -10,6 +10,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/anilreddy/Gita-Website/backend/internal/community"
 	"github.com/anilreddy/Gita-Website/backend/internal/config"
 	"github.com/anilreddy/Gita-Website/backend/internal/httpapi"
 	"github.com/anilreddy/Gita-Website/backend/internal/store"
@@ -54,9 +55,37 @@ func run(logger *slog.Logger) error {
 		logger.Warn("DATABASE_URL is empty; only the liveness endpoint will be ready")
 	}
 
+	var emailMailer community.Mailer
+	if cfg.SMTPHost != "" || cfg.SMTPUsername != "" || cfg.SMTPPassword != "" || cfg.SMTPFrom != "" {
+		mailer, err := community.NewSMTPMailer(community.SMTPConfig{
+			Host: cfg.SMTPHost, Port: cfg.SMTPPort, Username: cfg.SMTPUsername,
+			Password: cfg.SMTPPassword, From: cfg.SMTPFrom,
+		})
+		if err != nil {
+			logger.Warn("community email provider is disabled; complete the server-side SMTP configuration")
+		} else {
+			emailMailer = mailer
+		}
+	}
+	communityOptions := httpapi.CommunityOptions{
+		PublicSiteURL: cfg.PublicSiteURL, AuthSecret: cfg.CommunityAuthSecret,
+		CookieSecure: cfg.CommunityCookieSecure, GoogleClientID: cfg.GoogleClientID,
+		GoogleClientSecret: cfg.GoogleClientSecret, GoogleRedirectURL: cfg.GoogleRedirectURL,
+		Mailer: emailMailer,
+	}
+	workerContext, cancelWorkers := context.WithCancel(context.Background())
+	defer cancelWorkers()
+	if repository != nil && emailMailer != nil {
+		if publicOrigin := community.PublicOrigin(cfg.PublicSiteURL); publicOrigin != "" {
+			go community.RunNotificationWorker(workerContext, repository, emailMailer, publicOrigin, logger)
+		} else {
+			logger.Warn("community notification worker is disabled; configure PUBLIC_SITE_URL as a valid site origin")
+		}
+	}
+
 	server := &http.Server{
 		Addr:              cfg.Address,
-		Handler:           httpapi.NewRouter(repository, logger, cfg.AllowedOrigins, cfg.AdminAPIToken),
+		Handler:           httpapi.NewRouterWithCommunity(repository, logger, cfg.AllowedOrigins, cfg.AdminAPIToken, communityOptions),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      20 * time.Second,

@@ -12,7 +12,7 @@ services:
       - gita-postgres:/var/lib/postgresql/data
       - ./backend/docker/init-roles.sh:/docker-entrypoint-initdb.d/010-init-roles.sh:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U gita_migrator -d gita"]
+      test: ['CMD-SHELL', 'pg_isready -U gita_migrator -d gita']
       interval: 5s
       timeout: 3s
       retries: 20
@@ -25,13 +25,13 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    entrypoint: ["/app/migrate"]
+    entrypoint: ['/app/migrate']
     environment:
       DATABASE_URL: postgres://gita_migrator:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/gita?sslmode=disable
     depends_on:
       db:
         condition: service_healthy
-    restart: "no"
+    restart: 'no'
     security_opt:
       - no-new-privileges:true
 
@@ -43,6 +43,17 @@ services:
       HTTP_ADDR: :8080
       DATABASE_URL: postgres://gita_app:${GITA_APP_PASSWORD:?Set GITA_APP_PASSWORD in .env}@db:5432/gita?sslmode=disable
       ALLOWED_ORIGINS: ${PUBLIC_SITE_URL:-http://localhost:3000}
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-http://localhost:3000}
+      COMMUNITY_AUTH_SECRET: ${COMMUNITY_AUTH_SECRET:-}
+      COMMUNITY_COOKIE_SECURE: ${COMMUNITY_COOKIE_SECURE:-true}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URL: ${GOOGLE_REDIRECT_URL:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
       ADMIN_API_TOKEN: ${ADMIN_API_TOKEN:-}
     depends_on:
       migrate:
@@ -54,7 +65,7 @@ services:
       - no-new-privileges:true
     cap_drop: [ALL]
     healthcheck:
-      test: ["CMD", "/app/healthcheck"]
+      test: ['CMD', '/app/healthcheck']
       interval: 15s
       timeout: 4s
       start_period: 10s
@@ -71,7 +82,7 @@ services:
       PORT: 3000
       API_INTERNAL_URL: http://api:8080
     ports:
-      - "3000:3000"
+      - '3000:3000'
     depends_on:
       api:
         condition: service_healthy
@@ -80,7 +91,13 @@ services:
       - no-new-privileges:true
     cap_drop: [ALL]
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/en').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/en').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
       interval: 30s
       timeout: 5s
       start_period: 20s

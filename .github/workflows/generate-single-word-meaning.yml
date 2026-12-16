@@ -28,10 +28,6 @@ jobs:
         run: node --test scripts/lib/telugu-word-gloss-validator.test.mjs
 
       - name: Generate the single-word draft
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
-          OPENAI_BASE_URL: https://integrate.api.nvidia.com/v1
         run: node scripts/generate-single-word-meaning.mjs
 
       - name: Upload generated draft

@@ -12,7 +12,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 function option(name, fallback) { const index = args.indexOf(name); return index >= 0 ? args[index + 1] : fallback; }
 if (args.includes('--help')) {
-  process.stdout.write('Usage: OPENAI_API_KEY=... OPENAI_MODEL=... node scripts/generate-word-meaning-drafts.mjs [--input SanskritBundle.json] [--output drafts.bundle.json] [--languages en,hi,te,ta,kn,ml] [--batch-size 5] [--min-interval-ms 12000]\\nGenerates original AI-assisted token gloss drafts only; it never approves or publishes content.\\n');
+  process.stdout.write('Usage: OPENAI_API_KEY=... OPENAI_MODEL=... node scripts/generate-word-meaning-drafts.mjs [--input SanskritBundle.json] [--output drafts.bundle.json] [--languages en,hi,te] [--batch-size 5] [--min-interval-ms 12000]\nGenerates original AI-assisted token gloss drafts only; it never approves or publishes content.\n');
   process.exit(0);
 }
 const apiKey = process.env.OPENAI_API_KEY;
@@ -23,7 +23,7 @@ const inputPath = resolve(root, option('--input', 'data/scripture/wikisource-700
 const outputPath = resolve(root, option('--output', 'data/word-meanings/drafts.bundle.json'));
 const batchSize = Number(option('--batch-size', '5'));
 const minIntervalMs = Number(option('--min-interval-ms', '12000'));
-const languageCodes = option('--languages', WORD_MEANING_LANGUAGES.map(({ code }) => code).join(',')).split(',').map((code) => code.trim()).filter(Boolean);
+const languageCodes = option('--languages', 'en,hi,te').split(',').map((code) => code.trim()).filter(Boolean);
 const supported = new Set(WORD_MEANING_LANGUAGES.map(({ code }) => code));
 if (!languageCodes.length || new Set(languageCodes).size !== languageCodes.length || languageCodes.some((code) => !supported.has(code))) throw new Error('Use unique supported --languages codes: ' + [...supported].join(',') + '.');
 if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 10) throw new Error('--batch-size must be an integer from 1 to 10.');
@@ -192,14 +192,14 @@ async function worker() {
       }
       await saveCheckpoint();
       completed += 1;
-      process.stdout.write('Completed ' + completed + '/' + tasks.length + ' batches; ' + recordsByKey.size + ' verse-language records saved.\\n');
+      process.stdout.write('Completed ' + completed + '/' + tasks.length + ' batches; ' + recordsByKey.size + ' verse-language records saved.\n');
     } catch (error) {
       failure = error;
-      process.stderr.write('Failed ' + task.languageCode + ' batch at ' + task.verses[0].chapter + '.' + task.verses[0].verse + ': ' + error.message + '\\n');
+      process.stderr.write('Failed ' + task.languageCode + ' batch at ' + task.verses[0].chapter + '.' + task.verses[0].verse + ': ' + error.message + '\n');
     }
   }
 }
 await Promise.all(Array.from({ length: Math.min(2, tasks.length) }, () => worker()));
 if (failure) { await saveCheckpoint(); throw failure; }
 await saveCheckpoint();
-process.stdout.write('Word-meaning draft generation complete: ' + recordsByKey.size + ' verse-language records across ' + selectedLanguages.length + ' languages. All remain draft/pending.\\n');
+process.stdout.write('Word-meaning draft generation complete: ' + recordsByKey.size + ' verse-language records across ' + selectedLanguages.length + ' languages. All remain draft/pending.\n');

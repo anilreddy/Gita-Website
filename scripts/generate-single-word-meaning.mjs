@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 
 const apiKey = process.env.OPENAI_API_KEY;
 const model = process.env.OPENAI_MODEL || 'nvidia/nemotron-3.5-lightning-30b-a3b';
-const baseUrl = (process.env.OPENAI_BASE_URL || 'https://integrate.api.nvidia.com/v1').replace(/\\/+$/, '');
+const baseUrl = (process.env.OPENAI_BASE_URL || 'https://integrate.api.nvidia.com/v1').replace(/\/+$/, '');
 if (!apiKey) throw new Error('OPENAI_API_KEY is required. Add it as a GitHub Actions repository secret.');
 
 const target = {
@@ -64,7 +64,7 @@ if (typeof content !== 'string' || !content.trim()) throw new Error('Provider re
 let gloss;
 try { gloss = JSON.parse(content); } catch { throw new Error('Model did not return valid JSON: ' + content.slice(0, 500)); }
 
-const telugu = /\\p{Script=Telugu}/u;
+const telugu = /\p{Script=Telugu}/u;
 for (const field of ['meaning', 'grammaticalNotes', 'contextualNotes']) {
   if (typeof gloss[field] !== 'string' || !gloss[field].trim()) throw new Error('Missing required field: ' + field);
   if (!telugu.test(gloss[field])) throw new Error(field + ' must contain Telugu script.');
@@ -84,5 +84,5 @@ const result = {
   generatedAt: new Date().toISOString()
 };
 await mkdir(dirname(outputPath), { recursive: true });
-await writeFile(outputPath, JSON.stringify(result, null, 2) + '\\n', 'utf8');
+await writeFile(outputPath, JSON.stringify(result, null, 2) + '\n', 'utf8');
 process.stdout.write('Generated one Telugu word-meaning draft for Bhagavad Gita 15.13 (भूत्वा).\\n');

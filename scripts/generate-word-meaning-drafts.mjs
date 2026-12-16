@@ -146,6 +146,8 @@ function responseSchema() {
 }
 async function requestBatch(task) {
   const messages = buildWordMeaningMessages(task.languageCode, task.verses);
+  let requestMessages = [...messages];
+  let lastValidationError = null;
   for (let attempt = 1; attempt <= 6; attempt += 1) {
     await waitForSlot();
     let response;
@@ -154,8 +156,8 @@ async function requestBatch(task) {
         method: 'POST',
         headers: { authorization: 'Bearer ' + apiKey, 'content-type': 'application/json' },
         body: JSON.stringify(provider === 'nvidia'
-          ? { model, messages, response_format: { type: 'json_object' }, max_tokens: 8192, stream: false, chat_template_kwargs: { enable_thinking: false } }
-          : { model, messages, response_format: responseSchema(), stream: false }),
+          ? { model, messages: requestMessages, response_format: { type: 'json_object' }, max_tokens: 16384, stream: false, chat_template_kwargs: { enable_thinking: false } }
+          : { model, messages: requestMessages, response_format: responseSchema(), stream: false }),
         signal: AbortSignal.timeout(120000)
       });
     } catch (error) {
@@ -177,12 +179,31 @@ async function requestBatch(task) {
     if (!response.ok) throw new Error('Word-meaning model request failed (' + response.status + '): ' + (body?.error?.message ?? raw.slice(0, 1000)));
     const choice = body?.choices?.[0];
     const content = choice?.message?.content;
-    if (choice?.finish_reason === 'length') throw new Error('Provider truncated the JSON response for ' + task.languageCode + ' batch beginning ' + task.verses[0].chapter + '.' + task.verses[0].verse + '; increase the output token budget or reduce the batch size.');
-    if (typeof content !== 'string' || !content.trim()) throw new Error('Provider returned an empty response for ' + task.languageCode + ' batch beginning ' + task.verses[0].chapter + '.' + task.verses[0].verse + '.');
-    let parsed;
-    try { parsed = typeof content === 'string' ? JSON.parse(content) : content; }
-    catch { throw new Error('Model returned invalid JSON for ' + task.languageCode + ' batch beginning ' + task.verses[0].chapter + '.' + task.verses[0].verse + '.'); }
-    return validateWordMeaningBatch(task.languageCode, task.verses, parsed);
+    let validationError = null;
+    let parsed = null;
+    if (choice?.finish_reason === 'length') {
+      validationError = 'Your previous JSON was truncated. Return the complete JSON object for every requested verse and every canonical Sanskrit token.';
+    } else if (typeof content !== 'string' || !content.trim()) {
+      validationError = 'Your previous response was empty. Return the complete JSON object now.';
+    } else {
+      try { parsed = JSON.parse(content); }
+      catch { validationError = 'Your previous response was not valid JSON. Return only one valid JSON object, without markdown fences or commentary.'; }
+    }
+    if (!validationError) {
+      try {
+        return validateWordMeaningBatch(task.languageCode, task.verses, parsed);
+      } catch (error) {
+        lastValidationError = error;
+        validationError = 'Your previous JSON failed validation: ' + error.message + '. Correct the response. Include every requested verse, and for each verse include exactly ' + task.verses.map((verse) => verse.chapter + '.' + verse.verse + ': ' + JSON.stringify(buildWordMeaningMessages(task.languageCode, [verse])[1].content.match(/"canonicalTokens":(\\[[^]]*\\])/u)?.[1] ?? [])).join('; ') + '. Copy each Sanskrit token exactly and return only the complete JSON object.';
+      }
+    }
+    if (attempt === 6) {
+      const detail = lastValidationError ? lastValidationError.message : validationError;
+      throw new Error('Provider failed to produce a valid token-aligned JSON batch after 6 attempts for ' + task.languageCode + ': ' + detail);
+    }
+    if (typeof content === 'string' && content.trim()) requestMessages.push({ role: 'assistant', content });
+    requestMessages.push({ role: 'user', content: 'REPAIR REQUIRED (attempt ' + (attempt + 1) + ' of 6): ' + validationError });
+    await new Promise((resolve) => setTimeout(resolve, Math.min(15000, 1500 * attempt)));
   }
   throw new Error('Word-meaning generation exhausted retries.');
 }

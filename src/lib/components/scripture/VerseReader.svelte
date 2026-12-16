@@ -5,6 +5,7 @@
   import ContentProvenance from './ContentProvenance.svelte';
   import type { ApiPublishedExplanation, ApiPublishedTranslation, ApiPublishedWordMeaningSet, ApiVerse } from '$lib/services/api';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
+  import DraftWordMeanings from './DraftWordMeanings.svelte';
   import type { Locale } from '$lib/types/locale';
   import { translate } from '$lib/i18n/messages';
   import { communityText } from '$lib/i18n/community';
@@ -72,7 +73,7 @@
         <p class="ai-note">{translate(locale, 'ui.aiAssisted')}</p>
       {/if}
     {:else}
-      <EmptyState compact title={translate(locale, 'ui.notAvailable')} description={translate(locale, 'ui.contentUnavailable')} />
+      <DraftWordMeanings {locale} {chapter} {verse} />
     {/if}
   </section>
 

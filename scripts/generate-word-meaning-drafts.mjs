@@ -4,7 +4,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  WORD_MEANING_LANGUAGES, buildWordMeaningMessages, makeWordMeaningDraftBundle,
+  WORD_MEANING_LANGUAGES, buildWordMeaningMessages, canonicalSanskritTokens, makeWordMeaningDraftBundle,
   makeWordMeaningDraftRecord, validateWordMeaningBatch
 } from './lib/word-meaning-draft-generator.mjs';
 
@@ -194,7 +194,7 @@ async function requestBatch(task) {
         return validateWordMeaningBatch(task.languageCode, task.verses, parsed);
       } catch (error) {
         lastValidationError = error;
-        validationError = 'Your previous JSON failed validation: ' + error.message + '. Correct the response. Include every requested verse, and for each verse include exactly ' + task.verses.map((verse) => verse.chapter + '.' + verse.verse + ': ' + JSON.stringify(buildWordMeaningMessages(task.languageCode, [verse])[1].content.match(/"canonicalTokens":(\\[[^]]*\\])/u)?.[1] ?? [])).join('; ') + '. Copy each Sanskrit token exactly and return only the complete JSON object.';
+        validationError = 'Your previous JSON failed validation: ' + error.message + '. Correct the response. Include every requested verse, and for each verse include exactly ' + task.verses.map((verse) => verse.chapter + '.' + verse.verse + ': ' + JSON.stringify(canonicalSanskritTokens(verse.devanagari))).join('; ') + '. Copy each Sanskrit token exactly and return only the complete JSON object.';
       }
     }
     if (attempt === 6) {

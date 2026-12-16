@@ -85,4 +85,4 @@ const result = {
 };
 await mkdir(dirname(outputPath), { recursive: true });
 await writeFile(outputPath, JSON.stringify(result, null, 2) + '\n', 'utf8');
-process.stdout.write('Generated one Telugu word-meaning draft for Bhagavad Gita 15.13 (भूत्वा).\\n');
+process.stdout.write('Generated one Telugu word-meaning draft for Bhagavad Gita 15.13 (भूत्वा).\n');

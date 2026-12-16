@@ -99,7 +99,7 @@ jobs:
           run-id: ${{ inputs.resume_from_run_id }}
           repository: ${{ github.repository }}
           github-token: ${{ github.token }}
-          path: .
+          path: resume-artifact
 
       - name: Restore a previous partial word-meaning bundle by name
         if: inputs.resume_from_run_id != '' && inputs.resume_from_artifact_id == ''
@@ -108,7 +108,24 @@ jobs:
           name: gita-word-meaning-draft-review
           run-id: ${{ inputs.resume_from_run_id }}
           github-token: ${{ github.token }}
-          path: .
+          path: resume-artifact
+
+      - name: Normalize restored checkpoint path
+        if: inputs.resume_from_run_id != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Downloaded artifact file layout:"
+          find resume-artifact -maxdepth 6 -type f -print | sort
+          source_file="$(find resume-artifact -type f -path '*/data/word-meanings/drafts.bundle.json' -print -quit)"
+          if [ -z "$source_file" ]; then
+            echo "::error::The selected artifact does not contain data/word-meanings/drafts.bundle.json."
+            exit 1
+          fi
+          mkdir -p data/word-meanings
+          cp "$source_file" data/word-meanings/drafts.bundle.json
+          test -s data/word-meanings/drafts.bundle.json
+          echo "Normalized checkpoint to data/word-meanings/drafts.bundle.json"
 
       - name: Verify restored word-meaning checkpoint
         if: inputs.resume_from_run_id != ''

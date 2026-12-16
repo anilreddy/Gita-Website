@@ -24,6 +24,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Validate Telugu gloss quality rules
+        run: node --test scripts/lib/telugu-word-gloss-validator.test.mjs
+
       - name: Generate the single-word draft
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

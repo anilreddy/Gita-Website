@@ -13,7 +13,11 @@ on:
           - gemini
           - nvidia
       resume_from_run_id:
-        description: 'Optional prior run ID containing a partial word-meaning draft artifact'
+        description: 'Prior workflow run ID containing a partial word-meaning draft artifact'
+        required: false
+        type: string
+      resume_from_artifact_id:
+        description: 'Optional exact artifact ID to resume from; use this when the run contains multiple artifacts with the same name'
         required: false
         type: string
       languages:
@@ -75,8 +79,18 @@ jobs:
         working-directory: backend
         run: go run ./cmd/scripture-import validate --input ../data/scripture/wikisource-700.bundle.json
 
-      - name: Restore a previous partial word-meaning bundle
-        if: inputs.resume_from_run_id != ''
+      - name: Restore an exact previous word-meaning artifact
+        if: inputs.resume_from_artifact_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ inputs.resume_from_artifact_id }}
+          run-id: ${{ inputs.resume_from_run_id }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: .
+
+      - name: Restore a previous partial word-meaning bundle by name
+        if: inputs.resume_from_run_id != '' && inputs.resume_from_artifact_id == ''
         uses: actions/download-artifact@v4
         with:
           name: gita-word-meaning-draft-review

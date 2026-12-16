@@ -17,6 +17,7 @@
     { key: 'nav.wisdom', href: '/wisdom' },
     { key: 'nav.daily', href: '/daily-wisdom' },
     { key: 'nav.learn', href: '/learn' },
+    { key: 'nav.assistant', href: '/assistant' },
     { key: 'nav.community', href: '/community' },
     { key: 'journey.open', href: '/my-gita' },
     { key: 'nav.about', href: '/about' },
@@ -104,8 +105,8 @@
     :global(.button.header-cta) { display:none; }
     :global(.brand-line) { display:none; }
   }
-  @media (max-width:1150px) {
-    .desktop-nav,.header-tools { display:none; }
+  @media (max-width:1500px) {
+    .desktop-nav { display:none; }
     .menu-toggle { display:grid; }
     .mobile-navigation {
       position:absolute;
@@ -132,6 +133,7 @@
     .mobile-navigation :global(.button) { justify-self:start; margin-block:.25rem .2rem; }
     @keyframes menu-in { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
   }
+  @media (max-width:1150px) { .header-tools { display:none; } }
   @media (max-width:480px) { .header-inner { min-height:4.25rem; } }
   @media (prefers-reduced-transparency: reduce) {
     .site-header { -webkit-backdrop-filter:none; backdrop-filter:none; background:var(--surface-raised); }

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	gitaassistant "github.com/anilreddy/Gita-Website/backend/internal/assistant"
 	"github.com/anilreddy/Gita-Website/backend/internal/community"
 	"github.com/anilreddy/Gita-Website/backend/internal/content"
 	"github.com/go-chi/chi/v5"
@@ -18,6 +19,17 @@ func NewRouter(repo content.Repository, logger *slog.Logger, allowedOrigins []st
 }
 
 func NewRouterWithCommunity(repo content.Repository, logger *slog.Logger, allowedOrigins []string, adminToken string, communityOptions CommunityOptions) http.Handler {
+	return NewRouterWithAssistant(repo, logger, allowedOrigins, adminToken, communityOptions, AssistantOptions{})
+}
+
+type AssistantOptions struct {
+	Provider     gitaassistant.Provider
+	RateLimitKey string
+	ProviderName string
+	Model        string
+}
+
+func NewRouterWithAssistant(repo content.Repository, logger *slog.Logger, allowedOrigins []string, adminToken string, communityOptions CommunityOptions, assistantOptions AssistantOptions) http.Handler {
 	if logger == nil {
 		logger = slog.Default()
 	}
@@ -27,6 +39,12 @@ func NewRouterWithCommunity(repo content.Repository, logger *slog.Logger, allowe
 	h := &handler{
 		repo: repo, logger: logger, adminToken: adminToken,
 		allowedOrigins: append([]string(nil), allowedOrigins...), community: communityOptions,
+	}
+	if assistantOptions.Provider != nil && len(assistantOptions.RateLimitKey) >= 32 {
+		h.assistant = gitaassistant.NewService(assistantOptions.Provider, gitaassistant.NewRetriever(repo))
+		h.assistantRateLimitKey = assistantOptions.RateLimitKey
+		h.assistantProviderName = assistantOptions.ProviderName
+		h.assistantModel = assistantOptions.Model
 	}
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
@@ -40,7 +58,7 @@ func NewRouterWithCommunity(repo content.Repository, logger *slog.Logger, allowe
 		r.Use(cors.Handler(cors.Options{
 			AllowedOrigins:   allowedOrigins,
 			AllowedMethods:   []string{http.MethodGet, http.MethodPost, http.MethodOptions},
-			AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "X-Admin-Actor", "X-CSRF-Token", "X-Request-ID"},
+			AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "X-Admin-Actor", "X-CSRF-Token", "X-Request-ID", "X-Assistant-Session"},
 			MaxAge:           300,
 			AllowCredentials: false,
 		}))
@@ -60,6 +78,7 @@ func NewRouterWithCommunity(repo content.Repository, logger *slog.Logger, allowe
 		api.Get("/wisdom/topics/{slug}", h.wisdomTopic)
 		api.Get("/daily-wisdom", h.dailyWisdom)
 		api.Get("/search", h.search)
+		registerAssistantRoutes(api, h)
 		api.Get("/content/manifest", h.manifest)
 		api.Get("/scripture/edition", h.scriptureEdition)
 		api.Get("/scripture/offline-bundle", h.offlineScriptureBundle)
@@ -108,9 +127,13 @@ func requestLogger(logger *slog.Logger) func(http.Handler) http.Handler {
 			start := time.Now()
 			recorder := &statusWriter{ResponseWriter: w, status: http.StatusOK}
 			next.ServeHTTP(recorder, r)
-			logger.Info("http request", "request_id", middleware.GetReqID(r.Context()), "method", r.Method,
-				"path", strings.SplitN(r.URL.RequestURI(), "?", 2)[0], "status", recorder.status,
-				"duration_ms", time.Since(start).Milliseconds(), "remote_ip", r.RemoteAddr)
+			path := strings.SplitN(r.URL.RequestURI(), "?", 2)[0]
+			attributes := []any{"request_id", middleware.GetReqID(r.Context()), "method", r.Method,
+				"path", path, "status", recorder.status, "duration_ms", time.Since(start).Milliseconds()}
+			if !strings.HasPrefix(path, "/api/v1/assistant") {
+				attributes = append(attributes, "remote_ip", r.RemoteAddr)
+			}
+			logger.Info("http request", attributes...)
 		})
 	}
 }

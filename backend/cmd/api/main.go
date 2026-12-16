@@ -10,6 +10,7 @@ import (
 	"syscall"
 	"time"
 
+	gitaassistant "github.com/anilreddy/Gita-Website/backend/internal/assistant"
 	"github.com/anilreddy/Gita-Website/backend/internal/community"
 	"github.com/anilreddy/Gita-Website/backend/internal/config"
 	"github.com/anilreddy/Gita-Website/backend/internal/httpapi"
@@ -73,6 +74,29 @@ func run(logger *slog.Logger) error {
 		GoogleClientSecret: cfg.GoogleClientSecret, GoogleRedirectURL: cfg.GoogleRedirectURL,
 		Mailer: emailMailer,
 	}
+	var assistantOptions httpapi.AssistantOptions
+	if cfg.AssistantProvider != "" {
+		switch cfg.AssistantProvider {
+		case "gemini", "nvidia", "openai-compatible":
+		default:
+			return errors.New("AI_PROVIDER must be disabled, gemini, nvidia, or openai-compatible")
+		}
+		if len(cfg.AssistantRateLimitKey) < 32 {
+			return errors.New("AI_RATE_LIMIT_SECRET must contain at least 32 characters when the assistant is enabled")
+		}
+		provider, err := gitaassistant.NewOpenAICompatibleProvider(gitaassistant.ProviderConfig{
+			BaseURL: cfg.AssistantBaseURL, APIKey: cfg.AssistantAPIKey, Model: cfg.AssistantModel,
+			RequestTimeout: cfg.AssistantTimeout, MaxOutputTokens: cfg.AssistantMaxTokens,
+		})
+		if err != nil {
+			return errors.New("AI provider configuration is invalid")
+		}
+		assistantOptions = httpapi.AssistantOptions{
+			Provider: provider, RateLimitKey: cfg.AssistantRateLimitKey,
+			ProviderName: cfg.AssistantProvider, Model: cfg.AssistantModel,
+		}
+		logger.Info("AI learning assistant enabled", "provider", cfg.AssistantProvider, "model", cfg.AssistantModel)
+	}
 	workerContext, cancelWorkers := context.WithCancel(context.Background())
 	defer cancelWorkers()
 	if repository != nil && emailMailer != nil {
@@ -85,7 +109,7 @@ func run(logger *slog.Logger) error {
 
 	server := &http.Server{
 		Addr:              cfg.Address,
-		Handler:           httpapi.NewRouterWithCommunity(repository, logger, cfg.AllowedOrigins, cfg.AdminAPIToken, communityOptions),
+		Handler:           httpapi.NewRouterWithAssistant(repository, logger, cfg.AllowedOrigins, cfg.AdminAPIToken, communityOptions, assistantOptions),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      20 * time.Second,

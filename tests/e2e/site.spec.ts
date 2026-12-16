@@ -534,7 +534,8 @@ test('mobile navigation is operable by touch and Escape', async ({ page }) => {
 test('localized wisdom, daily wisdom, about, and settings pages stay aligned at responsive widths', async ({
   page,
 }) => {
-  test.setTimeout(120_000);
+  // This covers 66 localized pages at four viewport widths each.
+  test.setTimeout(360_000);
   await page.setViewportSize({ width: 1440, height: 900 });
 
   for (const locale of localizedLocales) {
@@ -584,28 +585,41 @@ test('localized wisdom, daily wisdom, about, and settings pages stay aligned at 
             const audioStyle = audioElement
               ? getComputedStyle(audioElement)
               : null;
+            const scrollWidth = document.documentElement.scrollWidth;
+            const overflowingElements =
+              scrollWidth > window.innerWidth
+                ? [...document.querySelectorAll('body *')]
+                    .map((element) => {
+                      const bounds = element.getBoundingClientRect();
+                      return {
+                        tag: element.tagName.toLowerCase(),
+                        className:
+                          typeof element.className === 'string'
+                            ? element.className
+                            : '',
+                        left: Math.round(bounds.left),
+                        right: Math.round(bounds.right),
+                        width: Math.round(bounds.width),
+                        scrollWidth: element.scrollWidth,
+                        style: element.getAttribute('style'),
+                        text: (element.textContent ?? '').trim().slice(0, 80),
+                        href:
+                          element instanceof HTMLAnchorElement ? element.href : '',
+                        parent:
+                          element.parentElement?.outerHTML.slice(0, 700) ?? '',
+                      };
+                    })
+                    .filter(
+                      (element) =>
+                        element.right > window.innerWidth + 1 || element.left < -1,
+                    )
+                    .slice(0, 12)
+                : [];
 
             return {
               viewportWidth: window.innerWidth,
-              scrollWidth: document.documentElement.scrollWidth,
-              overflowingElements: [...document.querySelectorAll('body *')]
-                .map((element) => {
-                  const bounds = element.getBoundingClientRect();
-                  return {
-                    tag: element.tagName.toLowerCase(),
-                    className: typeof element.className === 'string' ? element.className : '',
-                    left: Math.round(bounds.left),
-                    right: Math.round(bounds.right),
-                    width: Math.round(bounds.width),
-                    scrollWidth: element.scrollWidth,
-                    style: element.getAttribute('style'),
-                    text: (element.textContent ?? '').trim().slice(0, 80),
-                    href: element instanceof HTMLAnchorElement ? element.href : '',
-                    parent: element.parentElement?.outerHTML.slice(0, 700) ?? '',
-                  };
-                })
-                .filter((element) => element.right > window.innerWidth + 1 || element.left < -1)
-                .slice(0, 12),
+              scrollWidth,
+              overflowingElements,
               top: readBox(topSelector),
               content: readBox(contentSelector),
               heroAudioOverlap: overlapsAudio('.page-hero__eyebrow'),

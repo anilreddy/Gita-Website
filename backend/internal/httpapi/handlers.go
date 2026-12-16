@@ -10,17 +10,22 @@ import (
 	"strings"
 	"time"
 
+	gitaassistant "github.com/anilreddy/Gita-Website/backend/internal/assistant"
 	"github.com/anilreddy/Gita-Website/backend/internal/content"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 )
 
 type handler struct {
-	repo           content.Repository
-	logger         *slog.Logger
-	adminToken     string
-	allowedOrigins []string
-	community      CommunityOptions
+	repo                  content.Repository
+	logger                *slog.Logger
+	adminToken            string
+	allowedOrigins        []string
+	community             CommunityOptions
+	assistant             *gitaassistant.Service
+	assistantRateLimitKey string
+	assistantProviderName string
+	assistantModel        string
 }
 
 type listResponse[T any] struct {

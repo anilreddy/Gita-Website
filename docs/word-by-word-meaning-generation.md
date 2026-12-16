@@ -1,0 +1,34 @@
+# Bhagavad Gita word-by-word meaning drafts
+
+## Scope
+
+Generate original AI-assisted Sanskrit word glosses for all 700 canonical Bhagavad Gita references in English, Hindi, Telugu, Tamil, Kannada, and Malayalam. Each gloss is aligned to the exact whitespace/punctuation-delimited Devanagari token sequence in the pinned Sanskrit source. Compounds remain intact when the canonical source presents them as one token.
+
+The existing verse reader already displays published word-meaning records. This workflow prepares the missing content corpus; it does not change the live publication state.
+
+## Run
+
+1. Configure the protected GitHub Actions secret \`GEMINI_API_KEY\` (or legacy \`OPENAI_API_KEY\`) and repository variable \`GITA_TRANSLATION_MODEL\`.
+2. Open GitHub Actions and run **Generate six-language word-by-word meaning drafts**.
+3. Keep all six locales selected for full coverage, or provide a subset for a phased run.
+4. If interrupted, use the previous run ID to resume from its uploaded checkpoint artifact.
+5. Review the generated draft PR and CSV audit register.
+
+The workflow verifies the pinned Sanskrit source revisions, extracts the canonical 700-verse bundle, generates token-level glosses in batches, and audits exact token order and language coverage.
+
+## Draft and review policy
+
+Every record is marked:
+- \`workflowStatus: draft\`
+- \`reviewStatus: pending\`
+- \`isAiAssisted: true\`
+- \`reviewer: null\`
+- \`reviewedAt: null\`
+
+Each word entry includes the exact Sanskrit token, IAST transliteration, localized meaning, and optional grammatical/contextual notes. The model is instructed to work directly from the supplied Sanskrit and not reproduce modern published translations or glossaries.
+
+The generated bundle is not automatically imported or published. Before content is submitted through the editorial workflow, reviewers must verify Sanskrit tokenization, sandhi/compound handling, grammatical form, contextual sense, native-language accuracy, source attribution, and applicable rights notices. Only the existing editorial review and publisher workflow can make records visible on the public site.
+
+## Validation
+
+The generator rejects missing, duplicate, unexpected, reordered, or altered Sanskrit tokens; incomplete verse coverage; wrong target scripts; and malformed localized meanings/notes. The audit checks all verse references, token sequences, draft flags, and source traceability.

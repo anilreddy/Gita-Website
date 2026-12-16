@@ -1,0 +1,109 @@
+name: Generate six-language word-by-word meaning drafts
+
+on:
+  workflow_dispatch:
+    inputs:
+      resume_from_run_id:
+        description: 'Optional prior run ID containing a partial word-meaning draft artifact'
+        required: false
+        type: string
+      languages:
+        description: 'Comma-separated locales to generate'
+        required: true
+        default: 'en,te,hi,kn,ta,ml'
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: gita-word-meaning-drafts
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    name: Generate unpublished word-by-word meaning drafts
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      OPENAI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.OPENAI_API_KEY }}
+      OPENAI_MODEL: ${{ vars.GITA_TRANSLATION_MODEL }}
+      OPENAI_BASE_URL: https://generativelanguage.googleapis.com/v1beta/openai
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Verify protected model configuration
+        shell: bash
+        run: |
+          test -n "$OPENAI_API_KEY" || { echo "::error::Configure GEMINI_API_KEY (preferred) or OPENAI_API_KEY as a GitHub Actions secret."; exit 1; }
+          test -n "$OPENAI_MODEL" || { echo "::error::Configure GITA_TRANSLATION_MODEL as a GitHub Actions repository variable."; exit 1; }
+          test "$OPENAI_BASE_URL" = "https://generativelanguage.googleapis.com/v1beta/openai" || { echo "::error::Unexpected Gemini API base URL."; exit 1; }
+
+      - name: Verify pinned Sanskrit source revisions
+        run: node scripts/verify-wikisource-revisions.mjs
+
+      - name: Extract pinned 700-verse Sanskrit source
+        run: node scripts/import-wikisource.mjs
+
+      - name: Validate canonical Sanskrit source
+        working-directory: backend
+        run: go run ./cmd/scripture-import validate --input ../data/scripture/wikisource-700.bundle.json
+
+      - name: Restore a previous partial word-meaning bundle
+        if: inputs.resume_from_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: gita-word-meaning-draft-review
+          run-id: ${{ inputs.resume_from_run_id }}
+          github-token: ${{ github.token }}
+          path: .
+
+      - name: Test word-meaning generator and token validation
+        run: |
+          node --check scripts/generate-word-meaning-drafts.mjs
+          node --test scripts/lib/word-meaning-draft-generator.test.mjs
+
+      - name: Generate or resume word-by-word meanings
+        run: node scripts/generate-word-meaning-drafts.mjs --languages "${{ inputs.languages }}" --input data/scripture/wikisource-700.bundle.json --output data/word-meanings/drafts.bundle.json --batch-size 5 --min-interval-ms 12000
+
+      - name: Audit every token mapping and create review register
+        run: node scripts/audit-word-meaning-drafts.mjs --input data/word-meanings/drafts.bundle.json --source data/scripture/wikisource-700.bundle.json --out-dir artifacts/word-meaning-review
+
+      - name: Create draft pull request with generated word meanings
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch="generated/word-meanings-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add data/word-meanings/drafts.bundle.json
+          git commit -m "content: add six-language AI-assisted word meanings"
+          git push --set-upstream origin "$branch"
+          gh pr create \
+            --draft \
+            --base main \
+            --head "$branch" \
+            --title "Draft: six-language Bhagavad Gita word-by-word meanings" \
+            --body "## Generated content\n- Word-by-word Sanskrit gloss drafts for 700 references in the selected locales.\n- Every Sanskrit token is matched exactly and kept in source order.\n- Each record retains source Sanskrit, IAST, model, prompt version, and generation timestamp.\n- All content is marked AI-assisted, draft, and pending review.\n\n## Publication safeguards\n- This workflow does not import or publish content to the live database.\n- Source rights remain pending page-level review.\n- Sanskrit and native-language editorial review is required before publication.\n- The existing verse reader already renders approved word-meaning records with provenance."
+
+      - name: Upload word-meaning review artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gita-word-meaning-draft-review
+          path: |
+            data/word-meanings/drafts.bundle.json
+            artifacts/word-meaning-review/
+          if-no-files-found: warn
+          retention-days: 14

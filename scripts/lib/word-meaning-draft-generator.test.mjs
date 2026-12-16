@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   WORD_MEANING_LANGUAGES, canonicalSanskritTokens, buildWordMeaningMessages,
-  makeWordMeaningDraftRecord, makeWordMeaningDraftBundle, validateWordMeaningBatch
+  makeWordMeaningDraftRecord, makeWordMeaningDraftBundle, applyCuratedGlossCorrections, validateWordMeaningBatch
 } from './word-meaning-draft-generator.mjs';
 
 const sample = [
@@ -86,4 +86,23 @@ test('bundle records source rights as pending and selected locales', () => {
   assert.equal(bundle.contentType, 'word_meanings');
   assert.equal(bundle.source.rightsReviewStatus, 'pending');
   assert.deepEqual(bundle.languages.map(({ code }) => code), ['en', 'te']);
+});
+
+
+test('repairs the isolated Telugu Gita 15.13 भूत्वा gloss with a reviewed Telugu equivalent', () => {
+  const verse = { chapter: 15, verse: 13, devanagari: 'सोमो भूत्वा रसात्मकः।', roman: 'somo bhūtvā rasātmakaḥ' };
+  const payload = { verses: [{
+    chapter: 15, verse: 13,
+    words: [
+      { word: 'सोमो', transliteration: 'somo', meaning: 'చంద్రుడు' },
+      { word: 'भूत्वा', transliteration: 'bhūtvā', meaning: 'होकर' },
+      { word: 'रसात्मकः', transliteration: 'rasātmakaḥ', meaning: 'రసస్వరూపమైనది' }
+    ]
+  }] };
+  const repaired = applyCuratedGlossCorrections('te', payload);
+  const records = validateWordMeaningBatch('te', [verse], repaired);
+  assert.equal(records[0].items[1].localizedMeaning, 'అయి');
+  assert.equal(records[0].items[1].contextualNotes, 'ఇక్కడ చంద్రునిగా మారి అనే సందర్భార్థం.');
+  assert.equal(payload.verses[0].words[1].meaning, 'होकर', 'the provider response remains unmodified');
+  assert.equal(applyCuratedGlossCorrections('hi', payload), payload, 'other locales are untouched');
 });

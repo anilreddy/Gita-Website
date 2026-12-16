@@ -47,6 +47,36 @@ export function buildWordMeaningMessages(languageCode, verses) {
 function nonEmpty(value, max = 240) {
   return typeof value === 'string' && value.trim().length > 0 && value.trim().length <= max;
 }
+// A narrowly scoped, reviewed lexical fallback for a provider repeatedly returning a
+// Hindi gloss in the Telugu batch. भूत्वा in Bhagavad Gita 15.13 means "having become";
+// the concise Telugu word-level gloss is "అయి" (with the lunar context explained in notes).
+const CURATED_GLOSS_CORRECTIONS = {
+  te: {
+    '15.13': {
+      'भूत्वा': { meaning: 'అయి', contextualNotes: 'ఇక్కడ చంద్రునిగా మారి అనే సందర్భార్థం.' }
+    }
+  }
+};
+
+export function applyCuratedGlossCorrections(languageCode, payload) {
+  const corrections = CURATED_GLOSS_CORRECTIONS[languageCode];
+  if (!corrections || !payload || !Array.isArray(payload.verses)) return payload;
+  return {
+    ...payload,
+    verses: payload.verses.map((verse) => {
+      const byToken = corrections[Number(verse?.chapter) + '.' + Number(verse?.verse)];
+      if (!byToken || !Array.isArray(verse.words)) return verse;
+      return {
+        ...verse,
+        words: verse.words.map((word) => {
+          const correction = byToken[word?.word];
+          return correction ? { ...word, ...correction } : word;
+        })
+      };
+    })
+  };
+}
+
 export function validateWordMeaningBatch(languageCode, expectedVerses, payload) {
   const language = LANGUAGE_BY_CODE.get(languageCode);
   if (!language) throw new Error('Unsupported word-meaning language: ' + languageCode);

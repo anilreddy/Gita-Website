@@ -48,11 +48,16 @@ for (const verse of sourceVerses) {
 if (sourceByReference.size !== 700) throw new Error('Sanskrit source does not contain 700 unique references.');
 
 let existingRecords = [];
+let existingLanguages = null;
 try {
   const existing = JSON.parse(await readFile(outputPath, 'utf8'));
+  existingLanguages = Array.isArray(existing.languages) ? existing.languages.map((item) => item.code) : null;
   if (existing.sourceBundleSha256 !== sourceHash) throw new Error('Existing word-meaning bundle uses a different Sanskrit source revision; use a new output path.');
   existingRecords = Array.isArray(existing.records) ? existing.records : [];
 } catch (error) { if (error.code !== 'ENOENT') throw error; }
+if (existingRecords.length && (!existingLanguages || JSON.stringify([...existingLanguages].sort()) !== JSON.stringify([...languageCodes].sort()))) {
+  throw new Error('A resumed bundle must use the same language selection as this run.');
+}
 const recordsByKey = new Map();
 for (const record of existingRecords) {
   const key = record.language + ':' + record.chapter + '.' + record.verse;
@@ -82,12 +87,21 @@ async function waitForSlot() {
     nextRequestAt = Date.now() + minIntervalMs;
   } finally { release(); }
 }
+let checkpointGate = Promise.resolve();
 async function saveCheckpoint() {
-  const bundle = makeWordMeaningDraftBundle(sourceBundle, sourceHash, [...recordsByKey.values()], generatedAt, languageCodes);
-  await mkdir(dirname(outputPath), { recursive: true });
-  const temporary = outputPath + '.tmp';
-  await writeFile(temporary, JSON.stringify(bundle, null, 2) + '\n', 'utf8');
-  await rename(temporary, outputPath);
+  let release;
+  const previous = checkpointGate;
+  checkpointGate = new Promise((resolve) => { release = resolve; });
+  await previous;
+  try {
+    const bundle = makeWordMeaningDraftBundle(sourceBundle, sourceHash, [...recordsByKey.values()], generatedAt, languageCodes);
+    await mkdir(dirname(outputPath), { recursive: true });
+    const temporary = outputPath + '.tmp';
+    await writeFile(temporary, JSON.stringify(bundle, null, 2) + '\n', 'utf8');
+    await rename(temporary, outputPath);
+  } finally {
+    release();
+  }
 }
 function responseSchema() {
   return {

@@ -1,12 +1,11 @@
-# fly.toml app configuration file generated for gita-website on 2026-12-16T16:46:14Z
-#
-# See https://docs.fly.io/reference/configuration for information about how to use this file.
-#
-
+# Fly.io configuration for the Gita Go API.
+# Deploy this app from the repository root with: fly deploy --config fly.toml
 app = 'gita-website'
 primary_region = 'iad'
 
 [build]
+  dockerfile = 'backend/Dockerfile'
+
 [http_service]
   internal_port = 8080
   force_https = true
@@ -16,6 +15,6 @@ primary_region = 'iad'
   processes = ['app']
 
 [[vm]]
-  memory = '256mb'
+  memory = '512mb'
   cpu_kind = 'shared'
   cpus = 1

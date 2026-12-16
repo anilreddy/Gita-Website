@@ -24,3 +24,14 @@ The JSON bundle is generated output and is not created by checking out the repos
 All generated records are machine-assisted drafts with review status pending. Generation does not approve or publish content.
 
 Do not commit API keys, provider credentials, or other secrets.
+
+
+## Website availability
+
+The reviewed-in-progress snapshot is shipped as locale-specific static bundles:
+
+- `static/data/word-meanings/en.json`
+- `static/data/word-meanings/hi.json`
+- `static/data/word-meanings/te.json`
+
+The verse reader loads only the selected locale bundle and displays the matching verse record as an **AI-assisted draft pending review**. These records are not promoted to published content or included in the published-content API. The UI retains source attribution and the pending page-level rights-review notice. Telugu 15.13 is not present in this snapshot and is intentionally shown as unavailable; do not invent a replacement gloss.

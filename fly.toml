@@ -1,10 +1,10 @@
 # Fly.io configuration for the Gita Go API.
-# Deploy this app from the repository root with: fly deploy --config fly.toml
+# Deploy from the repository root with: fly deploy --config fly.toml
 app = 'gita-website'
 primary_region = 'iad'
 
 [build]
-  dockerfile = 'backend/Dockerfile'
+  dockerfile = 'Dockerfile.api'
 
 [http_service]
   internal_port = 8080

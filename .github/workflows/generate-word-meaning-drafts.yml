@@ -1,4 +1,4 @@
-name: Generate six-language word-by-word meaning drafts
+name: Generate English, Hindi and Telugu word-by-word meaning drafts
 
 on:
   workflow_dispatch:
@@ -8,9 +8,9 @@ on:
         required: false
         type: string
       languages:
-        description: 'Comma-separated locales to generate'
+        description: 'Comma-separated locales to generate (initial rollout: English, Hindi, Telugu)'
         required: true
-        default: 'en,te,hi,kn,ta,ml'
+        default: 'en,hi,te'
         type: string
 
 permissions:
@@ -88,14 +88,14 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
           git add data/word-meanings/drafts.bundle.json
-          git commit -m "content: add six-language AI-assisted word meanings"
+          git commit -m "content: add English Hindi Telugu AI-assisted word meanings"
           git push --set-upstream origin "$branch"
           gh pr create \
             --draft \
             --base main \
             --head "$branch" \
-            --title "Draft: six-language Bhagavad Gita word-by-word meanings" \
-            --body "## Generated content\n- Word-by-word Sanskrit gloss drafts for 700 references in the selected locales.\n- Every Sanskrit token is matched exactly and kept in source order.\n- Each record retains source Sanskrit, IAST, model, prompt version, and generation timestamp.\n- All content is marked AI-assisted, draft, and pending review.\n\n## Publication safeguards\n- This workflow does not import or publish content to the live database.\n- Source rights remain pending page-level review.\n- Sanskrit and native-language editorial review is required before publication.\n- The existing verse reader already renders approved word-meaning records with provenance."
+            --title "Draft: English, Hindi and Telugu Bhagavad Gita word-by-word meanings" \
+            --body "## Generated content\\n- Word-by-word Sanskrit gloss drafts for 700 references in English, Hindi and Telugu (initial rollout).\\n- Every Sanskrit token is matched exactly and kept in source order.\\n- Each record retains source Sanskrit, IAST, model, prompt version, and generation timestamp.\\n- All content is marked AI-assisted, draft, and pending review.\\n\\n## Publication safeguards\\n- This workflow does not import or publish content to the live database.\\n- Source rights remain pending page-level review.\\n- Sanskrit and native-language editorial review is required before publication.\\n- Kannada, Tamil and Malayalam remain supported by the generator for a later rollout; they are not part of the initial default run.\\n- The existing verse reader already renders approved word-meaning records with provenance."
 
       - name: Upload word-meaning review artifacts
         if: always()

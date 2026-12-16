@@ -29,7 +29,7 @@ export function buildWordMeaningMessages(languageCode, verses) {
       'Prepare an ORIGINAL, AI-ASSISTED Sanskrit word-by-word study glossary for the Bhagavad Gita.',
       'Target language: ' + language.name + ' (' + language.nativeName + ').',
       'Work directly from each supplied Sanskrit verse and IAST. Do not consult, quote, imitate, or reproduce any modern or published translator, commentary, glossary, or online translation.',
-      'Return one entry for EVERY canonicalTokens item, in exactly the same order. The word field must reproduce that token exactly, character for character, in Devanagari. Never merge, split, omit, reorder, normalize, or invent Sanskrit tokens.',
+      'Return exactly one JSON object with this shape: {"verses":[{"chapter":1,"verse":1,"words":[{"word":"EXACT_SOURCE_TOKEN","transliteration":"IAST","meaning":"LOCALIZED_GLOSS","grammaticalNotes":"","contextualNotes":""}]}]}. Return exactly one verse object for every input verse. For EACH verse, return exactly canonicalTokens.length word objects. canonicalTokens is the sole authority for word boundaries and order. Copy every canonicalTokens string verbatim into the corresponding word field, character for character. Never merge, split, omit, reorder, normalize, translate, or invent Sanskrit tokens. Do not include headings, markdown fences, commentary, or any keys other than verses/chapter/verse/words/word/transliteration/meaning/grammaticalNotes/contextualNotes.',
       'For each token provide its IAST transliteration, a concise lexical meaning in ' + language.name + ', and optional concise grammaticalNotes and contextualNotes in ' + language.name + '.',
       'Distinguish grammatical form from contextual sense. For inflected words, explain the contextual meaning without pretending the Sanskrit form is an uninflected dictionary headword.',
       'For compounds, keep the complete source token and give a concise contextual gloss; do not split compounds that are one canonical token.',
@@ -40,7 +40,7 @@ export function buildWordMeaningMessages(languageCode, verses) {
     { role: 'user', content: JSON.stringify({
       task: 'Create token-aligned word-by-word Sanskrit glosses in ' + language.name + '.',
       targetLanguage: language.name, targetLanguageNativeName: language.nativeName,
-      targetLanguageCode: language.code, verses: source
+      targetLanguageCode: language.code, outputContract: { verses: [{ chapter: 'integer from input', verse: 'integer from input', words: [{ word: 'exact canonicalTokens item', transliteration: 'IAST string', meaning: 'localized string', grammaticalNotes: 'string; empty allowed', contextualNotes: 'string; empty allowed' }] }] }, verses: source.map((verse) => ({ ...verse, expectedWordCount: verse.canonicalTokens.length }))
     }) }
   ];
 }

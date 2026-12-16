@@ -207,29 +207,47 @@ async function requestBatch(task) {
   }
   throw new Error('Word-meaning generation exhausted retries.');
 }
+async function requestTaskWithRecovery(task) {
+  try {
+    return { records: await requestBatch(task), failures: [] };
+  } catch (error) {
+    if (task.verses.length === 1) {
+      const verse = task.verses[0];
+      return {
+        records: [],
+        failures: [{ languageCode: task.languageCode, reference: verse.chapter + '.' + verse.verse, message: error.message }]
+      };
+    }
+    const midpoint = Math.ceil(task.verses.length / 2);
+    process.stderr.write('Retrying ' + task.languageCode + ' batch as smaller batches after validation failure at ' + task.verses[0].chapter + '.' + task.verses[0].verse + ': ' + error.message + '\n');
+    const left = await requestTaskWithRecovery({ languageCode: task.languageCode, verses: task.verses.slice(0, midpoint) });
+    const right = await requestTaskWithRecovery({ languageCode: task.languageCode, verses: task.verses.slice(midpoint) });
+    return { records: [...left.records, ...right.records], failures: [...left.failures, ...right.failures] };
+  }
+}
 let cursor = 0;
 let completed = 0;
-let failure = null;
+const failures = [];
 async function worker() {
-  while (cursor < tasks.length && !failure) {
+  while (cursor < tasks.length) {
     const task = tasks[cursor++];
-    try {
-      const generated = await requestBatch(task);
-      for (const record of generated) {
-        const sourceVerse = sourceByReference.get(record.chapter + '.' + record.verse);
-        const draft = makeWordMeaningDraftRecord(task.languageCode, record, sourceVerse, model, new Date().toISOString());
-        recordsByKey.set(task.languageCode + ':' + record.chapter + '.' + record.verse, draft);
-      }
-      await saveCheckpoint();
-      completed += 1;
-      process.stdout.write('Completed ' + completed + '/' + tasks.length + ' batches; ' + recordsByKey.size + ' verse-language records saved.\n');
-    } catch (error) {
-      failure = error;
-      process.stderr.write('Failed ' + task.languageCode + ' batch at ' + task.verses[0].chapter + '.' + task.verses[0].verse + ': ' + error.message + '\n');
+    const recovered = await requestTaskWithRecovery(task);
+    for (const record of recovered.records) {
+      const sourceVerse = sourceByReference.get(record.chapter + '.' + record.verse);
+      const draft = makeWordMeaningDraftRecord(task.languageCode, record, sourceVerse, model, new Date().toISOString());
+      recordsByKey.set(task.languageCode + ':' + record.chapter + '.' + record.verse, draft);
     }
+    failures.push(...recovered.failures);
+    await saveCheckpoint();
+    completed += 1;
+    process.stdout.write('Completed ' + completed + '/' + tasks.length + ' batches; ' + recordsByKey.size + ' verse-language records saved; ' + failures.length + ' verse failures isolated.\n');
   }
 }
 await Promise.all(Array.from({ length: Math.min(2, tasks.length) }, () => worker()));
-if (failure) { await saveCheckpoint(); throw failure; }
 await saveCheckpoint();
+if (failures.length) {
+  const summary = failures.map((item) => item.languageCode + ' ' + item.reference + ': ' + item.message).join(' | ');
+  process.stderr.write('Generation completed with ' + failures.length + ' isolated verse failures. Successful drafts are checkpointed and can be resumed; failed references: ' + summary + '\n');
+  throw new Error('Word-meaning generation incomplete: ' + failures.length + ' verse-language records need retry.');
+}
 process.stdout.write('Word-meaning draft generation complete: ' + recordsByKey.size + ' verse-language records across ' + selectedLanguages.length + ' languages. All remain draft/pending.\n');

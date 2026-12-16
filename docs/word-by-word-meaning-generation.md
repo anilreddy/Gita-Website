@@ -12,7 +12,7 @@ The existing verse reader already displays published word-meaning records. This 
 
 1. For Gemini, configure the secret `GEMINI_API_KEY` (or legacy `OPENAI_API_KEY`) and repository variable `GITA_TRANSLATION_MODEL` (or `GEMINI_MODEL` if you want a separate Gemini model setting).
 2. For NVIDIA NIM, configure the secret `NVIDIA_API_KEY` (or `NVIDIA_NIM_API_KEY`). The workflow defaults to the text-generation model `nvidia/nemotron-3.5-lightning-30b-a3b`; optionally override it with repository variable `NVIDIA_MODEL`. Do not use `nvidia/nemotron-3.5-decision-8b`: it is a decision/classification model and does not support text generation.
-3. Open GitHub Actions and run **Generate English, Hindi and Telugu word-by-word meaning drafts**. The provider defaults to `auto`, which selects NVIDIA when `GITA_TRANSLATION_MODEL` starts with `nvidia/`; otherwise it selects Gemini. You can explicitly choose `gemini` or `nvidia`.
+3. Open GitHub Actions and run **Generate English, Hindi and Telugu word-by-word meaning drafts**. The provider defaults to `auto`, which selects NVIDIA when either `NVIDIA_MODEL` or `GITA_TRANSLATION_MODEL` starts with `nvidia/`; otherwise it selects Gemini. You can explicitly choose `gemini` or `nvidia`.
 4. Keep the default locale selection `en,hi,te` for the initial rollout.
 5. If interrupted, use the previous run ID to resume from its uploaded checkpoint artifact.
 6. Review the generated draft PR and CSV audit register.

@@ -18,7 +18,7 @@ if (args.includes('--help')) {
 const apiKey = process.env.OPENAI_API_KEY;
 const model = process.env.OPENAI_MODEL;
 if (!apiKey || !model) throw new Error('OPENAI_API_KEY and OPENAI_MODEL are required; configure them as protected GitHub Actions secret/variable values.');
-const endpoint = (process.env.OPENAI_BASE_URL ?? 'https://api.openai.com/v1').replace(/\\/+$/, '') + '/chat/completions';
+const endpoint = (process.env.OPENAI_BASE_URL ?? 'https://api.openai.com/v1').replace(/\/+$/, '') + '/chat/completions';
 const inputPath = resolve(root, option('--input', 'data/scripture/wikisource-700.bundle.json'));
 const outputPath = resolve(root, option('--output', 'data/word-meanings/drafts.bundle.json'));
 const batchSize = Number(option('--batch-size', '5'));

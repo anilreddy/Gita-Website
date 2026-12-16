@@ -18,7 +18,11 @@ if (args.includes('--help')) {
 const apiKey = process.env.OPENAI_API_KEY;
 const model = process.env.OPENAI_MODEL;
 if (!apiKey || !model) throw new Error('OPENAI_API_KEY and OPENAI_MODEL are required; configure them as protected GitHub Actions secret/variable values.');
-const endpoint = (process.env.OPENAI_BASE_URL ?? 'https://api.openai.com/v1').replace(/\/+$/, '') + '/chat/completions';
+const baseUrl = (process.env.OPENAI_BASE_URL ?? 'https://api.openai.com/v1').replace(/\/+$/, '');
+const provider = process.env.AI_PROVIDER ?? (baseUrl.includes('integrate.api.nvidia.com') ? 'nvidia' : 'gemini');
+if (!['gemini', 'nvidia'].includes(provider)) throw new Error('AI_PROVIDER must be gemini or nvidia.');
+if (provider === 'nvidia' && /decision-8b/i.test(model)) throw new Error('The NVIDIA Nemotron Decision 8B model is a classification model and cannot generate word meanings. Use nvidia/nemotron-3.5-lightning-30b-a3b or another NVIDIA text-generation model.');
+const endpoint = baseUrl + '/chat/completions';
 const inputPath = resolve(root, option('--input', 'data/scripture/wikisource-700.bundle.json'));
 const outputPath = resolve(root, option('--output', 'data/word-meanings/drafts.bundle.json'));
 const batchSize = Number(option('--batch-size', '5'));
@@ -149,7 +153,9 @@ async function requestBatch(task) {
       response = await fetch(endpoint, {
         method: 'POST',
         headers: { authorization: 'Bearer ' + apiKey, 'content-type': 'application/json' },
-        body: JSON.stringify({ model, messages, response_format: responseSchema() }),
+        body: JSON.stringify(provider === 'nvidia'
+          ? { model, messages, response_format: { type: 'json_object' }, max_tokens: 8192, stream: false, chat_template_kwargs: { enable_thinking: false } }
+          : { model, messages, response_format: responseSchema(), stream: false }),
         signal: AbortSignal.timeout(120000)
       });
     } catch (error) {
@@ -162,14 +168,17 @@ async function requestBatch(task) {
     try { body = raw ? JSON.parse(raw) : {}; } catch { /* retain bounded provider response below */ }
     if (response.status === 429) {
       const message = body?.error?.message ?? raw.slice(0, 1000);
-      if (/per day limit exceeded|generate_content_free_tier_requests/i.test(message)) throw new Error('Gemini daily quota exhausted; completed word-meaning drafts are checkpointed. Resume after the quota resets. ' + message.slice(0, 700));
+      if (/per day limit exceeded|generate_content_free_tier_requests/i.test(message)) throw new Error('Provider daily quota exhausted; completed word-meaning drafts are checkpointed. Resume after the quota resets. ' + message.slice(0, 700));
       if (attempt === 6) throw new Error('Word-meaning generation rate limit persisted: ' + message.slice(0, 700));
       const retryAfter = Number(response.headers.get('retry-after'));
       await new Promise((resolve) => setTimeout(resolve, Number.isFinite(retryAfter) && retryAfter > 0 ? Math.min(120000, retryAfter * 1000) : Math.min(60000, 3000 * (2 ** (attempt - 1)))));
       continue;
     }
     if (!response.ok) throw new Error('Word-meaning model request failed (' + response.status + '): ' + (body?.error?.message ?? raw.slice(0, 1000)));
-    const content = body?.choices?.[0]?.message?.content;
+    const choice = body?.choices?.[0];
+    const content = choice?.message?.content;
+    if (choice?.finish_reason === 'length') throw new Error('Provider truncated the JSON response for ' + task.languageCode + ' batch beginning ' + task.verses[0].chapter + '.' + task.verses[0].verse + '; increase the output token budget or reduce the batch size.');
+    if (typeof content !== 'string' || !content.trim()) throw new Error('Provider returned an empty response for ' + task.languageCode + ' batch beginning ' + task.verses[0].chapter + '.' + task.verses[0].verse + '.');
     let parsed;
     try { parsed = typeof content === 'string' ? JSON.parse(content) : content; }
     catch { throw new Error('Model returned invalid JSON for ' + task.languageCode + ' batch beginning ' + task.verses[0].chapter + '.' + task.verses[0].verse + '.'); }

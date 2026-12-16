@@ -12,18 +12,18 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 function option(name, fallback) { const index = args.indexOf(name); return index >= 0 ? args[index + 1] : fallback; }
 if (args.includes('--help')) {
-  process.stdout.write('Usage: OPENAI_API_KEY=... OPENAI_MODEL=... node scripts/generate-word-meaning-drafts.mjs [--input SanskritBundle.json] [--output drafts.bundle.json] [--languages en,hi,te,ta,kn,ml] [--batch-size 5] [--min-interval-ms 12000]\\nGenerates original AI-assisted token gloss drafts only; it never approves or publishes content.\\n');
+  process.stdout.write('Usage: OPENAI_API_KEY=... OPENAI_MODEL=... node scripts/generate-word-meaning-drafts.mjs [--input SanskritBundle.json] [--output drafts.bundle.json] [--languages en,hi,te] [--batch-size 5] [--min-interval-ms 12000]\\nGenerates original AI-assisted token gloss drafts only; it never approves or publishes content.\\n');
   process.exit(0);
 }
 const apiKey = process.env.OPENAI_API_KEY;
 const model = process.env.OPENAI_MODEL;
 if (!apiKey || !model) throw new Error('OPENAI_API_KEY and OPENAI_MODEL are required; configure them as protected GitHub Actions secret/variable values.');
-const endpoint = (process.env.OPENAI_BASE_URL ?? 'https://api.openai.com/v1').replace(/\/+$/, '') + '/chat/completions';
+const endpoint = (process.env.OPENAI_BASE_URL ?? 'https://api.openai.com/v1').replace(/\\/+$/, '') + '/chat/completions';
 const inputPath = resolve(root, option('--input', 'data/scripture/wikisource-700.bundle.json'));
 const outputPath = resolve(root, option('--output', 'data/word-meanings/drafts.bundle.json'));
 const batchSize = Number(option('--batch-size', '5'));
 const minIntervalMs = Number(option('--min-interval-ms', '12000'));
-const languageCodes = option('--languages', WORD_MEANING_LANGUAGES.map(({ code }) => code).join(',')).split(',').map((code) => code.trim()).filter(Boolean);
+const languageCodes = option('--languages', 'en,hi,te').split(',').map((code) => code.trim()).filter(Boolean);
 const supported = new Set(WORD_MEANING_LANGUAGES.map(({ code }) => code));
 if (!languageCodes.length || new Set(languageCodes).size !== languageCodes.length || languageCodes.some((code) => !supported.has(code))) throw new Error('Use unique supported --languages codes: ' + [...supported].join(',') + '.');
 if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 10) throw new Error('--batch-size must be an integer from 1 to 10.');
@@ -97,7 +97,7 @@ async function saveCheckpoint() {
     const bundle = makeWordMeaningDraftBundle(sourceBundle, sourceHash, [...recordsByKey.values()], generatedAt, languageCodes);
     await mkdir(dirname(outputPath), { recursive: true });
     const temporary = outputPath + '.tmp';
-    await writeFile(temporary, JSON.stringify(bundle, null, 2) + '\n', 'utf8');
+    await writeFile(temporary, JSON.stringify(bundle, null, 2) + '\\n', 'utf8');
     await rename(temporary, outputPath);
   } finally {
     release();

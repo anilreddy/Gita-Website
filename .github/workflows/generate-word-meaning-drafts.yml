@@ -90,7 +90,12 @@ jobs:
           node --test scripts/lib/word-meaning-draft-generator.test.mjs
 
       - name: Generate or resume word-by-word meanings
-        run: node scripts/generate-word-meaning-drafts.mjs --languages "${{ inputs.languages }}" --input data/scripture/wikisource-700.bundle.json --output data/word-meanings/drafts.bundle.json --batch-size 5 --min-interval-ms 12000
+        shell: bash
+        run: |
+          batch_size=5
+          if [ "$AI_PROVIDER" = "nvidia" ]; then batch_size=2; fi
+          echo "Using batch size $batch_size for $AI_PROVIDER."
+          node scripts/generate-word-meaning-drafts.mjs --languages "${{ inputs.languages }}" --input data/scripture/wikisource-700.bundle.json --output data/word-meanings/drafts.bundle.json --batch-size "$batch_size" --min-interval-ms 12000
 
       - name: Audit every token mapping and create review register
         run: node scripts/audit-word-meaning-drafts.mjs --input data/word-meanings/drafts.bundle.json --source data/scripture/wikisource-700.bundle.json --out-dir artifacts/word-meaning-review

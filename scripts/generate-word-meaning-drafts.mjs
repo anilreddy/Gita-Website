@@ -162,7 +162,7 @@ async function requestBatch(task) {
     try { body = raw ? JSON.parse(raw) : {}; } catch { /* retain bounded provider response below */ }
     if (response.status === 429) {
       const message = body?.error?.message ?? raw.slice(0, 1000);
-      if (/per day limit exceeded|generate_content_free_tier_requests/i.test(message)) throw new Error('Gemini daily quota exhausted; completed word-meaning drafts are checkpointed. Resume after the quota resets. ' + message.slice(0, 700));
+      if (/per day limit exceeded|generate_content_free_tier_requests/i.test(message)) throw new Error('Provider daily quota exhausted; completed word-meaning drafts are checkpointed. Resume after the quota resets. ' + message.slice(0, 700));
       if (attempt === 6) throw new Error('Word-meaning generation rate limit persisted: ' + message.slice(0, 700));
       const retryAfter = Number(response.headers.get('retry-after'));
       await new Promise((resolve) => setTimeout(resolve, Number.isFinite(retryAfter) && retryAfter > 0 ? Math.min(120000, retryAfter * 1000) : Math.min(60000, 3000 * (2 ** (attempt - 1)))));

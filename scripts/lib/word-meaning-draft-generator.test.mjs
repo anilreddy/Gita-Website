@@ -36,7 +36,7 @@ test('builds source-only prompts and declares all six supported locales', () => 
   assert.deepEqual(WORD_MEANING_LANGUAGES.map(({ code }) => code), ['en', 'hi', 'te', 'ta', 'kn', 'ml']);
   const messages = buildWordMeaningMessages('te', sample);
   assert.match(messages[0].content, /Do not consult, quote, imitate/);
-  assert.match(messages[0].content, /EVERY canonicalTokens item/);
+  assert.match(messages[0].content, /canonicalTokens is the sole authority for word boundaries and order/);
   assert.match(messages[1].content, /తెలుగు/);
   assert.match(messages[1].content, /canonicalTokens/);
   assert.match(messages[1].content, /expectedWordCount/);

@@ -211,12 +211,10 @@ async function requestTaskWithRecovery(task) {
   try {
     return { records: await requestBatch(task), failures: [] };
   } catch (error) {
+    if (!String(error.message).startsWith('Provider failed to produce a valid token-aligned JSON batch after 6 attempts')) throw error;
     if (task.verses.length === 1) {
       const verse = task.verses[0];
-      return {
-        records: [],
-        failures: [{ languageCode: task.languageCode, reference: verse.chapter + '.' + verse.verse, message: error.message }]
-      };
+      return { records: [], failures: [{ languageCode: task.languageCode, reference: verse.chapter + '.' + verse.verse, message: error.message }] };
     }
     const midpoint = Math.ceil(task.verses.length / 2);
     process.stderr.write('Retrying ' + task.languageCode + ' batch as smaller batches after validation failure at ' + task.verses[0].chapter + '.' + task.verses[0].verse + ': ' + error.message + '\n');
@@ -228,23 +226,30 @@ async function requestTaskWithRecovery(task) {
 let cursor = 0;
 let completed = 0;
 const failures = [];
+let fatalError = null;
 async function worker() {
-  while (cursor < tasks.length) {
+  while (cursor < tasks.length && !fatalError) {
     const task = tasks[cursor++];
-    const recovered = await requestTaskWithRecovery(task);
-    for (const record of recovered.records) {
-      const sourceVerse = sourceByReference.get(record.chapter + '.' + record.verse);
-      const draft = makeWordMeaningDraftRecord(task.languageCode, record, sourceVerse, model, new Date().toISOString());
-      recordsByKey.set(task.languageCode + ':' + record.chapter + '.' + record.verse, draft);
+    try {
+      const recovered = await requestTaskWithRecovery(task);
+      for (const record of recovered.records) {
+        const sourceVerse = sourceByReference.get(record.chapter + '.' + record.verse);
+        const draft = makeWordMeaningDraftRecord(task.languageCode, record, sourceVerse, model, new Date().toISOString());
+        recordsByKey.set(task.languageCode + ':' + record.chapter + '.' + record.verse, draft);
+      }
+      failures.push(...recovered.failures);
+      await saveCheckpoint();
+      completed += 1;
+      process.stdout.write('Completed ' + completed + '/' + tasks.length + ' batches; ' + recordsByKey.size + ' verse-language records saved; ' + failures.length + ' verse failures isolated.\n');
+    } catch (error) {
+      fatalError = error;
+      process.stderr.write('Stopping generation after a provider or transport failure; completed drafts are checkpointed: ' + error.message + '\n');
     }
-    failures.push(...recovered.failures);
-    await saveCheckpoint();
-    completed += 1;
-    process.stdout.write('Completed ' + completed + '/' + tasks.length + ' batches; ' + recordsByKey.size + ' verse-language records saved; ' + failures.length + ' verse failures isolated.\n');
   }
 }
 await Promise.all(Array.from({ length: Math.min(2, tasks.length) }, () => worker()));
 await saveCheckpoint();
+if (fatalError) throw fatalError;
 if (failures.length) {
   const summary = failures.map((item) => item.languageCode + ' ' + item.reference + ': ' + item.message).join(' | ');
   process.stderr.write('Generation completed with ' + failures.length + ' isolated verse failures. Successful drafts are checkpointed and can be resumed; failed references: ' + summary + '\n');

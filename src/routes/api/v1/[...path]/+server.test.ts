@@ -64,6 +64,7 @@ describe('same-origin API proxy', () => {
       'community/me',
       'community/translations/compare/2/47',
       'community/suggestions',
+      'assistant/status',
     ];
     const proxiedURLs: string[] = [];
     const fetchSpy = vi.fn(async (input: URL | RequestInfo) => {
@@ -90,6 +91,74 @@ describe('same-origin API proxy', () => {
       expect(response.status, path).toBe(404);
     }
     expect(fetchSpy).toHaveBeenCalledTimes(paths.length);
+  });
+
+  it('proxies localized assistant suggestions without caching them', async () => {
+    process.env.API_INTERNAL_URL = 'https://content.internal:8443';
+    const fetchSpy = vi.fn(async (input: URL | RequestInfo) => {
+      expect(String(input)).toBe(
+        'https://content.internal:8443/api/v1/assistant/suggestions?locale=te',
+      );
+      return Response.json({ locale: 'te', items: [] }, {
+        headers: { 'cache-control': 'public, max-age=3600' },
+      });
+    });
+    vi.stubGlobal('fetch', fetchSpy);
+
+    const response = await GET(event('assistant/suggestions', { search: '?locale=te' }));
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(response.headers.get('referrer-policy')).toBe('no-referrer');
+    expect(await response.json()).toMatchObject({ locale: 'te' });
+  });
+
+  it('forwards only a validated assistant session and never community cookies', async () => {
+    process.env.API_INTERNAL_URL = 'https://content.internal:8443';
+    const forwarded: { url: string; headers: Headers; body: BodyInit | null | undefined }[] = [];
+    const fetchSpy = vi.fn(async (input: URL | RequestInfo, init?: RequestInit) => {
+      forwarded.push({ url: String(input), headers: new Headers(init?.headers), body: init?.body });
+      return Response.json({ answer: 'Grounded [S1].', citations: [] });
+    });
+    vi.stubGlobal('fetch', fetchSpy);
+
+    const response = await POST(event('assistant/chat', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-assistant-session': '0123456789abcdef0123456789abcdef',
+        cookie: 'gita_community_session=must-not-forward',
+        'x-csrf-token': 'must-not-forward',
+      },
+      body: '{"locale":"en","question":"karma","history":[]}',
+      clientAddress: '203.0.113.21',
+    }));
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(response.headers.get('referrer-policy')).toBe('no-referrer');
+    expect(fetchSpy).toHaveBeenCalledOnce();
+    const forwardedRequest = forwarded[0];
+    expect(forwardedRequest?.url).toBe('https://content.internal:8443/api/v1/assistant/chat');
+    expect(forwardedRequest?.headers.get('x-assistant-session')).toBe('0123456789abcdef0123456789abcdef');
+    expect(forwardedRequest?.headers.get('cookie')).toBeNull();
+    expect(forwardedRequest?.headers.get('origin')).toBeNull();
+    expect(forwardedRequest?.headers.get('x-csrf-token')).toBeNull();
+    expect(forwardedRequest?.headers.get('x-forwarded-for')).toBe('203.0.113.21');
+    expect(forwardedRequest?.body).toBe('{"locale":"en","question":"karma","history":[]}');
+  });
+
+  it('does not forward malformed assistant session identifiers', async () => {
+    process.env.API_INTERNAL_URL = 'https://content.internal:8443';
+    const fetchSpy = vi.fn(async (_input: URL | RequestInfo, init?: RequestInit) => {
+      expect(new Headers(init?.headers).has('x-assistant-session')).toBe(false);
+      return Response.json({ answer: 'Grounded [S1].', citations: [] });
+    });
+    vi.stubGlobal('fetch', fetchSpy);
+    const response = await POST(event('assistant/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-assistant-session': 'bad token' },
+      body: '{"locale":"en","question":"karma","history":[]}',
+    }));
+    expect(response.status).toBe(200);
   });
 
   it('proxies only allowlisted POST requests and forwards only community cookies and CSRF headers', async () => {

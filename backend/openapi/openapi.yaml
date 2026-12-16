@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: GITA Content API
-  version: 1.4.0
+  version: 1.5.0
   license:
     name: MIT
     identifier: MIT
@@ -967,6 +967,75 @@ paths:
               },
           }
         "400": { $ref: "#/components/responses/Error" }
+  /assistant/status:
+    get:
+      operationId: getAssistantStatus
+      summary: Report assistant availability and privacy behavior
+      description: Always returns no-store metadata. Availability does not imply that approved evidence exists for every question or locale.
+      responses:
+        "200":
+          description: Provider configuration and conversation-retention status.
+          headers:
+            Cache-Control: { schema: { type: string, const: no-store } }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AssistantStatus" }
+  /assistant/suggestions:
+    get:
+      operationId: getAssistantSuggestions
+      summary: Get localized, source-grounded study prompts
+      parameters:
+        - name: locale
+          in: query
+          required: false
+          schema: { type: string, enum: [en, te, hi, kn, ta, ml], default: en }
+      responses:
+        "200":
+          description: Localized prompts for the requested supported locale.
+          headers:
+            Cache-Control: { schema: { type: string, const: no-store } }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AssistantSuggestionList" }
+        "400": { $ref: "#/components/responses/Error" }
+  /assistant/chat:
+    post:
+      operationId: createAssistantChatTurn
+      summary: Ask a question using only approved published evidence
+      description: >-
+        Requires exact-locale approved evidence before a provider is called. No draft or provisional content is eligible;
+        missing evidence fails closed. Chat text is not persisted by GITA. Calls are bounded and rate-limited by HMAC-fingerprinted
+        network and optional anonymous session buckets. Responses are no-store and include provenance-bearing citations.
+      parameters:
+        - name: X-Assistant-Session
+          in: header
+          required: false
+          description: Random anonymous tab identifier used only for an additional short-lived rate-limit bucket.
+          schema: { type: string, minLength: 16, maxLength: 128, pattern: "^[A-Za-z0-9_-]+$" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AssistantChatRequest" }
+      responses:
+        "200":
+          description: AI-generated study aid with validated source citations.
+          headers:
+            Cache-Control: { schema: { type: string, const: no-store } }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AssistantChatResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+        "422":
+          description: No approved exact-locale evidence was found; the provider was not called.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+        "502": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
   /content/manifest:
     get:
       summary: Published-content and offline availability manifest
@@ -2408,6 +2477,103 @@ components:
           missingReferences,
           chapterCoverage,
         ]
+    AssistantStatus:
+      type: object
+      properties:
+        enabled: { type: boolean }
+        supportedLocales:
+          type: array
+          items: { type: string, enum: [en, te, hi, kn, ta, ml] }
+        requiresApprovedSources: { type: boolean, const: true }
+        conversationStoredOnServer: { type: boolean, const: false }
+      required: [enabled, supportedLocales, requiresApprovedSources, conversationStoredOnServer]
+    AssistantSuggestion:
+      type: object
+      properties:
+        id: { type: string, pattern: "^[a-z-]+$" }
+        text: { type: string, minLength: 1, maxLength: 500 }
+      required: [id, text]
+    AssistantSuggestionList:
+      type: object
+      properties:
+        locale: { type: string, enum: [en, te, hi, kn, ta, ml] }
+        items:
+          type: array
+          maxItems: 8
+          items: { $ref: "#/components/schemas/AssistantSuggestion" }
+      required: [locale, items]
+    AssistantHistoryMessage:
+      type: object
+      additionalProperties: false
+      properties:
+        role: { type: string, enum: [user, assistant] }
+        content: { type: string, minLength: 1, maxLength: 600 }
+      required: [role, content]
+    AssistantReference:
+      type: object
+      additionalProperties: false
+      properties:
+        chapter: { type: integer, minimum: 1, maximum: 18 }
+        verse: { type: integer, minimum: 1, maximum: 100 }
+      required: [chapter, verse]
+    AssistantChatRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        locale: { type: string, enum: [en, te, hi, kn, ta, ml] }
+        question: { type: string, minLength: 1, maxLength: 600 }
+        history:
+          type: array
+          maxItems: 8
+          items: { $ref: "#/components/schemas/AssistantHistoryMessage" }
+        reference: { $ref: "#/components/schemas/AssistantReference" }
+      required: [locale, question]
+    AssistantCitationReference:
+      type: object
+      properties:
+        chapter: { type: integer, minimum: 1, maximum: 18 }
+        verse: { type: integer, minimum: 1, maximum: 100 }
+        reference: { type: string, pattern: "^[1-9][0-9]?:[1-9][0-9]{0,2}$" }
+        href: { type: string, pattern: "^/(en|te|hi|kn|ta|ml)/gita/chapter-" }
+      required: [chapter, verse, reference, href]
+    AssistantCitation:
+      type: object
+      properties:
+        id: { type: string, pattern: "^S[1-9][0-9]*$" }
+        recordId: { type: string, minLength: 1 }
+        kind: { type: string, enum: [translation, explanation, word_meanings, sanskrit, chapter_context, wisdom_topic] }
+        title: { type: string }
+        language: { type: string, enum: [en, te, hi, kn, ta, ml, sa] }
+        reference: { type: string }
+        href: { type: string, pattern: "^/(en|te|hi|kn|ta|ml)/" }
+        sourceName: { type: string, minLength: 1 }
+        sourceCitation: { type: string }
+        sourceUrl: { type: string, format: uri, pattern: "^https://" }
+        publisher: { type: string }
+        authors: { type: array, items: { type: string } }
+        license: { type: string, minLength: 1 }
+        licenseUrl: { type: string, format: uri, pattern: "^https://" }
+        attribution: { type: string, minLength: 1 }
+        isAiAssisted: { type: boolean }
+        published: { type: boolean, const: true }
+        verified: { type: boolean, const: true }
+        rightsCleared: { type: boolean, const: true }
+        relatedReferences:
+          type: array
+          items: { $ref: "#/components/schemas/AssistantCitationReference" }
+      required: [id, recordId, kind, title, language, href, sourceName, license, attribution, published, verified, rightsCleared]
+    AssistantChatResponse:
+      type: object
+      properties:
+        answer: { type: string, minLength: 1, maxLength: 12288 }
+        locale: { type: string, enum: [en, te, hi, kn, ta, ml] }
+        aiGenerated: { type: boolean, const: true }
+        citations:
+          type: array
+          minItems: 1
+          maxItems: 5
+          items: { $ref: "#/components/schemas/AssistantCitation" }
+      required: [answer, locale, aiGenerated, citations]
     Error:
       type: object
       properties:

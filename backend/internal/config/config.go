@@ -23,6 +23,13 @@ type Config struct {
 	SMTPUsername          string
 	SMTPPassword          string
 	SMTPFrom              string
+	AssistantProvider     string
+	AssistantAPIKey       string
+	AssistantBaseURL      string
+	AssistantModel        string
+	AssistantTimeout      time.Duration
+	AssistantMaxTokens    int
+	AssistantRateLimitKey string
 	ShutdownTimeout       time.Duration
 }
 
@@ -49,6 +56,25 @@ func Load() Config {
 			smtpPort = parsed
 		}
 	}
+	assistantProvider, assistantAPIKey, assistantBaseURL, assistantModel := assistantEnvironment()
+	assistantTimeout := 6 * time.Second
+	if raw := strings.TrimSpace(os.Getenv("AI_REQUEST_TIMEOUT")); raw != "" {
+		parsed, err := time.ParseDuration(raw)
+		if err != nil {
+			assistantTimeout = -1
+		} else {
+			assistantTimeout = parsed
+		}
+	}
+	assistantMaxTokens := 700
+	if raw := strings.TrimSpace(os.Getenv("AI_MAX_OUTPUT_TOKENS")); raw != "" {
+		parsed, err := strconv.Atoi(raw)
+		if err != nil {
+			assistantMaxTokens = -1
+		} else {
+			assistantMaxTokens = parsed
+		}
+	}
 	return Config{
 		Address:               address,
 		DatabaseURL:           strings.TrimSpace(os.Getenv("DATABASE_URL")),
@@ -65,6 +91,55 @@ func Load() Config {
 		SMTPUsername:          os.Getenv("SMTP_USERNAME"),
 		SMTPPassword:          os.Getenv("SMTP_PASSWORD"),
 		SMTPFrom:              strings.TrimSpace(os.Getenv("SMTP_FROM")),
+		AssistantProvider:     assistantProvider,
+		AssistantAPIKey:       assistantAPIKey,
+		AssistantBaseURL:      assistantBaseURL,
+		AssistantModel:        assistantModel,
+		AssistantTimeout:      assistantTimeout,
+		AssistantMaxTokens:    assistantMaxTokens,
+		AssistantRateLimitKey: strings.TrimSpace(os.Getenv("AI_RATE_LIMIT_SECRET")),
 		ShutdownTimeout:       10 * time.Second,
 	}
+}
+
+func assistantEnvironment() (provider, apiKey, baseURL, model string) {
+	provider = strings.ToLower(strings.TrimSpace(os.Getenv("AI_PROVIDER")))
+	if provider == "disabled" {
+		provider = ""
+	}
+	if provider == "" {
+		return "", "", "", ""
+	}
+	apiKey = strings.TrimSpace(os.Getenv("AI_API_KEY"))
+	baseURL = strings.TrimSpace(os.Getenv("AI_BASE_URL"))
+	model = strings.TrimSpace(os.Getenv("AI_MODEL"))
+	switch provider {
+	case "gemini":
+		if apiKey == "" {
+			apiKey = strings.TrimSpace(os.Getenv("GEMINI_API_KEY"))
+		}
+		if apiKey == "" {
+			apiKey = strings.TrimSpace(os.Getenv("OPENAI_API_KEY"))
+		}
+		if baseURL == "" {
+			baseURL = "https://generativelanguage.googleapis.com/v1beta/openai"
+		}
+		if model == "" {
+			model = strings.TrimSpace(os.Getenv("GEMINI_MODEL"))
+		}
+	case "nvidia":
+		if apiKey == "" {
+			apiKey = strings.TrimSpace(os.Getenv("NVIDIA_API_KEY"))
+		}
+		if apiKey == "" {
+			apiKey = strings.TrimSpace(os.Getenv("NVIDIA_NIM_API_KEY"))
+		}
+		if baseURL == "" {
+			baseURL = "https://integrate.api.nvidia.com/v1"
+		}
+		if model == "" {
+			model = strings.TrimSpace(os.Getenv("NVIDIA_MODEL"))
+		}
+	}
+	return provider, apiKey, baseURL, model
 }

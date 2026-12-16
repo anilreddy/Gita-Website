@@ -6,6 +6,7 @@
   export let locale: Locale;
   export let path: string;
   export let image = '/images/krishna-arjuna-og.jpg';
+  export let noindex = false;
   const originPath = (value: string) => value.startsWith('/') ? value : `/${value}`;
   $: canonicalPath = originPath(path);
   $: canonicalUrl = absoluteUrl(canonicalPath);
@@ -17,6 +18,7 @@
 <svelte:head>
   <title>{title} · GITA</title>
   <meta name="description" content={description} />
+  {#if noindex}<meta name="robots" content="noindex, nofollow" />{/if}
   <link rel="canonical" href={canonicalUrl} />
   {#each alternates as alternate (alternate.locale)}<link rel="alternate" hreflang={alternate.locale} href={alternate.href} />{/each}
   <link rel="alternate" hreflang="x-default" href={alternates[0].href} />

@@ -6,10 +6,10 @@ const versePath = '\\d{1,3}';
 const localePath = '(?:en|te|hi|kn|ta|ml)';
 const uuidPath = '[0-9a-fA-F-]{36}';
 const allowedGetPath = new RegExp(
-  `^(?:health|ready|languages(?:/completeness|/${localePath}/completeness)?|chapters(?:/${chapterPath}(?:/verses(?:/${versePath}/(?:translations(?:/${localePath})?|word-meanings/${localePath}|explanations/${localePath}))?|/translations/${localePath})?)?|verses/${chapterPath}/${versePath}|wisdom/(?:topics(?:/[a-z0-9]+(?:-[a-z0-9]+)*)?|categories(?:/[a-z0-9]+(?:-[a-z0-9]+)*)?)|daily-wisdom|search|content/manifest|community/auth/config|community/auth/google/(?:start|callback)|community/me|community/translations/compare/${chapterPath}/${versePath}|community/suggestions)$`,
+  `^(?:health|ready|languages(?:/completeness|/${localePath}/completeness)?|chapters(?:/${chapterPath}(?:/verses(?:/${versePath}/(?:translations(?:/${localePath})?|word-meanings/${localePath}|explanations/${localePath}))?|/translations/${localePath})?)?|verses/${chapterPath}/${versePath}|wisdom/(?:topics(?:/[a-z0-9]+(?:-[a-z0-9]+)*)?|categories(?:/[a-z0-9]+(?:-[a-z0-9]+)*)?)|daily-wisdom|search|content/manifest|assistant/(?:status|suggestions)|community/auth/config|community/auth/google/(?:start|callback)|community/me|community/translations/compare/${chapterPath}/${versePath}|community/suggestions)$`,
 );
 const allowedPostPath = new RegExp(
-  `^(?:community/auth/email(?:/verify)?|community/auth/logout|community/profile|community/suggestions|community/suggestions/${uuidPath}/withdraw)$`,
+  `^(?:assistant/chat|community/auth/email(?:/verify)?|community/auth/logout|community/profile|community/suggestions|community/suggestions/${uuidPath}/withdraw)$`,
 );
 const fallbackApiOrigin = 'http://127.0.0.1:8080';
 const forwardedCookieNames = new Set([
@@ -60,12 +60,23 @@ async function proxy(
   target.search = event.url.search;
 
   const headers = new Headers({ accept: 'application/json' });
-  const cookies = communityCookies(event.request.headers.get('cookie'));
+  const isCommunity = path.startsWith('community/');
+  const isAssistant = path.startsWith('assistant/');
+  const cookies = isCommunity
+    ? communityCookies(event.request.headers.get('cookie'))
+    : '';
   if (cookies) headers.set('cookie', cookies);
-  const requestOrigin = event.request.headers.get('origin');
-  if (requestOrigin) headers.set('origin', requestOrigin);
-  const csrf = event.request.headers.get('x-csrf-token');
-  if (csrf) headers.set('x-csrf-token', csrf);
+  if (path === 'assistant/chat') {
+    const session = event.request.headers.get('x-assistant-session') || '';
+    if (/^[A-Za-z0-9_-]{16,128}$/.test(session))
+      headers.set('x-assistant-session', session);
+  }
+  if (isCommunity) {
+    const requestOrigin = event.request.headers.get('origin');
+    if (requestOrigin) headers.set('origin', requestOrigin);
+    const csrf = event.request.headers.get('x-csrf-token');
+    if (csrf) headers.set('x-csrf-token', csrf);
+  }
   try {
     const clientAddress = event.getClientAddress();
     if (clientAddress) headers.set('x-forwarded-for', clientAddress);
@@ -109,7 +120,7 @@ async function proxy(
       method,
       headers,
       ...(body ? { body } : {}),
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(isAssistant && method === 'POST' ? 9500 : 8000),
       redirect: 'manual',
     });
     const responseHeaders = new Headers({
@@ -120,8 +131,7 @@ async function proxy(
     });
     const cacheControl = upstream.headers.get('cache-control');
     if (cacheControl) responseHeaders.set('cache-control', cacheControl);
-    const isCommunity = path.startsWith('community/');
-    if (isCommunity) {
+    if (isCommunity || isAssistant) {
       responseHeaders.set('cache-control', 'no-store');
       responseHeaders.set('referrer-policy', 'no-referrer');
     }

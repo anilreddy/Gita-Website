@@ -8,7 +8,7 @@
   import { communityText } from '$lib/i18n/community';
   import { bookmarkEntries, toggleBookmark } from '$lib/stores/bookmarks';
   import { markVerseVisited } from '$lib/stores/reading-progress';
-  import { BookMarked, Bookmark, Share2 } from '@lucide/svelte';
+  import { BookMarked, Bookmark, Bot, Share2 } from '@lucide/svelte';
   import VerseReader from '$lib/components/scripture/VerseReader.svelte';
   import VerseNavigation from '$lib/components/scripture/VerseNavigation.svelte';
   import FontSizeControl from '$lib/components/accessibility/FontSizeControl.svelte';
@@ -59,6 +59,9 @@
           {#if saved}<BookMarked size={18} aria-hidden="true" />{translate(locale, 'ui.saved')}{:else}<Bookmark size={18} aria-hidden="true" />{translate(locale, 'ui.bookmark')}{/if}
         </button>
         <button type="button" class="share-button" aria-label={translate(locale, 'ui.shareReference')} onclick={shareReference}><Share2 size={18} aria-hidden="true" />{translate(locale, 'ui.share')}</button>
+        <a class="assistant-link" href={localizePath(locale, `/assistant?chapter=${chapter.number}&verse=${verse}`)}>
+          <Bot size={18} aria-hidden="true" />{translate(locale, 'nav.assistant')}
+        </a>
         <FontSizeControl {locale} />
       </div>
       <span class="share-status" aria-live="polite">{shareNotice}</span>
@@ -99,6 +102,9 @@
   .reader-tools { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; margin-top:1.4rem; }
   .reader-tools button { display:inline-flex; min-height:2.65rem; align-items:center; justify-content:center; gap:.5rem; border:1px solid var(--border); border-radius:999px; padding:.6rem .9rem; color:var(--ink); background:var(--surface-raised); font-size:.84rem; font-weight:650; cursor:pointer; transition:background var(--motion-fast),border-color var(--motion-fast); }
   .reader-tools button:hover,.reader-tools button.saved { border-color:var(--color-bronze); color:var(--accent); background:var(--surface-highlight); }
+  .reader-tools .assistant-link { display:inline-flex; min-height:2.65rem; align-items:center; justify-content:center; gap:.5rem; border:1px solid var(--border); border-radius:999px; padding:.6rem .9rem; color:var(--ink); background:var(--surface-raised); font-size:.84rem; font-weight:650; text-decoration:none; transition:background var(--motion-fast),border-color var(--motion-fast); }
+  .reader-tools .assistant-link:hover { border-color:var(--color-bronze); color:var(--accent); background:var(--surface-highlight); }
+  .reader-tools .assistant-link:focus-visible { outline:3px solid var(--focus-ring); outline-offset:2px; }
   .reader-tools .share-button { background:transparent; }
   .reader-tools :global(.font-control) { margin-left:auto; }
   .share-status { display:block; min-height:1.2rem; margin-top:.45rem; color:var(--color-success); font-size:.78rem; }
@@ -111,5 +117,5 @@
   .community-link a:hover { text-decoration:underline; }
   .return-link { margin-top:1.6rem; text-align:center; }
   .return-link a { color:var(--color-bronze); font-size:.9rem; font-weight:650; text-decoration:none; }
-  @media (max-width:520px) { .reading-article { padding-top:1.25rem; } .reader-tools { gap:.45rem; } .reader-tools button { padding:.55rem .72rem; font-size:.78rem; } }
+  @media (max-width:520px) { .reading-article { padding-top:1.25rem; } .reader-tools { gap:.45rem; } .reader-tools button,.reader-tools .assistant-link { padding:.55rem .72rem; font-size:.78rem; } }
 </style>

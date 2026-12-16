@@ -160,7 +160,9 @@ jobs:
               throw new Error('Checkpoint contains a record that is not draft/pending: ' + key);
             }
           }
-          if (RESUME_RUN_ID === '49773839077' && RESUME_ARTIFACT_ID === '17016381885') {
+          const resumeRunId = process.env.RESUME_RUN_ID ?? '';
+          const resumeArtifactId = process.env.RESUME_ARTIFACT_ID ?? '';
+          if (resumeRunId === '49773839077' && resumeArtifactId === '17016381885') {
             if (bundle.records.length !== 946 || counts.en !== 691 || counts.hi !== 255 || counts.te !== 0) {
               throw new Error('Original NVIDIA checkpoint mismatch. Expected 946 records (en=691, hi=255, te=0); found ' +
                 bundle.records.length + ' (en=' + counts.en + ', hi=' + counts.hi + ', te=' + counts.te + ').');

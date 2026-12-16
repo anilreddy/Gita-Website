@@ -15,11 +15,9 @@ on:
       nvidia_model:
         description: 'NVIDIA model to use when provider is nvidia'
         required: true
-        default: 'openai/gpt-oss-120b'
+        default: 'nvidia/nemotron-3.5-lightning-30b-a3b'
         type: choice
         options:
-          - openai/gpt-oss-120b
-          - openai/gpt-oss-20b
           - nvidia/nemotron-3.5-lightning-30b-a3b
       resume_from_run_id:
         description: 'Prior workflow run ID containing a partial word-meaning draft artifact'
@@ -74,8 +72,11 @@ jobs:
           if [ "$AI_PROVIDER" = "nvidia" ]; then
             test "$OPENAI_BASE_URL" = "https://integrate.api.nvidia.com/v1" || { echo "::error::Unexpected NVIDIA API base URL."; exit 1; }
             case "$OPENAI_MODEL" in
-              openai/gpt-oss-120b|openai/gpt-oss-20b|nvidia/nemotron-3.5-lightning-30b-a3b) ;;
-              *) echo "::error::Unsupported NVIDIA model '$OPENAI_MODEL'. Select an explicit model in the workflow inputs."; exit 1;;
+              nvidia/nemotron-3.5-lightning-30b-a3b) ;;
+              openai/gpt-oss-120b|openai/gpt-oss-20b)
+                echo "::error::The selected GPT-OSS hosted model has reached end of life. Select nvidia/nemotron-3.5-lightning-30b-a3b."; exit 1;;
+              *)
+                echo "::error::Unsupported NVIDIA hosted model '$OPENAI_MODEL'. Select nvidia/nemotron-3.5-lightning-30b-a3b."; exit 1;;
             esac
           else
             test "$OPENAI_BASE_URL" = "https://generativelanguage.googleapis.com/v1beta/openai" || { echo "::error::Unexpected Gemini API base URL."; exit 1; }

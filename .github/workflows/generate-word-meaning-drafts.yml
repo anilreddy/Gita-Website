@@ -12,6 +12,15 @@ on:
           - auto
           - gemini
           - nvidia
+      nvidia_model:
+        description: 'NVIDIA model to use when provider is nvidia'
+        required: true
+        default: 'openai/gpt-oss-120b'
+        type: choice
+        options:
+          - openai/gpt-oss-120b
+          - openai/gpt-oss-20b
+          - nvidia/nemotron-3.5-lightning-30b-a3b
       resume_from_run_id:
         description: 'Prior workflow run ID containing a partial word-meaning draft artifact'
         required: false
@@ -41,10 +50,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
-      AI_PROVIDER: ${{ (inputs.provider == 'auto' && (startsWith(vars.NVIDIA_MODEL, 'nvidia/') || startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/'))) && 'nvidia' || (inputs.provider == 'auto' && 'gemini') || inputs.provider }}
-      OPENAI_API_KEY: ${{ ((inputs.provider == 'nvidia' || (inputs.provider == 'auto' && (startsWith(vars.NVIDIA_MODEL, 'nvidia/') || startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/')))) && (secrets.NVIDIA_API_KEY || secrets.NVIDIA_NIM_API_KEY)) || ((inputs.provider == 'gemini' || (inputs.provider == 'auto' && !(startsWith(vars.NVIDIA_MODEL, 'nvidia/') || startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/')))) && (secrets.GEMINI_API_KEY || secrets.OPENAI_API_KEY)) }}
-      OPENAI_MODEL: ${{ (inputs.provider == 'nvidia' || (inputs.provider == 'auto' && (startsWith(vars.NVIDIA_MODEL, 'nvidia/') || startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/')))) && (vars.NVIDIA_MODEL || 'nvidia/nemotron-3.5-lightning-30b-a3b') || vars.GEMINI_MODEL || vars.GITA_TRANSLATION_MODEL }}
-      OPENAI_BASE_URL: ${{ (inputs.provider == 'nvidia' || (inputs.provider == 'auto' && (startsWith(vars.NVIDIA_MODEL, 'nvidia/') || startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/')))) && 'https://integrate.api.nvidia.com/v1' || 'https://generativelanguage.googleapis.com/v1beta/openai' }}
+      AI_PROVIDER: ${{ (inputs.provider == 'auto' && (startsWith(vars.NVIDIA_MODEL, 'nvidia/') || startsWith(vars.NVIDIA_MODEL, 'openai/') || startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/') || startsWith(vars.GITA_TRANSLATION_MODEL, 'openai/'))) && 'nvidia' || (inputs.provider == 'auto' && 'gemini') || inputs.provider }}
+      OPENAI_API_KEY: ${{ ((inputs.provider == 'nvidia' || (inputs.provider == 'auto' && (startsWith(vars.NVIDIA_MODEL, 'nvidia/') || startsWith(vars.NVIDIA_MODEL, 'openai/') || startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/') || startsWith(vars.GITA_TRANSLATION_MODEL, 'openai/')))) && (secrets.NVIDIA_API_KEY || secrets.NVIDIA_NIM_API_KEY)) || ((inputs.provider == 'gemini' || (inputs.provider == 'auto' && !(startsWith(vars.NVIDIA_MODEL, 'nvidia/') || startsWith(vars.NVIDIA_MODEL, 'openai/') || startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/') || startsWith(vars.GITA_TRANSLATION_MODEL, 'openai/')))) && (secrets.GEMINI_API_KEY || secrets.OPENAI_API_KEY)) }}
+      OPENAI_MODEL: ${{ (inputs.provider == 'nvidia' && (inputs.nvidia_model || vars.NVIDIA_MODEL)) || (inputs.provider == 'auto' && (startsWith(vars.NVIDIA_MODEL, 'nvidia/') || startsWith(vars.NVIDIA_MODEL, 'openai/') || startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/') || startsWith(vars.GITA_TRANSLATION_MODEL, 'openai/')) && (vars.NVIDIA_MODEL || vars.GITA_TRANSLATION_MODEL)) || vars.GEMINI_MODEL || vars.GITA_TRANSLATION_MODEL }}
+      OPENAI_BASE_URL: ${{ (inputs.provider == 'nvidia' || (inputs.provider == 'auto' && (startsWith(vars.NVIDIA_MODEL, 'nvidia/') || startsWith(vars.NVIDIA_MODEL, 'openai/') || startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/') || startsWith(vars.GITA_TRANSLATION_MODEL, 'openai/')))) && 'https://integrate.api.nvidia.com/v1' || 'https://generativelanguage.googleapis.com/v1beta/openai' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -58,13 +67,16 @@ jobs:
         shell: bash
         run: |
           test -n "$OPENAI_API_KEY" || { echo "::error::Configure NVIDIA_API_KEY for NVIDIA, or GEMINI_API_KEY (preferred) / OPENAI_API_KEY for Gemini."; exit 1; }
-          test -n "$OPENAI_MODEL" || { echo "::error::Configure GITA_TRANSLATION_MODEL (or GEMINI_MODEL) for Gemini. NVIDIA defaults to nvidia/nemotron-3.5-lightning-30b-a3b; optionally override with NVIDIA_MODEL."; exit 1; }
+          test -n "$OPENAI_MODEL" || { echo "::error::Select an NVIDIA model in the workflow inputs or configure NVIDIA_MODEL; configure GITA_TRANSLATION_MODEL (or GEMINI_MODEL) for Gemini."; exit 1; }
           echo "Selected AI provider: $AI_PROVIDER"
           echo "Selected model: $OPENAI_MODEL"
           echo "Selected endpoint: $OPENAI_BASE_URL"
           if [ "$AI_PROVIDER" = "nvidia" ]; then
             test "$OPENAI_BASE_URL" = "https://integrate.api.nvidia.com/v1" || { echo "::error::Unexpected NVIDIA API base URL."; exit 1; }
-            case "$OPENAI_MODEL" in *decision-8b*) echo "::error::The NVIDIA decision-8b model does not support text generation. Use a generative model such as nvidia/nemotron-3.5-lightning-30b-a3b."; exit 1;; esac
+            case "$OPENAI_MODEL" in
+              openai/gpt-oss-120b|openai/gpt-oss-20b|nvidia/nemotron-3.5-lightning-30b-a3b) ;;
+              *) echo "::error::Unsupported NVIDIA model '$OPENAI_MODEL'. Select an explicit model in the workflow inputs."; exit 1;;
+            esac
           else
             test "$OPENAI_BASE_URL" = "https://generativelanguage.googleapis.com/v1beta/openai" || { echo "::error::Unexpected Gemini API base URL."; exit 1; }
           fi
@@ -97,6 +109,50 @@ jobs:
           run-id: ${{ inputs.resume_from_run_id }}
           github-token: ${{ github.token }}
           path: .
+
+      - name: Verify restored word-meaning checkpoint
+        if: inputs.resume_from_run_id != ''
+        env:
+          RESUME_RUN_ID: ${{ inputs.resume_from_run_id }}
+          RESUME_ARTIFACT_ID: ${{ inputs.resume_from_artifact_id }}
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from 'node:fs/promises';
+
+          const path = 'data/word-meanings/drafts.bundle.json';
+          let bundle;
+          try {
+            bundle = JSON.parse(await readFile(path, 'utf8'));
+          } catch (error) {
+            throw new Error('Checkpoint restore did not produce ' + path + ': ' + error.message);
+          }
+          if (!Array.isArray(bundle.records) || bundle.records.length === 0) {
+            throw new Error('Restored checkpoint contains no records; refusing to start generation from zero.');
+          }
+          if (!bundle.sourceBundleSha256) throw new Error('Restored checkpoint is missing sourceBundleSha256.');
+          const counts = Object.fromEntries(['en', 'hi', 'te'].map((code) => [
+            code, bundle.records.filter((record) => record.language === code).length
+          ]));
+          const keys = new Set();
+          for (const record of bundle.records) {
+            const key = record.language + ':' + record.chapter + '.' + record.verse;
+            if (keys.has(key)) throw new Error('Duplicate checkpoint record: ' + key);
+            keys.add(key);
+            if (record.workflowStatus !== 'draft' || record.reviewStatus !== 'pending') {
+              throw new Error('Checkpoint contains a record that is not draft/pending: ' + key);
+            }
+          }
+          if (RESUME_RUN_ID === '49773839077' && RESUME_ARTIFACT_ID === '17016381885') {
+            if (bundle.records.length !== 946 || counts.en !== 691 || counts.hi !== 255 || counts.te !== 0) {
+              throw new Error('Original NVIDIA checkpoint mismatch. Expected 946 records (en=691, hi=255, te=0); found ' +
+                bundle.records.length + ' (en=' + counts.en + ', hi=' + counts.hi + ', te=' + counts.te + ').');
+            }
+          }
+          console.log('Verified restored checkpoint: ' + bundle.records.length +
+            ' records (en=' + counts.en + ', hi=' + counts.hi + ', te=' + counts.te + ').');
+          console.log('The generator will validate the pinned Sanskrit source hash before reusing these records.');
+          NODE
 
       - name: Test word-meaning generator and token validation
         run: |

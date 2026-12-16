@@ -32,10 +32,10 @@
 <main id="main-content" class="page-surface topic-page">
   <PageHero
     className="wisdom-detail-hero"
-    eyebrow={`${translate(locale, "nav.wisdom")} · ${topic.contentPublished ? translate(locale, "ui.available") : translate(locale, "ui.contentPending")}`}
+    eyebrow={`${translate(locale, "nav.wisdom")} · ${topic.contentStatus === "provisional" ? "PROVISIONAL · AI-ASSISTED DRAFT" : translate(locale, "ui.available")}`}
     title={title}
     titleLanguage={topic.titleLanguage ?? locale}
-    description={topic.contentPublished && topic.summary ? topic.summary : translate(locale, "ui.contentUnavailable")}
+    description={(topic.contentPublished || topic.contentStatus === "provisional") && topic.summary ? topic.summary : translate(locale, "ui.contentUnavailable")}
   >
     <svelte:fragment slot="leading">
       <nav class="page-hero__breadcrumb" aria-label={translate(locale, "nav.wisdom")}>
@@ -53,7 +53,7 @@
   </PageHero>
   <section class="page-width wisdom-detail-content">
     <article class="wisdom-reading-column topic-article">
-    {#if topic.contentPublished && topic.summary}
+    {#if (topic.contentPublished || topic.contentStatus === "provisional") && topic.summary}
       {#if topic.interpretationType}<p class="interpretation-label">
           {translate(locale, "ui.explanation")}:
           <span lang="en">{topic.interpretationType.replaceAll("_", " ")}</span>

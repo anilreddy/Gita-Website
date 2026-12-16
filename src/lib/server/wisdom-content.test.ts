@@ -106,64 +106,28 @@ describe("wisdom discovery localization and publication gates", () => {
     ).toBe(true);
   });
 
-  it("keeps AI-assisted wisdom drafts out of public fallbacks", async () => {
+  it("serves an English provisional wisdom draft without inventing scripture references", async () => {
     delete process.env.API_INTERNAL_URL;
     const topic = await fetchWisdomTopic("controlling-the-mind", "en", fetch);
     expect(topic).toMatchObject({
       slug: "controlling-the-mind",
       contentPublished: false,
-      title: "Steadying the mind",
-      references: [],
-    });
-    expect(topic?.summary).toBeUndefined();
-    expect(topic?.body).toBeUndefined();
-    expect(topic?.reflection).toBeUndefined();
-    expect(topic?.isAiAssisted).toBeUndefined();
-  });
-
-  it("keeps AI-assisted drafts out of public category fallbacks", async () => {
-    delete process.env.API_INTERNAL_URL;
-    const category = await fetchWisdomCategory(
-      "mind-and-attention",
-      "en",
-      fetch,
-    );
-    expect(category?.contentPublished).toBe(false);
-    expect(
-      category?.topics.every(
-        (topic) => topic.body === undefined && topic.summary === undefined,
-      ),
-    ).toBe(true);
-    expect(category?.publishedTopicCount).toBe(0);
-  });
-
-  it("strips unpublished AI draft content returned by the backend", async () => {
-    process.env.API_INTERNAL_URL = "http://127.0.0.1:8080";
-    const response = {
-      ...publishedTopic("en"),
-      title: "Unpublished AI title",
-      summary: "Private AI draft summary",
-      body: "PRIVATE_AI_DRAFT_BODY",
-      reflection: "Private AI draft reflection",
-      contentPublished: false,
-      contentStatus: "provisional" as const,
+      contentStatus: "provisional",
       isAiAssisted: true,
-    };
-    const fetcher = vi.fn(async () =>
-      Response.json(response),
-    ) as unknown as typeof fetch;
-    const topic = await fetchWisdomTopic("controlling-the-mind", "en", fetcher);
-    expect(topic).toMatchObject({
-      slug: "controlling-the-mind",
-      contentPublished: false,
       title: "Steadying the mind",
       references: [],
     });
-    expect(JSON.stringify(topic)).not.toContain("PRIVATE_AI_DRAFT");
-    expect(topic?.summary).toBeUndefined();
-    expect(topic?.body).toBeUndefined();
-    expect(topic?.reflection).toBeUndefined();
-    expect(topic?.isAiAssisted).toBeUndefined();
+    expect(topic?.body).toContain("The Gita presents the mind");
+    expect(topic?.reflection).toBeTruthy();
+    expect(topic?.safetyNote).toContain("not scripture");
+  });
+
+  it("includes provisional English topics in their category without calling them published", async () => {
+    delete process.env.API_INTERNAL_URL;
+    const category = await fetchWisdomCategory("mind-and-attention", "en", fetch);
+    expect(category?.contentPublished).toBe(false);
+    expect(category?.topics.filter((topic) => topic.contentStatus === "provisional")).toHaveLength(3);
+    expect(category?.publishedTopicCount).toBe(0);
   });
 
   it("accepts only exact-locale published content with complete scripture traceability", async () => {

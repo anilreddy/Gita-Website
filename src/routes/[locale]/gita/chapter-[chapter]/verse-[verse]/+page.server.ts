@@ -9,6 +9,7 @@ import {
   fetchPublishedVerseTranslationLanguages,
   fetchPublishedWordMeanings,
 } from "$lib/server/published-content";
+import { getProvisionalVerse } from "$lib/server/provisional-content";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ fetch, params, platform }) => {
@@ -43,6 +44,7 @@ export const load: PageServerLoad = async ({ fetch, params, platform }) => {
         : null;
 
   const locale = params.locale as Locale;
+  const provisionalVerse = getProvisionalVerse(chapterNumber, verseNumber, locale);
   const [
     publishedVerse,
     publishedTranslation,
@@ -91,6 +93,7 @@ export const load: PageServerLoad = async ({ fetch, params, platform }) => {
     previous,
     next,
     publishedVerse,
+    provisionalVerse,
     publishedTranslation,
     publishedWordMeanings,
     publishedExplanation,

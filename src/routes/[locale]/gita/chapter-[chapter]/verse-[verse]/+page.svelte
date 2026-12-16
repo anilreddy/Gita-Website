@@ -70,6 +70,7 @@
         chapter={chapter.number}
         {verse}
         publishedVerse={data.publishedVerse}
+        provisionalVerse={data.provisionalVerse}
         publishedTranslation={data.publishedTranslation}
         publishedWordMeanings={data.publishedWordMeanings}
         publishedExplanation={data.publishedExplanation}

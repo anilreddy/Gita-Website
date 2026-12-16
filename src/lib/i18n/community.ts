@@ -3,6 +3,9 @@ import type { Locale } from '$lib/types/locale';
 export const communityMessages = {
   en: {
     nav: 'Community',
+    provisionalNotice: 'Provisional AI-assisted draft · not independently verified. Corrections are welcome and will be reviewed before any change is applied.',
+    provisionalDraft: 'Provisional draft',
+    suggestCorrection: 'Suggest a correction',
     eyebrow: 'Read together, with care',
     title: 'Compare translations. Contribute with care.',
     intro:
@@ -73,7 +76,7 @@ export const communityMessages = {
     verified: 'You are signed in. You can close this page.',
     loading: 'Loading…',
     tryAgain: 'Try again',
-    sourceRights: 'Public comparisons show only rights-cleared editions that have passed review. AI-assisted drafts stay out of the reader and comparison views until independent review and approval.',
+    sourceRights: 'Published comparisons contain only rights-cleared editions. Provisional AI-assisted drafts are labelled separately, remain unverified, and are not official publications.',
     moderationNote:
       'Suggestions remain proposals. Acceptance is not approval or publication; canonical content and source-rights records are unchanged.',
     contactEditors: 'Editorial follow-up',
@@ -88,6 +91,9 @@ export const communityMessages = {
   },
   te: {
     nav: 'సముదాయం',
+    provisionalNotice: 'తాత్కాలిక AI సహాయంతో రూపొందించిన ముసాయిదా · స్వతంత్రంగా ధృవీకరించలేదు. సూచించిన సవరణలను ఏ మార్పు అమలు చేసే ముందు సమీక్షిస్తారు.',
+    provisionalDraft: 'తాత్కాలిక ముసాయిదా',
+    suggestCorrection: 'సవరణను సూచించండి',
     eyebrow: 'జాగ్రత్తగా కలిసి చదవండి',
     title: 'అనువాదాలను పోల్చండి. జాగ్రత్తగా సహకరించండి.',
     intro:
@@ -153,7 +159,7 @@ export const communityMessages = {
     verified: 'మీరు సైన్ ఇన్ అయ్యారు. ఈ పేజీని మూసివేయవచ్చు.',
     loading: 'లోడ్ అవుతోంది…',
     tryAgain: 'మళ్లీ ప్రయత్నించండి',
-    sourceRights: 'ప్రజా పోలికల్లో హక్కుల అనుమతి పొంది సమీక్ష పూర్తయిన సంచికలే ఉంటాయి. AI సహాయంతో రూపొందించిన ముసాయిదాలను స్వతంత్రంగా సమీక్షించి ఆమోదించే వరకు పాఠకుల వీక్షణలోనూ పోలికల్లోనూ చూపించము.',
+    sourceRights: 'ప్రచురిత పోలికల్లో హక్కులు పరిశీలించిన సంచికలే ఉంటాయి. తాత్కాలిక AI ముసాయిదాలను వేరుగా గుర్తిస్తాం; అవి ధృవీకరించినవి కావు, అధికారిక ప్రచురణలు కావు.',
     moderationNote:
       'సూచనలు ప్రతిపాదనలుగానే ఉంటాయి. స్వీకరించడం ఆమోదం లేదా ప్రచురణ కాదు; ప్రామాణిక పాఠం, మూల హక్కుల రికార్డులు మారవు.',
     contactEditors: 'సంపాదకీయ తదుపరి చర్య',
@@ -168,6 +174,9 @@ export const communityMessages = {
   },
   hi: {
     nav: 'समुदाय',
+    provisionalNotice: 'अस्थायी AI-सहायता प्राप्त मसौदा · स्वतंत्र रूप से सत्यापित नहीं। किसी भी बदलाव को लागू करने से पहले सुझावों की समीक्षा की जाएगी।',
+    provisionalDraft: 'अस्थायी मसौदा',
+    suggestCorrection: 'सुधार सुझाएँ',
     eyebrow: 'सावधानी से साथ पढ़ें',
     title: 'अनुवादों की तुलना करें। सोच-समझकर योगदान दें।',
     intro:
@@ -234,7 +243,7 @@ export const communityMessages = {
     verified: 'आप साइन इन हैं। यह पृष्ठ बंद कर सकते हैं।',
     loading: 'लोड हो रहा है…',
     tryAgain: 'फिर कोशिश करें',
-    sourceRights: 'सार्वजनिक तुलना में केवल अधिकार-मंजूर और समीक्षा किए गए संस्करण शामिल हैं। AI-सहायता वाले मसौदे स्वतंत्र समीक्षा और स्वीकृति तक पाठक-दृश्य और तुलना से बाहर रखे जाते हैं।',
+    sourceRights: 'प्रकाशित तुलना में केवल अधिकार-समीक्षित संस्करण होते हैं। अस्थायी AI मसौदे अलग से चिह्नित हैं; वे सत्यापित या आधिकारिक प्रकाशन नहीं हैं।',
     moderationNote:
       'सुझाव प्रस्ताव ही रहते हैं। स्वीकृति प्रकाशन नहीं है; मूल पाठ और स्रोत-अधिकार रिकॉर्ड अपरिवर्तित रहते हैं।',
     contactEditors: 'संपादकीय अगली प्रक्रिया',
@@ -249,6 +258,9 @@ export const communityMessages = {
   },
   kn: {
     nav: 'ಸಮುದಾಯ',
+    provisionalNotice: 'ತಾತ್ಕಾಲಿಕ AI ಸಹಾಯಿತ ಕರಡು · ಸ್ವತಂತ್ರವಾಗಿ ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ. ಯಾವುದೇ ಬದಲಾವಣೆಯನ್ನು ಅನ್ವಯಿಸುವ ಮೊದಲು ಸಲಹೆಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ.',
+    provisionalDraft: 'ತಾತ್ಕಾಲಿಕ ಕರಡು',
+    suggestCorrection: 'ತಿದ್ದುಪಡಿ ಸೂಚಿಸಿ',
     eyebrow: 'ಕಾಳಜಿಯಿಂದ ಜೊತೆಯಾಗಿ ಓದಿ',
     title: 'ಅನುವಾದಗಳನ್ನು ಹೋಲಿಸಿ. ಜವಾಬ್ದಾರಿಯಿಂದ ಕೊಡುಗೆ ನೀಡಿ.',
     intro:
@@ -314,7 +326,7 @@ export const communityMessages = {
     verified: 'ನೀವು ಸೈನ್ ಇನ್ ಆಗಿದ್ದೀರಿ. ಈ ಪುಟವನ್ನು ಮುಚ್ಚಬಹುದು.',
     loading: 'ಲೋಡ್ ಆಗುತ್ತಿದೆ…',
     tryAgain: 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',
-    sourceRights: 'ಸಾರ್ವಜನಿಕ ಹೋಲಿಕೆಯಲ್ಲಿ ಹಕ್ಕು ಅನುಮತಿ ಪಡೆದು ಪರಿಶೀಲನೆಗೊಂಡ ಆವೃತ್ತಿಗಳಷ್ಟೇ ಇರುತ್ತವೆ. AI ಸಹಾಯದಿಂದ ರಚಿಸಿದ ಕರಡುಗಳನ್ನು ಸ್ವತಂತ್ರ ಪರಿಶೀಲನೆ ಮತ್ತು ಅನುಮೋದನೆ ಆಗುವವರೆಗೆ ಓದು ಮತ್ತು ಹೋಲಿಕೆ ದೃಶ್ಯಗಳಿಂದ ಹೊರಗಿಡಲಾಗುತ್ತದೆ.',
+    sourceRights: 'ಪ್ರಕಟಿತ ಹೋಲಿಕೆಯಲ್ಲಿ ಹಕ್ಕು ಪರಿಶೀಲಿತ ಆವೃತ್ತಿಗಳಷ್ಟೇ ಇರುತ್ತವೆ. ತಾತ್ಕಾಲಿಕ AI ಕರಡುಗಳನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ಗುರುತಿಸಲಾಗುತ್ತದೆ; ಅವು ಪರಿಶೀಲಿತ ಅಥವಾ ಅಧಿಕೃತ ಪ್ರಕಟಣೆಗಳಲ್ಲ.',
     moderationNote:
       'ಸೂಚನೆಗಳು ಪ್ರಸ್ತಾಪಗಳಾಗಿಯೇ ಉಳಿಯುತ್ತವೆ. ಸ್ವೀಕಾರವು ಪ್ರಕಟಣೆ ಅಲ್ಲ; ಮೂಲ ಪಠ್ಯ ಮತ್ತು ಹಕ್ಕು ದಾಖಲೆಗಳು ಬದಲಾಗುವುದಿಲ್ಲ.',
     contactEditors: 'ಸಂಪಾದಕೀಯ ಮುಂದಿನ ಹಂತ',
@@ -329,6 +341,9 @@ export const communityMessages = {
   },
   ta: {
     nav: 'சமூகம்',
+    provisionalNotice: 'தற்காலிக AI உதவியுடன் உருவாக்கப்பட்ட வரைவு · தனித்துச் சரிபார்க்கப்படவில்லை. எந்த மாற்றத்தையும் செயல்படுத்துவதற்கு முன் பரிந்துரைகள் மதிப்பாய்வு செய்யப்படும்.',
+    provisionalDraft: 'தற்காலிக வரைவு',
+    suggestCorrection: 'திருத்தத்தைப் பரிந்துரைக்கவும்',
     eyebrow: 'கவனத்துடன் இணைந்து வாசிப்போம்',
     title: 'மொழிபெயர்ப்புகளை ஒப்பிடுங்கள். பொறுப்புடன் பங்களியுங்கள்.',
     intro:
@@ -399,7 +414,7 @@ export const communityMessages = {
     verified: 'நீங்கள் உள்நுழைந்துள்ளீர்கள். இந்தப் பக்கத்தை மூடலாம்.',
     loading: 'ஏற்றப்படுகிறது…',
     tryAgain: 'மீண்டும் முயற்சிக்கவும்',
-    sourceRights: 'பொது ஒப்பீடுகளில் உரிமைகள் அனுமதிக்கப்பட்டு மதிப்பாய்வு செய்யப்பட்ட பதிப்புகள் மட்டுமே இடம்பெறும். AI உதவியுடன் உருவாக்கப்பட்ட வரைவுகள் தனித்த மதிப்பாய்வும் ஒப்புதலும் கிடைக்கும் வரை வாசகர் மற்றும் ஒப்பீட்டுப் பார்வைகளில் காட்டப்படாது.',
+    sourceRights: 'வெளியிடப்பட்ட ஒப்பீடுகளில் உரிமைகள் சரிபார்க்கப்பட்ட பதிப்புகள் மட்டுமே இருக்கும். தற்காலிக AI வரைவுகள் தனியாகக் குறிக்கப்படும்; அவை சரிபார்க்கப்பட்டவையோ அதிகாரப்பூர்வ வெளியீடுகளோ அல்ல.',
     moderationNote:
       'பரிந்துரைகள் முன்மொழிவுகளாகவே இருக்கும். ஏற்றுக்கொள்ளுதல் வெளியீடு அல்ல; மூல உரையும் உரிமைப் பதிவுகளும் மாறாது.',
     contactEditors: 'ஆசிரியர் தொடர்ச்சி',
@@ -414,6 +429,9 @@ export const communityMessages = {
   },
   ml: {
     nav: 'സമൂഹം',
+    provisionalNotice: 'താൽക്കാലിക AI സഹായത്തോടെ തയ്യാറാക്കിയ കരട് · സ്വതന്ത്രമായി പരിശോധിച്ചിട്ടില്ല. മാറ്റം പ്രയോഗിക്കുന്നതിന് മുമ്പ് നിർദ്ദേശങ്ങൾ പരിശോധിക്കും.',
+    provisionalDraft: 'താൽക്കാലിക കരട്',
+    suggestCorrection: 'തിരുത്തൽ നിർദ്ദേശിക്കുക',
     eyebrow: 'ശ്രദ്ധയോടെ ഒരുമിച്ച് വായിക്കാം',
     title: 'വിവർത്തനങ്ങൾ താരതമ്യം ചെയ്യൂ. ഉത്തരവാദിത്തത്തോടെ സംഭാവന ചെയ്യൂ.',
     intro:
@@ -482,7 +500,7 @@ export const communityMessages = {
     verified: 'നിങ്ങൾ പ്രവേശിച്ചു. ഈ പേജ് അടയ്ക്കാം.',
     loading: 'ലോഡ് ചെയ്യുന്നു…',
     tryAgain: 'വീണ്ടും ശ്രമിക്കുക',
-    sourceRights: 'പൊതു താരതമ്യങ്ങളിൽ അവകാശാനുമതി ലഭിച്ച് പരിശോധന പൂർത്തിയായ പതിപ്പുകൾ മാത്രമേ കാണിക്കൂ. AI സഹായത്തോടെ തയ്യാറാക്കിയ കരടുകൾ സ്വതന്ത്ര പരിശോധനയും അംഗീകാരവും ലഭിക്കുന്നതുവരെ വായനാ-താരതമ്യ കാഴ്ചകളിൽ നിന്ന് ഒഴിവാക്കും.',
+    sourceRights: 'പ്രസിദ്ധീകരിച്ച താരതമ്യങ്ങളിൽ അവകാശപരിശോധന കഴിഞ്ഞ പതിപ്പുകൾ മാത്രമേയുള്ളൂ. താൽക്കാലിക AI കരടുകൾ പ്രത്യേകം അടയാളപ്പെടുത്തും; അവ പരിശോധിച്ചതോ ഔദ്യോഗിക പ്രസിദ്ധീകരണങ്ങളോ അല്ല.',
     moderationNote:
       'നിർദ്ദേശങ്ങൾ നിർദ്ദേശങ്ങളായിത്തന്നെ തുടരും. സ്വീകരിച്ചത് പ്രസിദ്ധീകരണമല്ല; മൂലപാഠവും അവകാശ രേഖകളും മാറ്റമില്ലാതെ തുടരും.',
     contactEditors: 'എഡിറ്റോറിയൽ തുടർനടപടി',

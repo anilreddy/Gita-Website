@@ -111,11 +111,18 @@ test('language switching retains the chapter and verse reference without an Engl
   await page.getByRole('combobox', { name: 'Language' }).selectOption('te');
   await expect(page).toHaveURL(/\/te\/gita\/chapter-2\/verse-47$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'te');
-  await expect(page.locator('.translation-panel .translation[lang="en"]')).toHaveCount(0);
-  await expect(page.locator('.provisional-notice')).toHaveCount(0);
-  await expect(page.locator('body')).not.toContainText(
-    'నీకు కర్మ చేయుట యందే అధికారము కలదు, ఎన్నటికీ దాని ఫలితముల యందు లేదు. కర్మఫలమునకు కారణము కాకుము, అలా అని కర్మ చేయకుండుట యందు కూడా నీకు ఆసక్తి ఉండరాదు.',
-  );
+  await expect(
+    page.getByText(
+      'Provisional community draft · AI-assisted · not independently verified. Corrections are welcome and will be reviewed before publication.',
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await expect(page.locator('.translation[lang="te"]')).toBeVisible();
+  await expect(
+    page.getByText(
+      'This reference is valid, but its text and translation are not yet reviewed for publication.',
+    ),
+  ).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('2');
 });
 
@@ -134,13 +141,13 @@ test('community comparison is discoverable and localized without exposing unpubl
   );
   await expect(page.getByText('శ్లోకాన్ని పోల్చండి', { exact: true })).toBeVisible();
   await expect(
-    page.getByText(/ప్రజా పోలికల్లో హక్కుల అనుమతి పొంది సమీక్ష పూర్తయిన సంచికలే ఉంటాయి/),
+    page.getByText(/ప్రచురిత పోలికల్లో హక్కులు పరిశీలించిన సంచికలే ఉంటాయి/),
   ).toBeVisible();
   await expect(
     page.getByRole('link', { name: 'సముదాయం', exact: true }).first(),
   ).toHaveAttribute('href', '/te/community');
   await expect(
-    page.getByText(/AI సహాయంతో రూపొందించిన ముసాయిదాలను స్వతంత్రంగా సమీక్షించి ఆమోదించే వరకు/),
+    page.getByText(/తాత్కాలిక AI ముసాయిదాలను వేరుగా గుర్తిస్తాం/),
   ).toBeVisible();
 });
 
@@ -409,31 +416,20 @@ test('localized community hero text clears the music player and panels keep cons
   }
 });
 
-test('unreviewed AI translations are not rendered on public reader or community pages', async ({ page }) => {
-  const draftText = 'నీకు కర్మ చేయుట యందే అధికారము కలదు, ఎన్నటికీ దాని ఫలితముల యందు లేదు. కర్మఫలమునకు కారణము కాకుము, అలా అని కర్మ చేయకుండుట యందు కూడా నీకు ఆసక్తి ఉండరాదు.';
+test('provisional verse corrections open the localized community contribution flow', async ({ page }) => {
   await page.goto('/te/gita/chapter-2/verse-47');
-  await expect(page.locator('.provisional-notice')).toHaveCount(0);
-  await expect(page.locator('body')).not.toContainText(draftText);
-
-  await page.goto('/te/community?chapter=2&verse=47');
+  const correctionLink = page.getByRole('link', { name: 'సవరణను సూచించండి' });
+  await expect(correctionLink).toHaveAttribute(
+    'href',
+    '/te/community?chapter=2&verse=47',
+  );
+  await correctionLink.click();
   await expect(page).toHaveURL(/\/te\/community\?chapter=2&verse=47$/);
-  await expect(page.locator('.provisional-target')).toHaveCount(0);
-  await expect(page.locator('body')).not.toContainText(draftText);
-});
-
-test('AI-assisted wisdom drafts and source bundles are unavailable from public routes', async ({ page }) => {
-  await page.goto('/en/wisdom/controlling-the-mind');
-  await expect(page.locator('.topic-article .interpretation')).toHaveCount(0);
-  await expect(page.locator('body')).not.toContainText('The Gita presents the mind as both a source of difficulty');
-  await expect(page.locator('body')).not.toContainText('PROVISIONAL · AI-ASSISTED DRAFT');
-
-  const translationBundle = await page.request.get('/data/translations/drafts.bundle.json');
-  expect(translationBundle.status()).toBe(404);
-  expect(await translationBundle.text()).not.toContain('నీకు కర్మ చేయుట యందే అధికారము కలదు');
-
-  const wisdomDraftModule = await page.request.get('/src/lib/data/wisdom-drafts.ts');
-  expect(wisdomDraftModule.status()).toBe(404);
-  expect(await wisdomDraftModule.text()).not.toContain('The Gita presents the mind as both a source of difficulty');
+  await expect(page.locator('.provisional-target')).toBeVisible();
+  await expect(page.locator('.provisional-target')).toContainText('తాత్కాలిక ముసాయిదా');
+  await expect(
+    page.getByRole('button', { name: 'సహకరించడానికి సైన్ ఇన్ చేయండి' }),
+  ).toBeVisible();
 });
 
 test('chapter exploration and localized navigation work', async ({ page }) => {
@@ -535,22 +531,14 @@ test('mobile navigation is operable by touch and Escape', async ({ page }) => {
   await expect(page.locator('#mobile-navigation')).toHaveCount(0);
 });
 
-test('localized routes and representative page layouts stay aligned at responsive widths', async ({
+test('localized wisdom, daily wisdom, about, and settings pages stay aligned at responsive widths', async ({
   page,
 }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1440, height: 900 });
 
   for (const locale of localizedLocales) {
-    const routes =
-      locale === 'en'
-        ? localizedLayoutRoutes
-        : localizedLayoutRoutes.filter((route) =>
-            locale === 'te'
-              ? ['/wisdom', '/gita', '/learn', '/daily-wisdom', '/settings'].includes(route.path)
-              : route.path === '/wisdom',
-          );
-    for (const route of routes) {
+    for (const route of localizedLayoutRoutes) {
       const path = `/${locale}${route.path}`;
       const response = await page.goto(path, { waitUntil: 'domcontentloaded' });
       expect(response?.status(), `${path} should load successfully`).toBe(200);
@@ -597,29 +585,27 @@ test('localized routes and representative page layouts stay aligned at responsiv
               ? getComputedStyle(audioElement)
               : null;
 
-            const overflowingElements = [...document.querySelectorAll('body *')]
-              .filter((element) => {
-                const bounds = element.getBoundingClientRect();
-                return bounds.right > window.innerWidth + 1 || bounds.left < -1;
-              })
-              .slice(0, 12)
-              .map((element) => {
-                const bounds = element.getBoundingClientRect();
-                return {
-                  tag: element.tagName.toLowerCase(),
-                  className: typeof element.className === 'string' ? element.className : '',
-                  left: Math.round(bounds.left),
-                  right: Math.round(bounds.right),
-                  width: Math.round(bounds.width),
-                  scrollWidth: element.scrollWidth,
-                  style: element.getAttribute('style'),
-                };
-              });
-
             return {
               viewportWidth: window.innerWidth,
               scrollWidth: document.documentElement.scrollWidth,
-              overflowingElements,
+              overflowingElements: [...document.querySelectorAll('body *')]
+                .map((element) => {
+                  const bounds = element.getBoundingClientRect();
+                  return {
+                    tag: element.tagName.toLowerCase(),
+                    className: typeof element.className === 'string' ? element.className : '',
+                    left: Math.round(bounds.left),
+                    right: Math.round(bounds.right),
+                    width: Math.round(bounds.width),
+                    scrollWidth: element.scrollWidth,
+                    style: element.getAttribute('style'),
+                    text: (element.textContent ?? '').trim().slice(0, 80),
+                    href: element instanceof HTMLAnchorElement ? element.href : '',
+                    parent: element.parentElement?.outerHTML.slice(0, 700) ?? '',
+                  };
+                })
+                .filter((element) => element.right > window.innerWidth + 1 || element.left < -1)
+                .slice(0, 12),
               top: readBox(topSelector),
               content: readBox(contentSelector),
               heroAudioOverlap: overlapsAudio('.page-hero__eyebrow'),

@@ -22,8 +22,8 @@ const baseUrl = (process.env.OPENAI_BASE_URL ?? 'https://api.openai.com/v1').rep
 const provider = process.env.AI_PROVIDER ?? (baseUrl.includes('integrate.api.nvidia.com') ? 'nvidia' : 'gemini');
 if (!['gemini', 'nvidia'].includes(provider)) throw new Error('AI_PROVIDER must be gemini or nvidia.');
 if (provider === 'nvidia' && /decision-8b/i.test(model)) throw new Error('The NVIDIA Nemotron Decision 8B model is a classification model and cannot generate word meanings. Use nvidia/nemotron-3.5-lightning-30b-a3b or another NVIDIA text-generation model.');
-const maxOutputTokens = provider === 'nvidia' && /^openai\\/gpt-oss-(?:120|20)b$/i.test(model) ? 4096 : 16384;
-process.stdout.write('Selected provider: ' + provider + '; model: ' + model + '; max output tokens: ' + maxOutputTokens + '\\n');
+const maxOutputTokens = provider === 'nvidia' && /^openai\/gpt-oss-(?:120|20)b$/i.test(model) ? 4096 : 16384;
+process.stdout.write('Selected provider: ' + provider + '; model: ' + model + '; max output tokens: ' + maxOutputTokens + '\n');
 const endpoint = baseUrl + '/chat/completions';
 const inputPath = resolve(root, option('--input', 'data/scripture/wikisource-700.bundle.json'));
 const outputPath = resolve(root, option('--output', 'data/word-meanings/drafts.bundle.json'));
@@ -230,7 +230,7 @@ async function requestTaskWithRecovery(task) {
     return { records: [...left.records, ...right.records], failures: [...left.failures, ...right.failures] };
   }
 }
-process.stdout.write('Remaining generation batches: ' + tasks.length + '.\\n');
+process.stdout.write('Remaining generation batches: ' + tasks.length + '.\n');
 let cursor = 0;
 let completed = 0;
 const failures = [];

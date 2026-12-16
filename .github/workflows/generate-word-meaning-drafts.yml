@@ -39,7 +39,7 @@ jobs:
     env:
       AI_PROVIDER: ${{ (inputs.provider == 'auto' && startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/')) && 'nvidia' || (inputs.provider == 'auto' && 'gemini') || inputs.provider }}
       OPENAI_API_KEY: ${{ ((inputs.provider == 'nvidia' || (inputs.provider == 'auto' && startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/'))) && (secrets.NVIDIA_API_KEY || secrets.NVIDIA_NIM_API_KEY)) || ((inputs.provider == 'gemini' || (inputs.provider == 'auto' && !startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/'))) && (secrets.GEMINI_API_KEY || secrets.OPENAI_API_KEY)) }}
-      OPENAI_MODEL: ${{ (inputs.provider == 'nvidia' || (inputs.provider == 'auto' && startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/'))) && (vars.NVIDIA_MODEL || 'nvidia/nemotron-3.5-lightning-30b-a3b') || vars.GITA_TRANSLATION_MODEL }}
+      OPENAI_MODEL: ${{ (inputs.provider == 'nvidia' || (inputs.provider == 'auto' && startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/'))) && (vars.NVIDIA_MODEL || 'nvidia/nemotron-3.5-lightning-30b-a3b') || vars.GEMINI_MODEL || vars.GITA_TRANSLATION_MODEL }}
       OPENAI_BASE_URL: ${{ (inputs.provider == 'nvidia' || (inputs.provider == 'auto' && startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/'))) && 'https://integrate.api.nvidia.com/v1' || 'https://generativelanguage.googleapis.com/v1beta/openai' }}
     steps:
       - name: Check out repository

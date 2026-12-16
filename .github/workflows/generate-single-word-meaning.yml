@@ -1,0 +1,40 @@
+name: Generate single word-meaning draft
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: single-word-meaning-draft
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    name: Generate Telugu gloss for Gita 15.13
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Generate the single-word draft
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          OPENAI_BASE_URL: https://integrate.api.nvidia.com/v1
+        run: node scripts/generate-single-word-meaning.mjs
+
+      - name: Upload generated draft
+        uses: actions/upload-artifact@v7
+        with:
+          name: gita-te-15-13-bhu-tva-word-meaning
+          path: word-meaning-output/te-15-13-bhūtvā.json
+          if-no-files-found: error
+          retention-days: 30

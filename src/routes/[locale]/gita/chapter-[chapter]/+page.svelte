@@ -20,9 +20,6 @@
   $: chapter = data.chapter;
   $: chapterReferences = getChapterReferences(chapter.number);
   $: displayedByNumber = new Map<number, ApiVerse>(data.publishedVerses.map((item) => [item.verse, item] as const));
-  $: for (const item of data.provisionalVerses) {
-    if (!displayedByNumber.has(item.verse)) displayedByNumber.set(item.verse, { chapter: item.chapter, verse: item.verse, sanskrit: item.sanskrit, transliteration: item.transliteration, translation: item.text, language: item.language });
-  }
   onMount(() => { window.setTimeout(() => markChapterVisited(chapter.number), 0); });
 </script>
 
@@ -36,7 +33,7 @@
     </aside>
     <article class="chapter-main">
       <ChapterSummary {chapter} {locale} publishedTranslation={data.chapterTranslation} />
-      <div class="chapter-notice"><span aria-hidden="true">✦</span><p>{#if locale === 'en'}Translations shown below are AI-assisted community drafts, not verified editions. Please suggest corrections; submissions are reviewed before any change is applied. Source and licensing checks are still in progress.{:else}{translate(locale, 'ui.contentPending')}{/if}</p></div>
+      <div class="chapter-notice"><span aria-hidden="true">✦</span><p>{#if locale === 'en'}Only reviewed, rights-cleared content is displayed. Verse references without approved text remain unavailable until verification and publication are complete.{:else}{translate(locale, 'ui.contentPending')}{/if}</p></div>
       <section class="verse-section" aria-labelledby="verse-list-title">
         <div class="verse-heading"><div><p class="eyebrow">{translate(locale, 'ui.chapter')} {chapter.number}</p><h2 id="verse-list-title">{translate(locale, 'ui.verses')}</h2></div><span class="verse-count">{chapterReferences.length} {translate(locale, 'ui.verses')} · 700-reference index</span></div>
         

@@ -7,12 +7,10 @@
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import type { Locale } from '$lib/types/locale';
   import { translate } from '$lib/i18n/messages';
-  import { communityText } from '$lib/i18n/community';
   export let locale: Locale;
   export let chapter: number;
   export let verse: number;
   export let publishedVerse: ApiVerse | null = null;
-  export let provisionalVerse: { text: string; sanskrit: string; transliteration: string; sourceTitle: string; sourceUrl: string; sourceLicense: string; sourceRightsReviewStatus: string } | null = null;
   export let publishedTranslation: ApiPublishedTranslation | null = null;
   export let publishedWordMeanings: ApiPublishedWordMeaningSet | null = null;
   export let publishedExplanation: ApiPublishedExplanation | null = null;
@@ -28,22 +26,17 @@
   }
 </script>
 <div class="reader-stack">
-  <SanskritVerse {locale} sanskrit={publishedVerse?.sanskrit ?? provisionalVerse?.sanskrit ?? null} transliteration={publishedVerse?.transliteration ?? provisionalVerse?.transliteration ?? null} emptyMessage={translate(locale, 'ui.contentPending')} />
+  <SanskritVerse {locale} sanskrit={publishedVerse?.sanskrit ?? null} transliteration={publishedVerse?.transliteration ?? null} emptyMessage={translate(locale, 'ui.contentPending')} />
   <TranslationPanel
     {locale}
-    text={translationText ?? provisionalVerse?.text ?? null}
-    source={translationSource ?? provisionalVerse?.sourceTitle ?? null}
+    text={translationText}
+    source={translationSource}
     translator={publishedTranslation?.translator ?? null}
     license={publishedTranslation?.source.license ?? null}
     attribution={publishedTranslation?.source.attribution ?? null}
-    aiAssisted={publishedTranslation?.isAiAssisted ?? Boolean(provisionalVerse)}
-    provisional={Boolean(!publishedTranslation && provisionalVerse)}
-    provisionalNotice={provisionalVerse ? `${communityText(locale, 'provisionalNotice')} Source rights review: ${provisionalVerse.sourceRightsReviewStatus}. ${provisionalVerse.sourceLicense}. ${provisionalVerse.sourceUrl}` : null}
+    aiAssisted={publishedTranslation?.isAiAssisted ?? false}
   />
   <VerseLanguageNavigation {locale} {chapter} {verse} publishedLanguages={translationLanguages} />
-  {#if provisionalVerse && !publishedTranslation}
-    <p class="provisional-contribution-link"><a href={`/${locale}/community?chapter=${chapter}&verse=${verse}`}>{communityText(locale, 'suggestCorrection')}</a></p>
-  {/if}
 
   <section class="editorial-section" aria-labelledby="word-meanings-heading">
     <h2 id="word-meanings-heading">{translate(locale, 'ui.wordMeaning')}</h2>
@@ -116,8 +109,6 @@
   .explanation { color:var(--ink); font:400 1.13rem/1.85 var(--font-body),serif; white-space:pre-wrap; }
   .interpretation-meta { color:var(--ink-soft); font-size:.82rem; }
   .ai-note { color:var(--ink-soft); font-size:.8rem; }
-  .provisional-contribution-link { margin: -.8rem 0 0; font-size: .86rem; }
-  .provisional-contribution-link a { color: var(--color-bronze); font-weight: 650; text-underline-offset: .18em; }
   .reference-note { margin:0; border-left:2px solid var(--color-gold); padding-left:.85rem; color:var(--ink-soft); font-size:.85rem; line-height:1.7; }
   @media (max-width:540px) { .word-pair { grid-template-columns:1fr; gap:.15rem; } .word-notes { grid-column:auto; } }
 </style>

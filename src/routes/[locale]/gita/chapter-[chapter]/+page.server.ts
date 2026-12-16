@@ -6,7 +6,6 @@ import {
   fetchPublishedChapterTranslation,
   fetchPublishedChapterVerses,
 } from "$lib/server/published-content";
-import { getProvisionalChapterVerses } from "$lib/server/provisional-content";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ fetch, params, platform }) => {
@@ -34,7 +33,6 @@ export const load: PageServerLoad = async ({ fetch, params, platform }) => {
     chapter,
     chapterTranslation,
     publishedVerses,
-    provisionalVerses: getProvisionalChapterVerses(number, locale),
     previousChapter:
       chapters.find((item) => item.number === number - 1) ?? null,
     nextChapter: chapters.find((item) => item.number === number + 1) ?? null,

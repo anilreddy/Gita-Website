@@ -1,6 +1,6 @@
 # Phase 7.2 — Community sign-in and translation suggestions
 
-This workflow is separate from editorial accounts. Community users can compare public translations, submit proposals against a currently published translation, and submit corrections against a separately labelled provisional English, Hindi, or Telugu reader draft. They can track or withdraw their own pending proposals. Existing editorial reviewers can moderate proposals through the private editorial desk.
+This workflow is separate from editorial accounts. Community users can compare public translations and submit proposals against a currently published translation. They can track or withdraw their own pending proposals. Existing editorial reviewers can moderate proposals through the private editorial desk. Unreviewed AI-generated translation and wisdom drafts are not rendered on public pages.
 
 **A proposal is never a publication.** Submissions and moderation decisions do not change canonical text, rights records, the public translation record, or the publication workflow. “Accepted” means accepted for editorial follow-up only. Public comparison and suggestion targets still require the existing verified, published, rights-cleared content gates.
 
@@ -34,7 +34,7 @@ An accepted suggestion remains a separate record. A later canonical edit, rights
 
 ## API surface
 
-Suggestion creation accepts either a currently public, rights-cleared translation UUID or a provisional chapter/verse reference with language `en`, `hi`, or `te`. The provisional bundle is rendered through the clearly labelled reader path and is not exposed as published API content or in public translation comparison. The existing published-target rights validator remains in force; provisional submissions use a separate canonical-reference and verified-account validator. Both paths retain the same reviewer permissions, immutable target/content rules, audit history, and non-publication semantics.
+The community UI creates suggestions only against a currently public, rights-cleared translation UUID. The API retains validation for historical provisional chapter/verse/language targets (`en`, `hi`, or `te`) for already-authorized contribution records, but it does not return or render the underlying draft text on any public page. The existing published-target rights validator remains in force; provisional-target submissions use a separate canonical-reference and verified-account validator. Both paths retain the same reviewer permissions, immutable target/content rules, audit history, and non-publication semantics. Any future UI for draft review must be private and use the editorial authorization boundary, not the public reader.
 
 Public/community routes are under `/api/v1/community`: auth configuration, email-link request/verification, Google start/callback, current profile, profile update, logout, published verse comparison, suggestion create/list, and owner-only pending withdrawal. Editorial moderation is under `/api/v1/editorial/community-suggestions` and requires the existing editorial authentication middleware and reviewer role checks.
 

@@ -13,7 +13,7 @@
   <h3 lang={titleLanguage}>{category.title ?? translate(locale, 'ui.contentUnavailable')}</h3>
   <p lang={category.contentPublished ? locale : undefined}>{category.description ?? translate(locale, 'ui.contentUnavailable')}</p>
   <span class="category-meta">
-    {#if category.publishedTopicCount > 0}{category.publishedTopicCount} {translate(locale, 'ui.available')}{:else if category.topics.some((topic) => topic.contentStatus === "provisional")}{category.topics.filter((topic) => topic.contentStatus === "provisional").length} provisional drafts{:else}{translate(locale, 'ui.notAvailable')}{/if}
+    {#if category.publishedTopicCount > 0}{category.publishedTopicCount} {translate(locale, 'ui.available')}{:else}{translate(locale, 'ui.notAvailable')}{/if}
     <ArrowUpRight size={16} aria-hidden="true" />
   </span>
 </a>

@@ -195,7 +195,6 @@ export interface ApiWisdomTopic {
   isAiAssisted?: boolean;
   language: Locale;
   contentPublished: boolean;
-  contentStatus?: "provisional";
   reflection?: string;
   references: ApiWisdomReference[];
 }

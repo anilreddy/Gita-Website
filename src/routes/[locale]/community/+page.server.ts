@@ -1,7 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { serverBindings } from '$lib/server/runtime-env';
 import type { Locale } from '$lib/types/locale';
-import { getProvisionalVerse } from '$lib/server/provisional-content';
 
 export interface CommunityAuthConfig {
   googleEnabled: boolean;
@@ -139,7 +138,6 @@ export const load: PageServerLoad = async ({
     initialChapter: hasReference ? chapter : 2,
     initialVerse: hasReference ? verse : 47,
     comparison: comparisonResponse?.ok ? comparisonResponse.data : null,
-    provisionalTarget: hasReference ? getProvisionalVerse(chapter, verse, locale) : null,
     comparisonNotPublic: comparisonResponse?.status === 404,
     comparisonFailed:
       comparisonResponse !== null &&

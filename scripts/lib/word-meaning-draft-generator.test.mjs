@@ -39,6 +39,10 @@ test('builds source-only prompts and declares all six supported locales', () => 
   assert.match(messages[0].content, /EVERY canonicalTokens item/);
   assert.match(messages[1].content, /తెలుగు/);
   assert.match(messages[1].content, /canonicalTokens/);
+  assert.match(messages[1].content, /expectedWordCount/);
+  assert.match(messages[1].content, /outputContract/);
+  assert.match(messages[0].content, /Return exactly one JSON object/);
+  assert.match(messages[0].content, /Never merge, split, omit, reorder/);
 });
 test('validates exact token coverage, order and localized script for all locales', () => {
   for (const language of WORD_MEANING_LANGUAGES) {

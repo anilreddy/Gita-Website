@@ -6,9 +6,10 @@ on:
       provider:
         description: 'AI provider for word-meaning generation'
         required: true
-        default: 'gemini'
+        default: 'auto'
         type: choice
         options:
+          - auto
           - gemini
           - nvidia
       resume_from_run_id:
@@ -36,10 +37,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
-      OPENAI_API_KEY: ${{ inputs.provider == 'nvidia' && secrets.NVIDIA_API_KEY || secrets.GEMINI_API_KEY || secrets.OPENAI_API_KEY }}
-      OPENAI_MODEL: ${{ inputs.provider == 'nvidia' && (vars.NVIDIA_MODEL || vars.GITA_TRANSLATION_MODEL) || vars.GITA_TRANSLATION_MODEL }}
-      OPENAI_BASE_URL: ${{ inputs.provider == 'nvidia' && 'https://integrate.api.nvidia.com/v1' || 'https://generativelanguage.googleapis.com/v1beta/openai' }}
-      AI_PROVIDER: ${{ inputs.provider }}
+      AI_PROVIDER: ${{ (inputs.provider == 'auto' && startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/')) && 'nvidia' || (inputs.provider == 'auto' && 'gemini') || inputs.provider }}
+      OPENAI_API_KEY: ${{ ((inputs.provider == 'nvidia' || (inputs.provider == 'auto' && startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/'))) && (secrets.NVIDIA_API_KEY || secrets.NVIDIA_NIM_API_KEY)) || ((inputs.provider == 'gemini' || (inputs.provider == 'auto' && !startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/'))) && (secrets.GEMINI_API_KEY || secrets.OPENAI_API_KEY)) }}
+      OPENAI_MODEL: ${{ (inputs.provider == 'nvidia' || (inputs.provider == 'auto' && startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/'))) && (vars.NVIDIA_MODEL || 'nvidia/nemotron-3.5-lightning-30b-a3b') || vars.GITA_TRANSLATION_MODEL }}
+      OPENAI_BASE_URL: ${{ (inputs.provider == 'nvidia' || (inputs.provider == 'auto' && startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/'))) && 'https://integrate.api.nvidia.com/v1' || 'https://generativelanguage.googleapis.com/v1beta/openai' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -53,9 +54,10 @@ jobs:
         shell: bash
         run: |
           test -n "$OPENAI_API_KEY" || { echo "::error::Configure NVIDIA_API_KEY for NVIDIA, or GEMINI_API_KEY (preferred) / OPENAI_API_KEY for Gemini."; exit 1; }
-          test -n "$OPENAI_MODEL" || { echo "::error::Configure NVIDIA_MODEL (or GITA_TRANSLATION_MODEL) for NVIDIA, or GITA_TRANSLATION_MODEL for Gemini."; exit 1; }
+          test -n "$OPENAI_MODEL" || { echo "::error::Configure GITA_TRANSLATION_MODEL for Gemini. NVIDIA defaults to nvidia/nemotron-3.5-lightning-30b-a3b; optionally override with NVIDIA_MODEL."; exit 1; }
           if [ "$AI_PROVIDER" = "nvidia" ]; then
             test "$OPENAI_BASE_URL" = "https://integrate.api.nvidia.com/v1" || { echo "::error::Unexpected NVIDIA API base URL."; exit 1; }
+            case "$OPENAI_MODEL" in *decision-8b*) echo "::error::The NVIDIA decision-8b model does not support text generation. Use a generative model such as nvidia/nemotron-3.5-lightning-30b-a3b."; exit 1;; esac
           else
             test "$OPENAI_BASE_URL" = "https://generativelanguage.googleapis.com/v1beta/openai" || { echo "::error::Unexpected Gemini API base URL."; exit 1; }
           fi

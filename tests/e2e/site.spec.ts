@@ -134,6 +134,31 @@ test('draft word meanings render one section heading', async ({ page }) => {
   await expect(
     page.getByText('AI-assisted draft · Pending review', { exact: true }),
   ).toBeVisible();
+
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const badgeStyles = await page.locator('.review-badge').evaluate((badge) => {
+      const styles = getComputedStyle(badge);
+      const bounds = badge.getBoundingClientRect();
+      return {
+        letterSpacing: styles.letterSpacing,
+        lineHeight: Number.parseFloat(styles.lineHeight),
+        height: bounds.height,
+        right: bounds.right,
+      };
+    });
+    expect(badgeStyles.letterSpacing, `Badge spacing at ${width}px`).toBe(
+      'normal',
+    );
+    expect(
+      badgeStyles.height,
+      `Badge text should remain on one line at ${width}px`,
+    ).toBeLessThanOrEqual(badgeStyles.lineHeight + 16);
+    expect(
+      badgeStyles.right,
+      `Badge should fit at ${width}px`,
+    ).toBeLessThanOrEqual(width);
+  }
 });
 
 test('community comparison is discoverable and localized without exposing unpublished content', async ({

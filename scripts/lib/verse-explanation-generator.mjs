@@ -81,7 +81,7 @@ export function normalizeExplanationPayload(payload) {
 }
 
 export function splitOmittedExplanationVerses(expectedVerses, errorMessage) {
-  const match = String(errorMessage).match(/response omitted references ([\d.,\s]+)\.?$/i);
+  const match = String(errorMessage).match(/response omitted references (\d+\.\d+(?:\s*,\s*\d+\.\d+)*)\.?$/i);
   if (!match) return null;
   const omittedKeys = match[1].split(',').map((value) => value.trim()).filter(Boolean);
   if (!omittedKeys.length || new Set(omittedKeys).size !== omittedKeys.length) return null;

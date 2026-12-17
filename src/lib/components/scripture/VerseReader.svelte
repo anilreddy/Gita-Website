@@ -46,9 +46,9 @@
     <p class="provisional-contribution-link"><a href={`/${locale}/community?chapter=${chapter}&verse=${verse}`}>{communityText(locale, 'suggestCorrection')}</a></p>
   {/if}
 
-  <section class="editorial-section" aria-labelledby="word-meanings-heading">
-    <h2 id="word-meanings-heading">{translate(locale, 'ui.wordMeaning')}</h2>
+  <section class="editorial-section" aria-label={translate(locale, 'ui.wordMeaning')}>
     {#if publishedWordMeanings?.items.length}
+      <h2 id="word-meanings-heading">{translate(locale, 'ui.wordMeaning')}</h2>
       <ol class="word-list">
         {#each publishedWordMeanings.items as item (item.wordOrder)}
           <li>

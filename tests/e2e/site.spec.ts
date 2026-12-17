@@ -126,6 +126,13 @@ test('language switching retains the chapter and verse reference without an Engl
   await expect(page.getByRole('heading', { level: 1 })).toContainText('2');
 });
 
+test('draft word meanings render one section heading', async ({ page }) => {
+  await page.goto('/en/gita/chapter-2/verse-47');
+  await expect(
+    page.getByRole('heading', { name: 'Word-by-word meaning', level: 2 }),
+  ).toHaveCount(1);
+});
+
 test('community comparison is discoverable and localized without exposing unpublished content', async ({
   page,
 }) => {
@@ -760,6 +767,46 @@ test('no horizontal overflow at target browser widths across key routes', async 
     } finally {
       await context.close();
     }
+  }
+});
+
+test('reading text size controls stay aligned and do not overflow', async ({
+  page,
+}) => {
+  await page.goto('/en/settings');
+
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const layout = await page.evaluate(() => {
+      const card = document.querySelector('.font-size-card');
+      const controls = document.querySelector('.reading-size-controls');
+      const sizeOptions = document.querySelector('.size-options');
+      const fontControl = document.querySelector('.font-size-card .font-control');
+      if (!card || !controls || !sizeOptions || !fontControl) {
+        throw new Error('Missing reading text size controls');
+      }
+      const readBox = (element: Element) => {
+        const box = element.getBoundingClientRect();
+        return { left: box.left, right: box.right, top: box.top, bottom: box.bottom };
+      };
+      return {
+        viewportWidth: window.innerWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+        card: readBox(card),
+        controls: readBox(controls),
+        sizeOptions: readBox(sizeOptions),
+        fontControl: readBox(fontControl),
+        sizeButtonCount: sizeOptions.querySelectorAll('button').length,
+      };
+    });
+
+    expect(layout.scrollWidth, `Settings at ${width}px should not overflow`).toBe(
+      layout.viewportWidth,
+    );
+    expect(layout.sizeButtonCount).toBe(3);
+    expect(layout.controls.left).toBeGreaterThanOrEqual(layout.card.left);
+    expect(layout.controls.right).toBeLessThanOrEqual(layout.card.right);
+    expect(layout.fontControl.right).toBeLessThanOrEqual(layout.card.right);
   }
 });
 

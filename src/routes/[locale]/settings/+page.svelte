@@ -33,7 +33,7 @@
   <div class="page-width settings-content">
     <section class="setting-card"><div class="setting-heading"><span class="setting-icon"><span lang="und">文</span></span><div><h2>{translate(locale, 'ui.language')}</h2><p>{translate(locale, 'home.languageBody')}</p></div></div><LanguageSelector {locale} currentPath={page.url.pathname} /></section>
     <section class="setting-card"><div class="setting-heading"><span class="setting-icon"><Sun size={18} /></span><div><h2>{translate(locale, 'ui.theme')}</h2><p>{translate(locale, 'settings.themeHint')}</p></div></div><div class="theme-options" role="radiogroup" aria-label={translate(locale, 'ui.theme')}>{#each themes as theme (theme.value)}<label class:chosen={$themePreference === theme.value}><input type="radio" name="theme" value={theme.value} checked={$themePreference === theme.value} onchange={() => themeChanged(theme.value)} /><theme.icon size={16} aria-hidden="true" />{translate(locale, theme.key)}</label>{/each}</div></section>
-    <section class="setting-card"><div class="setting-heading"><span class="setting-icon"><span aria-hidden="true">Aa</span></span><div><h2>{translate(locale, 'ui.fontSize')}</h2><p>{translate(locale, 'settings.saved')}</p></div></div><div class="size-options" role="group" aria-label={translate(locale, 'ui.fontSize')}>{#each sizes as scale}<button class:chosen={$readerScale === scale} type="button" aria-pressed={$readerScale === scale} onclick={() => setReaderScale(scale)}><span class={`size-sample size-${scale}`}>Aa</span><span>{scale === 'small' ? 'A' : scale === 'medium' ? 'A+' : 'A++'}</span></button>{/each}</div><FontSizeControl {locale} /></section>
+    <section class="setting-card font-size-card"><div class="setting-heading"><span class="setting-icon"><span aria-hidden="true">Aa</span></span><div><h2>{translate(locale, 'ui.fontSize')}</h2><p>{translate(locale, 'settings.saved')}</p></div></div><div class="reading-size-controls"><div class="size-options" role="group" aria-label={translate(locale, 'ui.fontSize')}>{#each sizes as scale}<button class:chosen={$readerScale === scale} type="button" aria-pressed={$readerScale === scale} onclick={() => setReaderScale(scale)}><span class={`size-sample size-${scale}`}>Aa</span><span class="size-label">{scale === 'small' ? 'A' : scale === 'medium' ? 'A+' : 'A++'}</span></button>{/each}</div><FontSizeControl {locale} /></div></section>
     <section class="setting-card"><div class="setting-heading"><span class="setting-icon"><Accessibility size={18} /></span><div><h2>{translate(locale, 'settings.accessibility')}</h2><p>{translate(locale, 'settings.reducedMotionHint')}</p></div></div><label class="toggle-row"><span><strong>{translate(locale, 'settings.reduceMotion')}</strong><small>{translate(locale, 'settings.reducedMotionHint')}</small></span><input type="checkbox" checked={$reducedMotionPreference} onchange={(event) => setReducedMotionPreference(event.currentTarget.checked)} /><span class="toggle-ui" aria-hidden="true"></span></label><p class="system-note">{translate(locale, 'settings.systemMotion')}</p></section>
     <section class="setting-card status-card"><div class="setting-heading"><span class="setting-icon">{#if $onlineStatus}<Wifi size={18} />{:else}<WifiOff size={18} />{/if}</span><div><h2>{translate(locale, 'settings.offlineTitle')}</h2><p>{$onlineStatus ? translate(locale, 'settings.online') : translate(locale, 'ui.offline')}</p></div></div><div class="offline-note"><Download size={17} aria-hidden="true" /><p>{translate(locale, 'ui.offlineNote')}</p></div><EmptyState compact title={translate(locale, 'ui.notAvailable')} description={translate(locale, 'ui.contentUnavailable')} /></section>
     <p class="settings-footnote">{translate(locale, 'settings.saved')}</p>
@@ -52,14 +52,17 @@
   .theme-options label.chosen { border-color:var(--color-bronze); color:var(--color-bronze); background:var(--accent-soft); }
   .theme-options input { position:absolute; width:1px; height:1px; opacity:0; }
   .theme-options label:focus-within { outline:3px solid var(--focus-ring); outline-offset:3px; }
-  .size-options { display:flex; gap:.45rem; }
-  .size-options button { display:grid; min-width:3.4rem; min-height:3.2rem; justify-items:center; gap:.1rem; border:1px solid var(--border); border-radius:.7rem; color:var(--ink-muted); background:var(--surface); cursor:pointer; }
+  .reading-size-controls { display:flex; align-items:center; justify-content:flex-end; gap:.65rem; }
+  .size-options { display:flex; align-items:center; gap:.45rem; }
+  .size-options button { display:flex; width:3.4rem; height:3.2rem; flex-direction:column; align-items:center; justify-content:center; gap:.12rem; border:1px solid var(--border); border-radius:.7rem; color:var(--ink-muted); background:var(--surface); cursor:pointer; }
   .size-options button.chosen { border-color:var(--color-bronze); color:var(--color-bronze); background:var(--accent-soft); }
-  .size-sample { font-weight:650; line-height:1; }.size-small { font-size:.8rem; }.size-medium { font-size:1rem; }.size-large { font-size:1.2rem; }
+  .size-sample { display:block; font-weight:650; line-height:1; }.size-small { font-size:.82rem; }.size-medium { font-size:.96rem; }.size-large { font-size:1.08rem; }
+  .size-label { display:block; min-height:.9rem; font-size:.72rem; font-weight:650; line-height:.9rem; white-space:nowrap; }
+  .font-size-card :global(.font-control) { flex:0 0 auto; gap:.3rem; }
+  .font-size-card :global(.font-control button) { width:2.35rem; height:2.35rem; }
   .setting-card :global(.language-select) { justify-self:end; }
   .setting-card :global(.font-control) { grid-column:2; justify-self:end; }
-  .setting-card:nth-of-type(3) { grid-template-columns:minmax(0,1fr) auto auto; }
-  .setting-card:nth-of-type(3) :global(.font-control) { grid-column:auto; }
+  .font-size-card { grid-template-columns:minmax(0,1fr) auto; }
   .toggle-row { display:flex; align-items:center; gap:1rem; cursor:pointer; }
   .toggle-row>span:first-child { display:grid; gap:.15rem; }
   .toggle-row strong { font-size:.85rem; }
@@ -76,16 +79,16 @@
   .status-card { grid-template-columns:1fr; }
   .settings-footnote { margin:.5rem 0; color:var(--ink-soft); font-size:.8rem; text-align:center; }
   @media (max-width:680px) {
-    .setting-card,.setting-card:nth-of-type(3) { grid-template-columns:minmax(0,1fr); justify-items:start; }
+    .setting-card,.font-size-card { grid-template-columns:minmax(0,1fr); justify-items:start; }
     .setting-card :global(.language-select),.setting-card :global(.font-control) { grid-column:auto; justify-self:start; }
+    .reading-size-controls { width:100%; flex-wrap:wrap; justify-content:flex-start; }
     .theme-options { display:grid; width:100%; grid-template-columns:repeat(3,minmax(0,1fr)); }
     .theme-options label { justify-content:center; min-width:0; padding-inline:.45rem; text-align:center; }
     .setting-heading>div { min-width:0; }
     .system-note { grid-column:1; margin:0; }
   }
   @media (min-width:380px) and (max-width:680px) {
-    .setting-card:nth-of-type(3) { grid-template-columns:minmax(0,1fr) auto; column-gap:.75rem; }
-    .setting-card:nth-of-type(3) .setting-heading { grid-column:1 / -1; }
-    .setting-card:nth-of-type(3) :global(.font-control) { grid-column:auto; justify-self:end; }
+    .font-size-card { grid-template-columns:minmax(0,1fr) auto; column-gap:.75rem; }
+    .font-size-card .setting-heading { grid-column:1 / -1; }
   }
 </style>

@@ -15,13 +15,13 @@ function option(name, fallback) {
   return index >= 0 ? args[index + 1] : fallback;
 }
 if (args.includes('--help')) {
-  process.stdout.write('Usage: OPENAI_API_KEY=... OPENAI_MODEL=... node scripts/generate-simple-explanation-drafts.mjs [--input data/scripture/wikisource-700.bundle.json] [--output data/explanations/drafts.bundle.json] [--languages en,hi,te] [--batch-size 5] [--min-interval-ms 12000]\\n');
+  process.stdout.write('Usage: OPENAI_API_KEY=... OPENAI_MODEL=... node scripts/generate-simple-explanation-drafts.mjs [--input data/scripture/wikisource-700.bundle.json] [--output data/explanations/drafts.bundle.json] [--languages en,hi,te] [--batch-size 5] [--min-interval-ms 12000]\n');
   process.exit(0);
 }
 const apiKey = process.env.OPENAI_API_KEY;
 const model = process.env.OPENAI_MODEL;
 if (!apiKey || !model) throw new Error('OPENAI_API_KEY and OPENAI_MODEL are required; configure them as protected GitHub Actions secret/variable values.');
-const baseUrl = (process.env.OPENAI_BASE_URL ?? 'https://api.openai.com/v1').replace(/\\/+$/, '');
+const baseUrl = (process.env.OPENAI_BASE_URL ?? 'https://api.openai.com/v1').replace(/\/+$/, '');
 const provider = process.env.AI_PROVIDER ?? (baseUrl.includes('integrate.api.nvidia.com') ? 'nvidia' : 'gemini');
 if (!['gemini', 'nvidia'].includes(provider)) throw new Error('AI_PROVIDER must be gemini or nvidia.');
 if (provider === 'nvidia' && /decision-8b/i.test(model)) throw new Error('The selected NVIDIA model is not a text-generation model.');
@@ -84,7 +84,7 @@ for (const languageCode of languageCodes) {
     if (missing.length) tasks.push({ languageCode, verses: missing });
   }
 }
-process.stdout.write('Restored ' + recordsByKey.size + ' records; remaining batches: ' + tasks.length + '.\\n');
+process.stdout.write('Restored ' + recordsByKey.size + ' records; remaining batches: ' + tasks.length + '.\n');
 
 let nextRequestAt = 0;
 let requestGate = Promise.resolve();
@@ -105,7 +105,7 @@ function persist() {
     const bundle = makeExplanationDraftBundle(sourceBundle, sourceHash, [...recordsByKey.values()], new Date().toISOString(), languageCodes);
     await mkdir(dirname(outputPath), { recursive: true });
     const temp = outputPath + '.tmp';
-    await writeFile(temp, JSON.stringify(bundle, null, 2) + '\\n', 'utf8');
+    await writeFile(temp, JSON.stringify(bundle, null, 2) + '\n', 'utf8');
     await rename(temp, outputPath);
   });
   return persistChain;
@@ -193,10 +193,10 @@ async function worker() {
       }
       await persist();
       completed++;
-      process.stdout.write('Completed ' + completed + '/' + tasks.length + ' batches; ' + recordsByKey.size + ' records checkpointed.\\n');
+      process.stdout.write('Completed ' + completed + '/' + tasks.length + ' batches; ' + recordsByKey.size + ' records checkpointed.\n');
     } catch (error) {
       fatalError = error;
-      process.stderr.write('Stopping; completed drafts are checkpointed: ' + error.message + '\\n');
+      process.stderr.write('Stopping; completed drafts are checkpointed: ' + error.message + '\n');
     }
   }
 }
@@ -205,4 +205,4 @@ await persist();
 if (fatalError) throw fatalError;
 const expected = verses.length * languageCodes.length;
 if (recordsByKey.size !== expected) throw new Error('Incomplete explanation bundle: expected ' + expected + ', found ' + recordsByKey.size + '.');
-process.stdout.write('Generated ' + recordsByKey.size + ' simple explanation drafts. All remain draft/pending and unpublished.\\n');
+process.stdout.write('Generated ' + recordsByKey.size + ' simple explanation drafts. All remain draft/pending and unpublished.\n');

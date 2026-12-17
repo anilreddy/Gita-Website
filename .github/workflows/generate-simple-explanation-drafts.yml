@@ -1,0 +1,194 @@
+name: Generate English, Hindi and Telugu simple explanation drafts
+
+on:
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: 'AI provider for explanation generation'
+        required: true
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - gemini
+          - nvidia
+      nvidia_model:
+        description: 'NVIDIA model when provider is nvidia'
+        required: true
+        default: 'nvidia/nemotron-3.5-bolt-e4b'
+        type: choice
+        options:
+          - nvidia/nemotron-3.5-bolt-e4b
+      resume_from_run_id:
+        description: 'Optional previous run ID containing a partial explanation bundle'
+        required: false
+        type: string
+      languages:
+        description: 'Comma-separated locales to generate'
+        required: true
+        default: 'en,hi,te'
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: gita-simple-explanation-drafts
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    name: Generate unpublished simple explanation drafts
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      AI_PROVIDER: ${{ (inputs.provider == 'auto' && (startsWith(vars.NVIDIA_MODEL, 'nvidia/') || startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/'))) && 'nvidia' || (inputs.provider == 'auto' && 'gemini') || inputs.provider }}
+      OPENAI_API_KEY: ${{ ((inputs.provider == 'nvidia' || (inputs.provider == 'auto' && (startsWith(vars.NVIDIA_MODEL, 'nvidia/') || startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/')))) && (secrets.NVIDIA_API_KEY || secrets.NVIDIA_NIM_API_KEY)) || ((inputs.provider == 'gemini' || (inputs.provider == 'auto' && !(startsWith(vars.NVIDIA_MODEL, 'nvidia/') || startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/')))) && (secrets.GEMINI_API_KEY || secrets.OPENAI_API_KEY)) }}
+      OPENAI_MODEL: ${{ (inputs.provider == 'nvidia' && inputs.nvidia_model) || (inputs.provider == 'auto' && (startsWith(vars.NVIDIA_MODEL, 'nvidia/') || startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/')) && (vars.NVIDIA_MODEL || vars.GITA_TRANSLATION_MODEL)) || vars.GEMINI_MODEL || vars.GITA_TRANSLATION_MODEL }}
+      OPENAI_BASE_URL: ${{ (inputs.provider == 'nvidia' || (inputs.provider == 'auto' && (startsWith(vars.NVIDIA_MODEL, 'nvidia/') || startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/')))) && 'https://integrate.api.nvidia.com/v1' || 'https://generativelanguage.googleapis.com/v1beta/openai' }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Verify protected model configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$OPENAI_API_KEY" || { echo "::error::Configure NVIDIA_API_KEY for NVIDIA, or GEMINI_API_KEY (preferred) / OPENAI_API_KEY for Gemini."; exit 1; }
+          test -n "$OPENAI_MODEL" || { echo "::error::Configure NVIDIA_MODEL, GEMINI_MODEL or GITA_TRANSLATION_MODEL as appropriate."; exit 1; }
+          echo "Selected provider: $AI_PROVIDER"
+          echo "Selected model: $OPENAI_MODEL"
+          if [ "$AI_PROVIDER" = "nvidia" ]; then
+            test "$OPENAI_BASE_URL" = "https://integrate.api.nvidia.com/v1"
+            case "$OPENAI_MODEL" in
+              nvidia/nemotron-3.5-bolt-e4b) ;;
+              *) echo "::error::Unsupported NVIDIA model. Select nvidia/nemotron-3.5-bolt-e4b."; exit 1 ;;
+            esac
+          else
+            test "$OPENAI_BASE_URL" = "https://generativelanguage.googleapis.com/v1beta/openai"
+          fi
+
+      - name: Verify pinned Sanskrit source revisions
+        run: node scripts/verify-wikisource-revisions.mjs
+
+      - name: Extract pinned 700-verse Sanskrit source
+        run: node scripts/import-wikisource.mjs
+
+      - name: Validate canonical Sanskrit source
+        working-directory: backend
+        run: go run ./cmd/scripture-import validate --input ../data/scripture/wikisource-700.bundle.json
+
+      - name: Restore previous partial explanation bundle
+        if: inputs.resume_from_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: gita-simple-explanation-draft-review
+          run-id: ${{ inputs.resume_from_run_id }}
+          github-token: ${{ github.token }}
+          path: resume-artifact
+
+      - name: Normalize restored checkpoint
+        if: inputs.resume_from_run_id != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_file="$(find resume-artifact -type f -path '*/data/explanations/drafts.bundle.json' -print -quit)"
+          if [ -z "$source_file" ]; then
+            echo "::error::Selected artifact does not contain data/explanations/drafts.bundle.json."
+            exit 1
+          fi
+          mkdir -p data/explanations
+          cp "$source_file" data/explanations/drafts.bundle.json
+          test -s data/explanations/drafts.bundle.json
+
+      - name: Test explanation generator
+        run: |
+          node --check scripts/generate-simple-explanation-drafts.mjs
+          node --check scripts/lib/verse-explanation-generator.mjs
+          node --test scripts/lib/verse-explanation-generator.test.mjs
+
+      - name: Generate or resume simple explanations
+        shell: bash
+        run: |
+          batch_size=5
+          if [ "$AI_PROVIDER" = "nvidia" ]; then batch_size=2; fi
+          node scripts/generate-simple-explanation-drafts.mjs \
+            --languages "${{ inputs.languages }}" \
+            --input data/scripture/wikisource-700.bundle.json \
+            --output data/explanations/drafts.bundle.json \
+            --batch-size "$batch_size" \
+            --min-interval-ms 12000
+
+      - name: Audit language coverage and draft governance
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from 'node:fs/promises';
+          const path = 'data/explanations/drafts.bundle.json';
+          const bundle = JSON.parse(await readFile(path, 'utf8'));
+          const languages = ['en', 'hi', 'te'];
+          if (bundle.contentType !== 'verse_explanations') throw new Error('Unexpected contentType.');
+          if (bundle.source?.rightsReviewStatus !== 'pending') throw new Error('Rights review must remain pending.');
+          if (!Array.isArray(bundle.records)) throw new Error('Missing records.');
+          const expected = new Set(languages.map((language) => language));
+          const declared = new Set((bundle.languages ?? []).map((item) => item.code));
+          for (const language of declared) if (!expected.has(language)) throw new Error('Unexpected language: ' + language);
+          const keys = new Set();
+          for (const record of bundle.records) {
+            const key = record.language + ':' + record.chapter + '.' + record.verse;
+            if (keys.has(key)) throw new Error('Duplicate record: ' + key);
+            keys.add(key);
+            if (!declared.has(record.language)) throw new Error('Undeclared language: ' + key);
+            if (record.workflowStatus !== 'draft' || record.reviewStatus !== 'pending' || record.isAiAssisted !== true) throw new Error('Record is not review-gated: ' + key);
+            if (record.interpretationType !== 'simple_explanation' || !record.text || !record.simpleExplanation || !record.keyTeaching || !record.practicalApplication || !record.context) throw new Error('Incomplete explanation record: ' + key);
+          }
+          const counts = Object.fromEntries([...declared].map((language) => [language, bundle.records.filter((r) => r.language === language).length]));
+          for (const language of declared) if (counts[language] !== 700) throw new Error(language + ' expected 700 records, found ' + counts[language]);
+          console.log('Validated ' + bundle.records.length + ' draft records: ' + JSON.stringify(counts) + '. No content was published.');
+          NODE
+
+      - name: Create draft pull request with generated explanations
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch="generated/simple-explanations-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add data/explanations/drafts.bundle.json
+          git commit -m "content: add English Hindi Telugu simple explanation drafts"
+          git push --set-upstream origin "$branch"
+          gh pr create \
+            --draft \
+            --base main \
+            --head "$branch" \
+            --title "Draft: English, Hindi and Telugu Bhagavad Gita simple explanations" \
+            --body "## Generated content
+          - Original AI-assisted simple explanations for 700 verses in English, Hindi and Telugu.
+          - Each record includes a simple explanation, key teaching, practical application and immediate context.
+          - Source Sanskrit, IAST, model, prompt version and generation timestamp are retained.
+          - All records are marked draft/pending and simple_explanation.
+
+          ## Publication safeguards
+          - This workflow creates a review bundle and draft PR only; it does not publish or import content into the live database.
+          - Source rights remain pending page-level review.
+          - Native-language and subject-matter editorial review is required before publication.
+          - The website needs an explanation-content import/rendering integration before these drafts become visible to readers."
+
+      - name: Upload explanation review artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gita-simple-explanation-draft-review
+          path: |
+            data/explanations/drafts.bundle.json
+          if-no-files-found: warn
+          retention-days: 14

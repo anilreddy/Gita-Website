@@ -12,7 +12,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "start": "vite preview --host 0.0.0.0",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc --noEmit && tsc --noEmit -p tsconfig.service-worker.json",
-    "test": "vitest run && node --check scripts/generate-translation-drafts.mjs && node --check scripts/generate-word-meaning-drafts.mjs && node --test scripts/lib/translation-draft-audit.test.mjs scripts/lib/translation-draft-generator.test.mjs scripts/lib/word-meaning-draft-generator.test.mjs scripts/lib/word-meaning-draft-content.test.mjs",
+    "test": "vitest run && node --check scripts/generate-translation-drafts.mjs && node --check scripts/generate-word-meaning-drafts.mjs && node --check scripts/generate-simple-explanation-drafts.mjs && node --test scripts/lib/translation-draft-audit.test.mjs scripts/lib/translation-draft-generator.test.mjs scripts/lib/word-meaning-draft-generator.test.mjs scripts/lib/word-meaning-draft-content.test.mjs scripts/lib/verse-explanation-generator.test.mjs",
     "test:word-meaning-drafts": "node --check scripts/generate-word-meaning-drafts.mjs && node --test scripts/lib/word-meaning-draft-generator.test.mjs scripts/lib/word-meaning-draft-content.test.mjs",
     "audit:word-meaning-drafts": "node scripts/audit-word-meaning-drafts.mjs",
     "test:watch": "vitest",

@@ -131,6 +131,9 @@ test('draft word meanings render one section heading', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: 'Word-by-word meaning', level: 2 }),
   ).toHaveCount(1);
+  await expect(
+    page.getByText('AI-assisted draft · Pending review', { exact: true }),
+  ).toBeVisible();
 });
 
 test('community comparison is discoverable and localized without exposing unpublished content', async ({

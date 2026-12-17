@@ -117,9 +117,9 @@
 
 <style>
   .draft-word-section { display:grid; gap:.8rem; }
-  .section-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.55rem; }
+  .section-heading { display:grid; grid-template-columns:minmax(0,1fr) minmax(13rem,auto); align-items:start; gap:.75rem 1rem; }
   h2 { margin:0; font:650 1.32rem/1.25 var(--font-display),sans-serif; letter-spacing:-.035em; }
-  .review-badge { border:1px solid var(--border); border-radius:999px; padding:.3rem .65rem; color:var(--ink-muted); background:var(--surface-highlight); font-size:.72rem; line-height:1.4; }
+  .review-badge { max-width:18rem; justify-self:end; border:1px solid var(--border); border-radius:999px; padding:.38rem .7rem; color:var(--ink-muted); background:var(--surface-highlight); font-size:.78rem; line-height:1.45; text-align:center; overflow-wrap:anywhere; }
   .word-list { display:grid; gap:.75rem; margin:0; padding-left:1.45rem; }
   .word-list li { padding:.55rem .4rem; border-bottom:1px solid var(--border); }
   .word-pair { display:grid; grid-template-columns:minmax(7rem,1fr) minmax(7rem,1fr); align-items:baseline; gap:.25rem 1rem; }
@@ -134,5 +134,10 @@
   .provenance a { color:var(--color-bronze); }
   .attribution,.status { margin:0; color:var(--ink-muted); font-size:.8rem; line-height:1.65; }
   .draft-notice { margin:0; border-left:2px solid var(--color-gold); padding:.55rem .75rem; color:var(--ink-muted); background:var(--surface-highlight); font-size:.8rem; line-height:1.65; }
-  @media (max-width:540px) { .word-pair { grid-template-columns:1fr; gap:.15rem; } .word-notes { grid-column:auto; } }
+  @media (max-width:540px) {
+    .section-heading { grid-template-columns:minmax(0,1fr); gap:.55rem; }
+    .review-badge { max-width:100%; justify-self:start; text-align:left; }
+    .word-pair { grid-template-columns:1fr; gap:.15rem; }
+    .word-notes { grid-column:auto; }
+  }
 </style>

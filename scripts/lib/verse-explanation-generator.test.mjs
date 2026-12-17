@@ -86,7 +86,7 @@ test('message builder explicitly requests original content in the target languag
 
 test('normalizes common provider JSON response wrappers', () => {
   const record = { chapter: 2, verse: 47, ...samples.en };
-  assert.deepEqual(normalizeExplanationPayload({ data: { verses: [record] } }), { data: { verses: [record] }, verses: [record] });
+  assert.deepEqual(normalizeExplanationPayload({ data: { verses: [record] } }), { verses: [record] });
   assert.deepEqual(normalizeExplanationPayload([record]), { verses: [record] });
   assert.deepEqual(normalizeExplanationPayload({ '2.47': samples.en }), {
     verses: [{ chapter: 2, verse: 47, ...samples.en }]

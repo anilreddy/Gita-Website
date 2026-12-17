@@ -103,3 +103,14 @@ test('normalizes common provider JSON response wrappers', () => {
   });
   assert.equal(normalizeExplanationPayload({ message: 'not a verse payload' }), null);
 });
+
+
+test('retries transient gateway and server errors with bounded backoff', async (t) => {
+  const { getTransientRetryDelayMs } = await import('./verse-explanation-generator.mjs');
+  assert.equal(getTransientRetryDelayMs(502, null, 1), 3000);
+  assert.equal(getTransientRetryDelayMs(503, '15', 2), 15000);
+  assert.equal(getTransientRetryDelayMs(504, null, 6), 60000);
+  assert.equal(getTransientRetryDelayMs(400, null, 1), null);
+  assert.equal(getTransientRetryDelayMs(401, '30', 1), null);
+  assert.equal(getTransientRetryDelayMs(429, null, 1), null);
+});

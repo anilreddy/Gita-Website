@@ -80,6 +80,21 @@ export function normalizeExplanationPayload(payload) {
   return unwrap(payload);
 }
 
+export function splitOmittedExplanationVerses(expectedVerses, errorMessage) {
+  const match = String(errorMessage).match(/response omitted references (\d+\.\d+(?:\s*,\s*\d+\.\d+)*)\.?$/i);
+  if (!match) return null;
+  const omittedKeys = match[1].split(',').map((value) => value.trim()).filter(Boolean);
+  if (!omittedKeys.length || new Set(omittedKeys).size !== omittedKeys.length) return null;
+  const expectedByKey = new Map(expectedVerses.map((verse) => [verse.chapter + '.' + verse.verse, verse]));
+  if (omittedKeys.some((key) => !expectedByKey.has(key))) return null;
+  const missingVerses = omittedKeys.map((key) => expectedByKey.get(key));
+  const missingSet = new Set(omittedKeys);
+  return {
+    acceptedVerses: expectedVerses.filter((verse) => !missingSet.has(verse.chapter + '.' + verse.verse)),
+    missingVerses
+  };
+}
+
 export function validateExplanationBatch(languageCode, expectedVerses, payload) {
   const language = byCode.get(languageCode);
   if (!language) throw new Error('Unsupported explanation language: ' + languageCode);

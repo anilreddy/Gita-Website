@@ -5,7 +5,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   EXPLANATION_LANGUAGES, buildExplanationMessages, makeExplanationDraftBundle,
-  normalizeExplanationPayload, validateExplanationBatch
+  normalizeExplanationPayload, splitOmittedExplanationVerses, validateExplanationBatch
 } from './lib/verse-explanation-generator.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -159,6 +159,18 @@ async function generate(task) {
     try {
       return validateExplanationBatch(task.languageCode, task.verses, payload);
     } catch (error) {
+      const omission = splitOmittedExplanationVerses(task.verses, error.message);
+      if (omission && task.verses.length > 1) {
+        const recovered = omission.acceptedVerses.length
+          ? validateExplanationBatch(task.languageCode, omission.acceptedVerses, payload)
+          : [];
+        process.stderr.write('Provider omitted ' + omission.missingVerses.length + ' reference(s) for ' + task.languageCode + '; recovering only: ' + omission.missingVerses.map((v) => v.chapter + '.' + v.verse).join(', ') + '.\n');
+        for (const missingVerse of omission.missingVerses) {
+          const singleVerseRecords = await generate({ languageCode: task.languageCode, verses: [missingVerse] });
+          recovered.push(...singleVerseRecords);
+        }
+        return recovered.sort((a, b) => a.chapter - b.chapter || a.verse - b.verse);
+      }
       if (attempt === 6) throw new Error('Explanation validation failed for ' + task.languageCode + ': ' + error.message);
       messages = [...messages, { role: 'assistant', content }, { role: 'user', content: 'Your previous response failed validation: ' + error.message + '. Return the complete corrected JSON object for exactly these requested references: ' + task.verses.map((v) => v.chapter + '.' + v.verse).join(', ') + '. Do not omit or add verses.' }];
     }

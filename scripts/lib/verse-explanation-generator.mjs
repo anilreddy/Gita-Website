@@ -6,6 +6,11 @@ export const EXPLANATION_LANGUAGES = [
 
 export const EXPLANATION_PROMPT_VERSION = 'gita-simple-explanation-v1';
 const byCode = new Map(EXPLANATION_LANGUAGES.map((item) => [item.code, item]));
+const SECTION_LABELS = {
+  en: { teaching: 'Key teaching', application: 'Practical application', context: 'Context' },
+  hi: { teaching: 'मुख्य शिक्षा', application: 'व्यावहारिक उपयोग', context: 'संदर्भ' },
+  te: { teaching: 'ముఖ్య బోధన', application: 'ఆచరణలో అన్వయం', context: 'సందర్భం' }
+};
 
 export function buildExplanationMessages(languageCode, verses) {
   const language = byCode.get(languageCode);

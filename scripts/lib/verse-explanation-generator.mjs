@@ -72,12 +72,13 @@ export function validateExplanationBatch(languageCode, expectedVerses, payload) 
       if (!language.script.test(value)) throw new Error(languageCode + ' ' + key + ': ' + field + ' does not contain the expected ' + language.name + ' script.');
       fields[field] = value;
     }
+    const labels = SECTION_LABELS[languageCode];
     const text = [
       fields.simpleExplanation,
-      'Key teaching: ' + fields.keyTeaching,
-      'Practical application: ' + fields.practicalApplication,
-      'Context: ' + fields.context
-    ].join('\\n\\n');
+      labels.teaching + ': ' + fields.keyTeaching,
+      labels.application + ': ' + fields.practicalApplication,
+      labels.context + ': ' + fields.context
+    ].join('\n\n');
     records.push({ chapter, verse, language: languageCode, ...fields, text, interpretationType: 'simple_explanation' });
   }
   const missing = [...expected].filter((key) => !seen.has(key));

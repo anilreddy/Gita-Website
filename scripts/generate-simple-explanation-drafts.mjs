@@ -164,7 +164,7 @@ async function generate(task) {
         const recovered = omission.acceptedVerses.length
           ? validateExplanationBatch(task.languageCode, omission.acceptedVerses, payload)
           : [];
-        process.stderr.write('Provider omitted ' + omission.missingVerses.length + ' reference(s) for ' + task.languageCode + '; recovering only: ' + omission.missingVerses.map((v) => v.chapter + '.' + v.verse).join(', ') + '.\\n');
+        process.stderr.write('Provider omitted ' + omission.missingVerses.length + ' reference(s) for ' + task.languageCode + '; recovering only: ' + omission.missingVerses.map((v) => v.chapter + '.' + v.verse).join(', ') + '.\n');
         for (const missingVerse of omission.missingVerses) {
           const singleVerseRecords = await generate({ languageCode: task.languageCode, verses: [missingVerse] });
           recovered.push(...singleVerseRecords);

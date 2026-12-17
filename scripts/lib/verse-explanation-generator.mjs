@@ -66,7 +66,7 @@ export function normalizeExplanationPayload(payload) {
       }
     }
     const entries = Object.entries(value);
-    if (entries.length && entries.every(([key, item]) => /^\\d+\\.\\d+$/.test(key) && item && typeof item === 'object' && !Array.isArray(item))) {
+    if (entries.length && entries.every(([key, item]) => /^\d+\.\d+$/.test(key) && item && typeof item === 'object' && !Array.isArray(item))) {
       return {
         verses: entries.map(([key, item]) => {
           const [chapter, verse] = key.split('.').map(Number);

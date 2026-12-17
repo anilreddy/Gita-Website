@@ -99,14 +99,38 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          source_file="$(find resume-artifact -type f -path '*/data/explanations/drafts.bundle.json' -print -quit)"
-          if [ -z "$source_file" ]; then
-            echo "::error::Selected artifact does not contain data/explanations/drafts.bundle.json."
+          echo "Downloaded artifact file listing:"
+          find resume-artifact -type f -printf '%p (%s bytes)\\n' || true
+          mapfile -t checkpoint_files < <(find resume-artifact -type f -name 'drafts.bundle.json' -size +0c -print)
+          if [ "${#checkpoint_files[@]}" -eq 0 ]; then
+            echo "::error::No non-empty drafts.bundle.json found in the selected artifact. Verify resume_from_run_id points to a run that uploaded a checkpoint."
             exit 1
           fi
+          if [ "${#checkpoint_files[@]}" -gt 1 ]; then
+            echo "::error::Multiple drafts.bundle.json files found in the selected artifact; refusing ambiguous restore."
+            printf '%s\\n' "${checkpoint_files[@]}"
+            exit 1
+          fi
+          source_file="${checkpoint_files[0]}"
           mkdir -p data/explanations
           cp "$source_file" data/explanations/drafts.bundle.json
-          test -s data/explanations/drafts.bundle.json
+          node --input-type=module <<'NODE'
+          import { readFile } from 'node:fs/promises';
+          const bundle = JSON.parse(await readFile('data/explanations/drafts.bundle.json', 'utf8'));
+          if (bundle.contentType !== 'verse_explanations' || !Array.isArray(bundle.records) || typeof bundle.sourceBundleSha256 !== 'string') {
+            throw new Error('Restored artifact is not a valid simple-explanation checkpoint.');
+          }
+          const seen = new Set();
+          for (const record of bundle.records) {
+            const key = record.language + ':' + record.chapter + '.' + record.verse;
+            if (seen.has(key)) throw new Error('Duplicate checkpoint record: ' + key);
+            seen.add(key);
+            if (record.workflowStatus !== 'draft' || record.reviewStatus !== 'pending' || record.isAiAssisted !== true) {
+              throw new Error('Checkpoint record is not draft/pending: ' + key);
+            }
+          }
+          console.log('Restored ' + bundle.records.length + ' checkpoint records from ' + source_file + '.');
+          NODE
 
       - name: Test explanation generator
         run: |

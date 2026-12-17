@@ -1,7 +1,7 @@
 export const EXPLANATION_LANGUAGES = [
-  { code: 'en', name: 'English', nativeName: 'English', script: /\\p{Script=Latin}/u },
-  { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी', script: /\\p{Script=Devanagari}/u },
-  { code: 'te', name: 'Telugu', nativeName: 'తెలుగు', script: /\\p{Script=Telugu}/u }
+  { code: 'en', name: 'English', nativeName: 'English', script: /\p{Script=Latin}/u },
+  { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी', script: /\p{Script=Devanagari}/u },
+  { code: 'te', name: 'Telugu', nativeName: 'తెలుగు', script: /\p{Script=Telugu}/u }
 ];
 
 export const EXPLANATION_PROMPT_VERSION = 'gita-simple-explanation-v1';

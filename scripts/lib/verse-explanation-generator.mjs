@@ -155,3 +155,19 @@ export function makeExplanationDraftBundle(sourceBundle, sourceBundleSha256, rec
     records: records.sort((a, b) => a.language.localeCompare(b.language) || a.chapter - b.chapter || a.verse - b.verse)
   };
 }
+
+export function getTransientRetryDelayMs(status, retryAfterHeader, attempt) {
+  if (![408, 425, 500, 502, 503, 504].includes(Number(status))) return null;
+  const retryAfter = String(retryAfterHeader ?? '').trim();
+  let requestedDelay = 0;
+  if (retryAfter) {
+    const seconds = Number(retryAfter);
+    if (Number.isFinite(seconds) && seconds > 0) requestedDelay = seconds * 1000;
+    else {
+      const retryAt = Date.parse(retryAfter);
+      if (Number.isFinite(retryAt)) requestedDelay = Math.max(0, retryAt - Date.now());
+    }
+  }
+  const exponentialDelay = Math.min(60000, 3000 * 2 ** Math.max(0, Number(attempt) - 1));
+  return Math.min(120000, Math.max(exponentialDelay, requestedDelay));
+}

@@ -5,7 +5,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   EXPLANATION_LANGUAGES, buildExplanationMessages, makeExplanationDraftBundle,
-  normalizeExplanationPayload, splitOmittedExplanationVerses, validateExplanationBatch
+  getTransientRetryDelayMs, normalizeExplanationPayload, splitOmittedExplanationVerses, validateExplanationBatch
 } from './lib/verse-explanation-generator.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -143,7 +143,16 @@ async function generate(task) {
       await new Promise((resolve) => setTimeout(resolve, retryAfter > 0 ? Math.min(120000, retryAfter * 1000) : Math.min(60000, 3000 * 2 ** (attempt - 1))));
       continue;
     }
-    if (!response.ok) throw new Error('Explanation request failed (' + response.status + '): ' + (body?.error?.message ?? raw.slice(0, 1000)));
+    if (!response.ok) {
+      const message = body?.error?.message ?? body?.detail ?? raw.slice(0, 1000);
+      const retryDelay = getTransientRetryDelayMs(response.status, response.headers.get('retry-after'), attempt);
+      if (retryDelay !== null && attempt < 6) {
+        process.stderr.write('Transient provider HTTP ' + response.status + ' for ' + task.languageCode + ' (attempt ' + attempt + '/6); retrying in ' + Math.ceil(retryDelay / 1000) + 's.\\n');
+        await new Promise((resolve) => setTimeout(resolve, retryDelay));
+        continue;
+      }
+      throw new Error('Explanation request failed (' + response.status + ')' + (retryDelay !== null ? ' after 6 attempts' : '') + ': ' + message);
+    }
     const choice = body?.choices?.[0];
     const content = choice?.message?.content;
     let payload;

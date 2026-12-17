@@ -48,6 +48,38 @@ export function buildExplanationMessages(languageCode, verses) {
   ];
 }
 
+export function normalizeExplanationPayload(payload) {
+  const visited = new Set();
+  function unwrap(value, depth = 0) {
+    if (depth > 6 || value == null) return null;
+    if (Array.isArray(value)) return { verses: value };
+    if (typeof value === 'string') {
+      try { return unwrap(JSON.parse(value), depth + 1); } catch { return null; }
+    }
+    if (typeof value !== 'object' || visited.has(value)) return null;
+    visited.add(value);
+    if (Array.isArray(value.verses)) return value;
+    for (const key of ['data', 'result', 'output', 'response', 'content', 'json', 'parsed', 'items']) {
+      if (value[key] !== undefined) {
+        const nested = unwrap(value[key], depth + 1);
+        if (nested) return nested;
+      }
+    }
+    const entries = Object.entries(value);
+    if (entries.length && entries.every(([key, item]) => /^\d+\.\d+$/.test(key) && item && typeof item === 'object' && !Array.isArray(item))) {
+      return {
+        verses: entries.map(([key, item]) => {
+          const [chapter, verse] = key.split('.').map(Number);
+          return { chapter, verse, ...item };
+        })
+      };
+    }
+    if (Number.isInteger(Number(value.chapter)) && Number.isInteger(Number(value.verse))) return { verses: [value] };
+    return null;
+  }
+  return unwrap(payload);
+}
+
 export function validateExplanationBatch(languageCode, expectedVerses, payload) {
   const language = byCode.get(languageCode);
   if (!language) throw new Error('Unsupported explanation language: ' + languageCode);

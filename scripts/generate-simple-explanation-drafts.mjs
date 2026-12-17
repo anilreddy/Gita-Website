@@ -5,7 +5,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   EXPLANATION_LANGUAGES, buildExplanationMessages, makeExplanationDraftBundle,
-  validateExplanationBatch
+  normalizeExplanationPayload, validateExplanationBatch
 } from './lib/verse-explanation-generator.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -147,10 +147,13 @@ async function generate(task) {
     const choice = body?.choices?.[0];
     const content = choice?.message?.content;
     let payload;
-    try { payload = JSON.parse(content ?? ''); }
+    try {
+      payload = normalizeExplanationPayload(JSON.parse(content ?? ''));
+      if (!payload) throw new Error('JSON response did not contain a recognizable verses array or verse records.');
+    }
     catch {
       if (attempt === 6) throw new Error('Provider returned invalid JSON for ' + task.languageCode + ' after 6 attempts.');
-      messages = [...messages, { role: 'assistant', content: String(content ?? '') }, { role: 'user', content: 'Repair the previous response. Return only one valid JSON object with a verses array and every requested reference exactly once.' }];
+      messages = [...messages, { role: 'assistant', content: String(content ?? '') }, { role: 'user', content: 'Repair the previous response. Return only one valid JSON object with a top-level verses array. Each array item must contain chapter, verse, simpleExplanation, keyTeaching, practicalApplication, and context. Do not wrap the object in data/result/output fields, markdown fences, or commentary. Include every requested reference exactly once.' }];
       continue;
     }
     try {

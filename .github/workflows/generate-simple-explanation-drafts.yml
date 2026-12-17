@@ -26,7 +26,7 @@ on:
       languages:
         description: 'Comma-separated locales to generate'
         required: true
-        default: 'en,hi,te'
+        default: 'en,te,hi'
         type: string
 
 permissions:

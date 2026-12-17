@@ -5,6 +5,7 @@ import {
   buildExplanationMessages,
   makeExplanationDraftBundle,
   normalizeExplanationPayload,
+  splitOmittedExplanationVerses,
   validateExplanationBatch
 } from './verse-explanation-generator.mjs';
 
@@ -56,6 +57,15 @@ test('validator rejects missing, duplicate and unexpected references', () => {
   assert.throws(() => validateExplanationBatch('en', [sampleVerse], {
     verses: [{ chapter: 2, verse: 48, ...samples.en }]
   }), /unexpected reference/);
+});
+
+test('splits omitted references so valid batch results can be retained', () => {
+  const secondVerse = { ...sampleVerse, chapter: 1, verse: 20 };
+  const thirdVerse = { ...sampleVerse, chapter: 1, verse: 26 };
+  const split = splitOmittedExplanationVerses([sampleVerse, secondVerse, thirdVerse], 'en: response omitted references 1.20, 1.26.');
+  assert.deepEqual(split.acceptedVerses, [sampleVerse]);
+  assert.deepEqual(split.missingVerses, [secondVerse, thirdVerse]);
+  assert.equal(splitOmittedExplanationVerses([sampleVerse], 'unexpected reference 1.20.'), null);
 });
 
 test('validator rejects text written in the wrong language script', () => {

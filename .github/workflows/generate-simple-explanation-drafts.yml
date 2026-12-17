@@ -129,7 +129,7 @@ jobs:
               throw new Error('Checkpoint record is not draft/pending: ' + key);
             }
           }
-          console.log('Restored ' + bundle.records.length + ' checkpoint records from ' + source_file + '.');
+          console.log('Restored ' + bundle.records.length + ' checkpoint records successfully.');
           NODE
 
       - name: Test explanation generator

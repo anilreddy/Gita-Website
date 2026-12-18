@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { browser } from '$app/environment';
   import { CalendarDays, ArrowUpRight } from '@lucide/svelte';
   import type { DailyWisdomSelection } from '$lib/content/models';
   import type { Locale } from '$lib/types/locale';
@@ -42,6 +41,7 @@
   export let selectedDate: string | null = null;
 
   let loadedLocale = '';
+  let clientReady = false;
   let draftRecords: DailyQuoteDraft[] = [];
   let draftAsset: DailyQuoteAsset | null = null;
   let todayLocal = '';
@@ -96,10 +96,13 @@
   }
 
   onMount(() => {
+    clientReady = true;
     todayLocal = localDateString(new Date());
+    loadedLocale = locale;
+    void loadDrafts(locale);
   });
 
-  $: if (browser && locale !== loadedLocale) {
+  $: if (clientReady && locale !== loadedLocale) {
     loadedLocale = locale;
     void loadDrafts(locale);
   }

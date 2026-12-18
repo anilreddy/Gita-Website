@@ -1,7 +1,8 @@
 <script lang="ts">
   import { browser } from "$app/env";
   import { goto } from "$app/navigation";
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
+  import { get } from "svelte/store";
   import type { PageData } from "./$types";
   import {
     LOCALE_NATIVE_NAMES,
@@ -47,12 +48,16 @@
   let sending = false;
   let notice = "";
   let reflection = "";
+  let reflectionDirty = false;
   let reflectionNotice = "";
   let sessionId = "";
   let storageKey = "";
   let loadedLocale: Locale | null = null;
   let localeGeneration = 0;
+  let conversationGeneration = 0;
   let questionInput: HTMLTextAreaElement;
+  let messagesList: HTMLOListElement | undefined;
+  let savingReflection = false;
 
   $: locale = data.locale as Locale;
   $: if (browser && loadedLocale !== locale) activateLocale();
@@ -64,6 +69,7 @@
     if (browser && reference)
       markVerseVisited(reference.chapter, reference.verse);
     reflection = "";
+    reflectionDirty = false;
     reflectionNotice = "";
   }
   $: isSaved = Boolean(
@@ -77,7 +83,7 @@
         (item) => item.id === `${reference?.chapter}:${reference?.verse}`,
       )
     : undefined;
-  $: if (savedReflection && reflection === "")
+  $: if (savedReflection && reflection === "" && !reflectionDirty)
     reflection = savedReflection.body;
 
   onMount(() => activateLocale());
@@ -226,11 +232,13 @@
 
     const requestLocale = locale;
     const requestGeneration = localeGeneration;
+    const requestConversationGeneration = conversationGeneration;
     const history: Array<Pick<AssistantTurn, "role" | "content">> = turns
       .slice(-8)
       .map(({ role, content }) => ({ role, content }));
     const userTurn: AssistantTurn = { role: "user", content: text };
     turns = [...turns, userTurn].slice(-maxStoredTurns);
+    void scrollMessagesToBottom();
     question = "";
     notice = "";
     sending = true;
@@ -247,21 +255,37 @@
         },
         sessionId,
       );
-      if (requestGeneration === localeGeneration) {
+      if (
+        requestGeneration === localeGeneration &&
+        requestConversationGeneration === conversationGeneration
+      ) {
         const assistantTurn: AssistantTurn = {
           role: "assistant",
           content: result.answer,
           citations: result.citations.filter(isCitation),
         };
         turns = [...turns, assistantTurn].slice(-maxStoredTurns);
+        void scrollMessagesToBottom();
         persistTurns();
       }
     } catch (error) {
-      if (requestGeneration === localeGeneration)
+      if (
+        requestGeneration === localeGeneration &&
+        requestConversationGeneration === conversationGeneration
+      )
         notice = localizedError(error);
     } finally {
-      if (requestGeneration === localeGeneration) sending = false;
+      if (
+        requestGeneration === localeGeneration &&
+        requestConversationGeneration === conversationGeneration
+      )
+        sending = false;
     }
+  }
+
+  async function scrollMessagesToBottom() {
+    await tick();
+    if (messagesList) messagesList.scrollTop = messagesList.scrollHeight;
   }
 
   function localizedError(error: unknown): string {
@@ -285,8 +309,10 @@
   }
 
   function clearConversation() {
+    conversationGeneration++;
     turns = [];
     notice = "";
+    sending = false;
     persistTurns();
   }
 
@@ -296,15 +322,47 @@
   }
 
   async function saveReflection() {
-    if (!reference || !reflection.trim()) return;
-    const saved = await savePrivateNote(
-      reference.chapter,
-      reference.verse,
-      reflection,
-    );
-    reflectionNotice = saved
-      ? assistantText(locale, "reflectionSaved")
-      : assistantText(locale, "errorGeneric");
+    if (!reference || savingReflection) return;
+    const body = reflection.trim();
+    const removing = !body;
+    if (removing && !savedReflection) return;
+
+    const targetChapter = reference.chapter;
+    const targetVerse = reference.verse;
+    const noteId = `${targetChapter}:${targetVerse}`;
+    savingReflection = true;
+    reflectionNotice = "";
+    try {
+      const saved = await savePrivateNote(targetChapter, targetVerse, body);
+      const remainsStored = get(privateVerseNotes).some(
+        (note) => note.id === noteId,
+      );
+      if (
+        reference?.chapter !== targetChapter ||
+        reference?.verse !== targetVerse
+      )
+        return;
+      const savedSuccessfully = removing
+        ? !remainsStored
+        : saved && remainsStored;
+      reflectionNotice = assistantText(
+        locale,
+        savedSuccessfully
+          ? removing
+            ? "reflectionDeleted"
+            : "reflectionSaved"
+          : "reflectionFailed",
+      );
+      if (savedSuccessfully) reflectionDirty = false;
+    } catch {
+      if (
+        reference?.chapter === targetChapter &&
+        reference?.verse === targetVerse
+      )
+        reflectionNotice = assistantText(locale, "reflectionFailed");
+    } finally {
+      savingReflection = false;
+    }
   }
 
   async function removeVerseContext() {
@@ -438,6 +496,7 @@
           </div>
         {:else}
           <ol
+            bind:this={messagesList}
             class="messages"
             aria-live="polite"
             aria-relevant="additions text"
@@ -510,8 +569,11 @@
                         {/if}
                         <div class="source-details">
                           <span lang={citation.language}>
-                            {LOCALE_NATIVE_NAMES[citation.language as Locale] ??
-                              citation.language}
+                            {citation.language === "sa"
+                              ? translate(locale, "ui.originalSanskrit")
+                              : (LOCALE_NATIVE_NAMES[
+                                  citation.language as Locale
+                                ] ?? citation.language)}
                           </span>
                           <span>{citation.license}</span>
                         </div>
@@ -605,6 +667,7 @@
 
         <div
           class="suggestion-list"
+          role="group"
           aria-label={assistantText(locale, "suggestions")}
         >
           {#each suggestions.length ? suggestions : fallbackSuggestions(locale) as suggestion (suggestion.id)}
@@ -677,17 +740,29 @@
               </label>
               <textarea
                 id="assistant-reflection"
-                bind:value={reflection}
+                value={reflection}
                 maxlength="2000"
                 rows="4"
+                disabled={savingReflection}
+                oninput={(event) => {
+                  reflectionDirty = true;
+                  reflection = event.currentTarget.value;
+                  reflectionNotice = "";
+                }}
                 placeholder={assistantText(locale, "reflectionPlaceholder")}
               ></textarea>
               <button
                 type="button"
-                disabled={!reflection.trim()}
+                disabled={savingReflection ||
+                  (!reflection.trim() && !savedReflection)}
                 onclick={saveReflection}
               >
-                {assistantText(locale, "saveReflection")}
+                {assistantText(
+                  locale,
+                  !reflection.trim() && savedReflection
+                    ? "deleteReflection"
+                    : "saveReflection",
+                )}
               </button>
               {#if reflectionNotice}<p class="reflection-status" role="status">
                   {reflectionNotice}

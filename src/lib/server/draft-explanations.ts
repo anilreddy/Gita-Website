@@ -1,6 +1,4 @@
 import draftBundle from "../../../data/explanations/drafts.bundle.json";
-import type { Locale } from "$lib/types/locale";
-
 export interface DraftSimpleExplanation {
   chapter: number;
   verse: number;
@@ -15,11 +13,18 @@ export interface DraftSimpleExplanation {
   sourceReference: string;
 }
 
-interface DraftExplanationRecord extends DraftSimpleExplanation {
+interface DraftExplanationRecord {
+  chapter: number;
+  verse: number;
   language: string;
+  simpleExplanation: string;
+  keyTeaching: string;
+  practicalApplication: string;
+  context: string;
   workflowStatus: string;
   reviewStatus: string;
   isAiAssisted: boolean;
+  sourceReference: string;
   contentOrigin: string;
 }
 

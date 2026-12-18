@@ -49,6 +49,18 @@ jobs:
       OPENAI_MODEL: ${{ (inputs.provider == 'nvidia' && inputs.nvidia_model) || (inputs.provider == 'auto' && (startsWith(vars.NVIDIA_MODEL, 'nvidia/') || startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/')) && (vars.NVIDIA_MODEL || vars.GITA_TRANSLATION_MODEL)) || vars.GEMINI_MODEL || vars.GITA_TRANSLATION_MODEL }}
       OPENAI_BASE_URL: ${{ (inputs.provider == 'nvidia' || (inputs.provider == 'auto' && (startsWith(vars.NVIDIA_MODEL, 'nvidia/') || startsWith(vars.GITA_TRANSLATION_MODEL, 'nvidia/')))) && 'https://integrate.api.nvidia.com/v1' || 'https://generativelanguage.googleapis.com/v1beta/openai' }}
     steps:
+      - name: Verify pull request creation credentials
+        shell: bash
+        env:
+          GITA_CONTENT_PR_TOKEN: ${{ secrets.GITA_CONTENT_PR_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GITA_CONTENT_PR_TOKEN" ]; then
+            echo "::error::Missing GITA_CONTENT_PR_TOKEN. Add a fine-grained token as a repository Actions secret with Contents: read/write and Pull requests: read/write, or enable 'Allow GitHub Actions to create and approve pull requests' in repository Settings > Actions > General."
+            exit 1
+          fi
+          echo "Dedicated pull-request credential is configured."
+
       - name: Check out repository
         uses: actions/checkout@v7
 
@@ -179,7 +191,7 @@ jobs:
 
       - name: Create draft pull request with generated explanations
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GITA_CONTENT_PR_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail

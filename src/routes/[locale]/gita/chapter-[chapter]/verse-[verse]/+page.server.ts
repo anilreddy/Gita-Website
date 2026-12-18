@@ -52,7 +52,6 @@ export const load: PageServerLoad = async ({ fetch, params, platform }) => {
     publishedTranslation,
     publishedWordMeanings,
     publishedExplanation,
-    draftSimpleExplanation,
     translationLanguages,
   ] = await Promise.all([
     fetchPublishedVerse(
@@ -100,6 +99,7 @@ export const load: PageServerLoad = async ({ fetch, params, platform }) => {
     publishedTranslation,
     publishedWordMeanings,
     publishedExplanation,
+    draftSimpleExplanation,
     translationLanguages,
   };
 };

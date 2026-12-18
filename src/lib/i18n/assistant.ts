@@ -40,6 +40,10 @@ const english = {
   reflectionPlaceholder: "Write a thought to revisit later…",
   saveReflection: "Save reflection on this device",
   reflectionSaved: "Reflection saved locally.",
+  deleteReflection: "Delete saved reflection",
+  reflectionDeleted: "Reflection removed from this device.",
+  reflectionFailed:
+    "Could not update this reflection on your device. Please try again.",
   statusChecking: "Checking assistant availability…",
   statusUnavailable: "The assistant is not configured right now.",
   errorEvidence:
@@ -99,6 +103,9 @@ const dictionaries: Record<Locale, AssistantDictionary> = {
     reflectionPlaceholder: "बाद में लौटने के लिए कोई विचार लिखें…",
     saveReflection: "इस उपकरण पर मनन सहेजें",
     reflectionSaved: "मनन स्थानीय रूप से सहेजा गया।",
+    deleteReflection: "सहेजा गया मनन हटाएँ",
+    reflectionDeleted: "मनन इस उपकरण से हटा दिया गया।",
+    reflectionFailed: "इस उपकरण पर मनन अपडेट नहीं हो सका। कृपया फिर प्रयास करें।",
     statusChecking: "सहायक की उपलब्धता जाँची जा रही है…",
     statusUnavailable: "सहायक अभी कॉन्फ़िगर नहीं है।",
     errorEvidence:
@@ -149,6 +156,9 @@ const dictionaries: Record<Locale, AssistantDictionary> = {
     reflectionPlaceholder: "తర్వాత గుర్తుచేసుకోవడానికి ఒక ఆలోచన రాయండి…",
     saveReflection: "ఈ పరికరంలో మననాన్ని భద్రపరచండి",
     reflectionSaved: "మననం స్థానికంగా భద్రపరచబడింది.",
+    deleteReflection: "భద్రపరచిన మననాన్ని తొలగించండి",
+    reflectionDeleted: "మననం ఈ పరికరం నుండి తొలగించబడింది.",
+    reflectionFailed: "ఈ పరికరంలో మననాన్ని నవీకరించలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.",
     statusChecking: "సహాయకుడి లభ్యతను పరిశీలిస్తున్నాం…",
     statusUnavailable: "సహాయకుడు ప్రస్తుతం కాన్ఫిగర్ చేయబడలేదు.",
     errorEvidence:
@@ -201,6 +211,9 @@ const dictionaries: Record<Locale, AssistantDictionary> = {
     reflectionPlaceholder: "ನಂತರ ನೆನಪಿಸಿಕೊಳ್ಳಲು ಒಂದು ಆಲೋಚನೆ ಬರೆಯಿರಿ…",
     saveReflection: "ಈ ಸಾಧನದಲ್ಲಿ ಚಿಂತನೆಯನ್ನು ಉಳಿಸಿ",
     reflectionSaved: "ಚಿಂತನೆ ಸ್ಥಳೀಯವಾಗಿ ಉಳಿಸಲಾಗಿದೆ.",
+    deleteReflection: "ಉಳಿಸಿದ ಚಿಂತನೆಯನ್ನು ಅಳಿಸಿ",
+    reflectionDeleted: "ಚಿಂತನೆಯನ್ನು ಈ ಸಾಧನದಿಂದ ಅಳಿಸಲಾಗಿದೆ.",
+    reflectionFailed: "ಈ ಸಾಧನದಲ್ಲಿ ಚಿಂತನೆಯನ್ನು ನವೀಕರಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     statusChecking: "ಸಹಾಯಕ ಲಭ್ಯತೆಯನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…",
     statusUnavailable: "ಸಹಾಯಕವನ್ನು ಈಗ ಹೊಂದಿಸಲಾಗಿಲ್ಲ.",
     errorEvidence:
@@ -255,6 +268,10 @@ const dictionaries: Record<Locale, AssistantDictionary> = {
     reflectionPlaceholder: "பிறகு நினைவுகூர ஒரு எண்ணத்தை எழுதுங்கள்…",
     saveReflection: "இந்தச் சாதனத்தில் சிந்தனையைச் சேமிக்கவும்",
     reflectionSaved: "சிந்தனை இந்தச் சாதனத்தில் சேமிக்கப்பட்டது.",
+    deleteReflection: "சேமித்த சிந்தனையை நீக்கவும்",
+    reflectionDeleted: "சிந்தனை இந்தச் சாதனத்திலிருந்து நீக்கப்பட்டது.",
+    reflectionFailed:
+      "இந்தச் சாதனத்தில் சிந்தனையைப் புதுப்பிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
     statusChecking: "உதவியாளர் கிடைக்குமா எனச் சரிபார்க்கப்படுகிறது…",
     statusUnavailable: "உதவியாளர் இப்போது அமைக்கப்படவில்லை.",
     errorEvidence:
@@ -309,6 +326,9 @@ const dictionaries: Record<Locale, AssistantDictionary> = {
     reflectionPlaceholder: "പിന്നീട് ഓർക്കാൻ ഒരു ചിന്ത എഴുതൂ…",
     saveReflection: "ഈ ഉപകരണത്തിൽ ചിന്ത സൂക്ഷിക്കുക",
     reflectionSaved: "ചിന്ത ഈ ഉപകരണത്തിൽ സൂക്ഷിച്ചു.",
+    deleteReflection: "സൂക്ഷിച്ച ചിന്ത മായ്ക്കുക",
+    reflectionDeleted: "ചിന്ത ഈ ഉപകരണത്തിൽ നിന്ന് നീക്കി.",
+    reflectionFailed: "ഈ ഉപകരണത്തിൽ ചിന്ത പുതുക്കാനായില്ല. ദയവായി വീണ്ടും ശ്രമിക്കുക.",
     statusChecking: "സഹായി ലഭ്യമാണോ എന്ന് പരിശോധിക്കുന്നു…",
     statusUnavailable: "സഹായി ഇപ്പോൾ ക്രമീകരിച്ചിട്ടില്ല.",
     errorEvidence:

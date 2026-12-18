@@ -6,6 +6,7 @@
   import type { ApiPublishedExplanation, ApiPublishedTranslation, ApiPublishedWordMeaningSet, ApiVerse } from '$lib/services/api';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import DraftWordMeanings from './DraftWordMeanings.svelte';
+  import DraftSimpleExplanation from './DraftSimpleExplanation.svelte';
   import type { Locale } from '$lib/types/locale';
   import { translate } from '$lib/i18n/messages';
   import { communityText } from '$lib/i18n/community';
@@ -17,6 +18,7 @@
   export let publishedTranslation: ApiPublishedTranslation | null = null;
   export let publishedWordMeanings: ApiPublishedWordMeaningSet | null = null;
   export let publishedExplanation: ApiPublishedExplanation | null = null;
+  export let draftSimpleExplanation: { record: import('$lib/server/draft-explanations').DraftSimpleExplanation; source: import('$lib/server/draft-explanations').DraftExplanationSource } | null = null;
   export let translationLanguages: Locale[] = [];
   $: translationText = publishedTranslation?.text ?? null;
   $: translationSource = publishedTranslation?.source.name ?? null;
@@ -93,6 +95,12 @@
       {#if publishedExplanation.isAiAssisted}
         <p class="ai-note">{translate(locale, 'ui.aiAssisted')}</p>
       {/if}
+    {:else if draftSimpleExplanation}
+      <DraftSimpleExplanation
+        {locale}
+        record={draftSimpleExplanation.record}
+        source={draftSimpleExplanation.source}
+      />
     {:else}
       <EmptyState compact title={translate(locale, 'ui.notAvailable')} description={translate(locale, 'ui.contentUnavailable')} />
     {/if}

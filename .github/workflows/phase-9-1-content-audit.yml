@@ -55,7 +55,7 @@ jobs:
 
       - name: Recover Sanskrit Wikisource source and pin revisions
         env:
-          SOURCE_FILE: \${{ runner.temp }}/gita-content-quality/source/wikisource-700.bundle.json
+          SOURCE_FILE: ${{ runner.temp }}/gita-content-quality/source/wikisource-700.bundle.json
         run: |
           set -euo pipefail
           mkdir -p "$(dirname "$SOURCE_FILE")"
@@ -79,17 +79,17 @@ jobs:
         if: inputs.mode != 'source-only'
         uses: actions/cache/restore@v4
         with:
-          path: \${{ runner.temp }}/gita-content-quality/state
-          key: gita-content-quality-state-\${{ github.run_id }}-\${{ github.run_attempt }}
+          path: ${{ runner.temp }}/gita-content-quality/state
+          key: gita-content-quality-state-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             gita-content-quality-state-
 
       - name: Require an AI provider for AI modes
         if: inputs.mode != 'source-only'
         env:
-          GEMINI_KEY: \${{ secrets.GEMINI_API_KEY }}
-          NVIDIA_KEY: \${{ secrets.NVIDIA_API_KEY || secrets.NVIDIA_NIM_API_KEY }}
-          OPENAI_KEY: \${{ secrets.CONTENT_QUALITY_OPENAI_API_KEY }}
+          GEMINI_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NVIDIA_KEY: ${{ secrets.NVIDIA_API_KEY || secrets.NVIDIA_NIM_API_KEY }}
+          OPENAI_KEY: ${{ secrets.CONTENT_QUALITY_OPENAI_API_KEY }}
         run: |
           set -euo pipefail
           if [[ -z "$GEMINI_KEY" && -z "$NVIDIA_KEY" && -z "$OPENAI_KEY" ]]; then
@@ -100,45 +100,45 @@ jobs:
       - name: Run source-backed deterministic audit
         if: inputs.mode == 'source-only'
         env:
-          SOURCE_FILE: \${{ runner.temp }}/gita-content-quality/source/wikisource-700.bundle.json
-          REPORTS: \${{ runner.temp }}/gita-content-quality/reports/deterministic
+          SOURCE_FILE: ${{ runner.temp }}/gita-content-quality/source/wikisource-700.bundle.json
+          REPORTS: ${{ runner.temp }}/gita-content-quality/reports/deterministic
         run: |
           set -euo pipefail
           node scripts/verify-content-quality.mjs \
             --source "$SOURCE_FILE" \
             --deterministic-only \
-            --languages "\${{ inputs.languages }}" \
+            --languages "${{ inputs.languages }}" \
             --limit 0 \
             --output-dir "$REPORTS"
 
       - name: Run bounded multilingual AI pilot
         if: inputs.mode == 'pilot'
         env:
-          SOURCE_FILE: \${{ runner.temp }}/gita-content-quality/source/wikisource-700.bundle.json
-          REPORTS: \${{ runner.temp }}/gita-content-quality/reports/pilot
-          STATE_DIR: \${{ runner.temp }}/gita-content-quality/state
-          CONTENT_QUALITY_PROVIDER_ORDER: \${{ inputs.provider_order }}
-          CONTENT_QUALITY_GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
-          CONTENT_QUALITY_GEMINI_MODEL: \${{ vars.CONTENT_QUALITY_GEMINI_MODEL || vars.GEMINI_MODEL || vars.GITA_TRANSLATION_MODEL }}
-          CONTENT_QUALITY_NVIDIA_API_KEY: \${{ secrets.NVIDIA_API_KEY || secrets.NVIDIA_NIM_API_KEY }}
-          CONTENT_QUALITY_NVIDIA_MODEL: \${{ vars.CONTENT_QUALITY_NVIDIA_MODEL || vars.NVIDIA_MODEL }}
-          CONTENT_QUALITY_OPENAI_API_KEY: \${{ secrets.CONTENT_QUALITY_OPENAI_API_KEY }}
-          CONTENT_QUALITY_OPENAI_MODEL: \${{ vars.CONTENT_QUALITY_OPENAI_MODEL || vars.OPENAI_MODEL }}
-          CONTENT_QUALITY_OPENAI_BASE_URL: \${{ vars.CONTENT_QUALITY_OPENAI_BASE_URL }}
+          SOURCE_FILE: ${{ runner.temp }}/gita-content-quality/source/wikisource-700.bundle.json
+          REPORTS: ${{ runner.temp }}/gita-content-quality/reports/pilot
+          STATE_DIR: ${{ runner.temp }}/gita-content-quality/state
+          CONTENT_QUALITY_PROVIDER_ORDER: ${{ inputs.provider_order }}
+          CONTENT_QUALITY_GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CONTENT_QUALITY_GEMINI_MODEL: ${{ vars.CONTENT_QUALITY_GEMINI_MODEL || vars.GEMINI_MODEL || vars.GITA_TRANSLATION_MODEL }}
+          CONTENT_QUALITY_NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY || secrets.NVIDIA_NIM_API_KEY }}
+          CONTENT_QUALITY_NVIDIA_MODEL: ${{ vars.CONTENT_QUALITY_NVIDIA_MODEL || vars.NVIDIA_MODEL }}
+          CONTENT_QUALITY_OPENAI_API_KEY: ${{ secrets.CONTENT_QUALITY_OPENAI_API_KEY }}
+          CONTENT_QUALITY_OPENAI_MODEL: ${{ vars.CONTENT_QUALITY_OPENAI_MODEL || vars.OPENAI_MODEL }}
+          CONTENT_QUALITY_OPENAI_BASE_URL: ${{ vars.CONTENT_QUALITY_OPENAI_BASE_URL }}
         run: |
           set -euo pipefail
           mkdir -p "$REPORTS" "$STATE_DIR"
           for reference in 1.1 2.47 18.66; do
-            safe_reference="\${reference//./-}"
+            safe_reference="${reference//./-}"
             node scripts/verify-content-quality.mjs \
               --source "$SOURCE_FILE" \
-              --languages "\${{ inputs.languages }}" \
+              --languages "${{ inputs.languages }}" \
               --reference "$reference" \
               --kind verse \
               --limit 0 \
               --batch-size 10 \
               --concurrency 2 \
-              --provider-order "\${{ inputs.provider_order }}" \
+              --provider-order "${{ inputs.provider_order }}" \
               --output-dir "$REPORTS/$safe_reference" \
               --state-file "$STATE_DIR/$safe_reference/state.json" \
               --history-file "$STATE_DIR/$safe_reference/correction-history.jsonl"
@@ -147,28 +147,28 @@ jobs:
       - name: Run full multilingual AI verification
         if: inputs.mode == 'full-ai'
         env:
-          SOURCE_FILE: \${{ runner.temp }}/gita-content-quality/source/wikisource-700.bundle.json
-          REPORTS: \${{ runner.temp }}/gita-content-quality/reports/full
-          STATE_DIR: \${{ runner.temp }}/gita-content-quality/state
-          CONTENT_QUALITY_PROVIDER_ORDER: \${{ inputs.provider_order }}
-          CONTENT_QUALITY_GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
-          CONTENT_QUALITY_GEMINI_MODEL: \${{ vars.CONTENT_QUALITY_GEMINI_MODEL || vars.GEMINI_MODEL || vars.GITA_TRANSLATION_MODEL }}
-          CONTENT_QUALITY_NVIDIA_API_KEY: \${{ secrets.NVIDIA_API_KEY || secrets.NVIDIA_NIM_API_KEY }}
-          CONTENT_QUALITY_NVIDIA_MODEL: \${{ vars.CONTENT_QUALITY_NVIDIA_MODEL || vars.NVIDIA_MODEL }}
-          CONTENT_QUALITY_OPENAI_API_KEY: \${{ secrets.CONTENT_QUALITY_OPENAI_API_KEY }}
-          CONTENT_QUALITY_OPENAI_MODEL: \${{ vars.CONTENT_QUALITY_OPENAI_MODEL || vars.OPENAI_MODEL }}
-          CONTENT_QUALITY_OPENAI_BASE_URL: \${{ vars.CONTENT_QUALITY_OPENAI_BASE_URL }}
+          SOURCE_FILE: ${{ runner.temp }}/gita-content-quality/source/wikisource-700.bundle.json
+          REPORTS: ${{ runner.temp }}/gita-content-quality/reports/full
+          STATE_DIR: ${{ runner.temp }}/gita-content-quality/state
+          CONTENT_QUALITY_PROVIDER_ORDER: ${{ inputs.provider_order }}
+          CONTENT_QUALITY_GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CONTENT_QUALITY_GEMINI_MODEL: ${{ vars.CONTENT_QUALITY_GEMINI_MODEL || vars.GEMINI_MODEL || vars.GITA_TRANSLATION_MODEL }}
+          CONTENT_QUALITY_NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY || secrets.NVIDIA_NIM_API_KEY }}
+          CONTENT_QUALITY_NVIDIA_MODEL: ${{ vars.CONTENT_QUALITY_NVIDIA_MODEL || vars.NVIDIA_MODEL }}
+          CONTENT_QUALITY_OPENAI_API_KEY: ${{ secrets.CONTENT_QUALITY_OPENAI_API_KEY }}
+          CONTENT_QUALITY_OPENAI_MODEL: ${{ vars.CONTENT_QUALITY_OPENAI_MODEL || vars.OPENAI_MODEL }}
+          CONTENT_QUALITY_OPENAI_BASE_URL: ${{ vars.CONTENT_QUALITY_OPENAI_BASE_URL }}
         run: |
           set -euo pipefail
           mkdir -p "$REPORTS" "$STATE_DIR"
           node scripts/verify-content-quality.mjs \
             --source "$SOURCE_FILE" \
-            --languages "\${{ inputs.languages }}" \
+            --languages "${{ inputs.languages }}" \
             --kind verse \
             --limit 0 \
             --batch-size 20 \
             --concurrency 2 \
-            --provider-order "\${{ inputs.provider_order }}" \
+            --provider-order "${{ inputs.provider_order }}" \
             --output-dir "$REPORTS" \
             --state-file "$STATE_DIR/state.json" \
             --history-file "$STATE_DIR/correction-history.jsonl"
@@ -177,14 +177,14 @@ jobs:
         if: always() && inputs.mode != 'source-only'
         uses: actions/cache/save@v4
         with:
-          path: \${{ runner.temp }}/gita-content-quality/state
-          key: gita-content-quality-state-\${{ github.run_id }}-\${{ github.run_attempt }}
+          path: ${{ runner.temp }}/gita-content-quality/state
+          key: gita-content-quality-state-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload source bundle, reports, and resumable state
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: gita-phase-9-1-\${{ inputs.mode }}-\${{ github.run_id }}-\${{ github.run_attempt }}
-          path: \${{ runner.temp }}/gita-content-quality/
+          name: gita-phase-9-1-${{ inputs.mode }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/gita-content-quality/
           if-no-files-found: warn
           retention-days: 30

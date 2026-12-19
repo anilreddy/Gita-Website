@@ -104,13 +104,23 @@ export function parseWikisourceChapterWikitext(wikitext, expectedChapter) {
     throw new TypeError("Wikisource chapter content must be a string.");
   }
   const verses = new Map();
+  let pendingLines = [];
   for (const line of wikitext.split(/\r?\n/u)) {
     const marker = /॥\s*([०-९]+)\s*[-–.]\s*([०-९]+)\s*॥/u.exec(line);
-    if (!marker) continue;
+    if (!marker) {
+      if (line.trim()) pendingLines.push(line);
+      else pendingLines = [];
+      continue;
+    }
     const chapter = toNumber(marker[1]);
     const verse = toNumber(marker[2]);
-    if (chapter !== expectedChapter) continue;
-    const devanagari = stripWikitext(line.slice(0, marker.index));
+    if (chapter !== expectedChapter) {
+      pendingLines = [];
+      continue;
+    }
+    const sourceLines = [...pendingLines, line.slice(0, marker.index)];
+    pendingLines = [];
+    const devanagari = stripWikitext(sourceLines.join(" "));
     if (!devanagari || !/\p{Script=Devanagari}/u.test(devanagari)) continue;
     if (verses.has(verse)) {
       throw new Error("Duplicate source verse " + chapter + "." + verse + ".");

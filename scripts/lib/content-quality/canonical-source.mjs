@@ -118,9 +118,15 @@ export function parseWikisourceChapterWikitext(wikitext, expectedChapter) {
       pendingLines = [];
       continue;
     }
-    const sourceLines = [...pendingLines, line.slice(0, marker.index)];
+    const sourceLines = [
+      ...pendingLines.filter((candidate) => /[।॥]\s*$/u.test(candidate.trim())),
+      line.slice(0, marker.index),
+    ];
     pendingLines = [];
-    const devanagari = stripWikitext(sourceLines.join(" "));
+    const devanagari = stripWikitext(sourceLines.join(" ")).replace(
+      /^(?:श्रीभगवानुवाच|धृतराष्ट्र\s*उवाच|सञ्जय\s*उवाच|संजय\s*उवाच|अर्जुन\s*उवाच|भीष्म\s*उवाच)\s*/u,
+      "",
+    );
     if (!devanagari || !/\p{Script=Devanagari}/u.test(devanagari)) continue;
     if (verses.has(verse)) {
       throw new Error("Duplicate source verse " + chapter + "." + verse + ".");

@@ -21,8 +21,8 @@ const INDEPENDENT_VOWELS = Object.freeze({
   ओ: "o", औ: "au",
 });
 const VOWEL_SIGNS = Object.freeze({
-  ा: "ā", ि: "i", ी: "ī", ु: "u", ू: "ū", ृ: "ṛ",
-  ॄ: "ṝ", ॢ: "ḷ", ॣ: "ḹ", े: "e", ै: "ai", ो: "o", ौ: "au",
+  "ा": "ā", "ि": "i", "ी": "ī", "ु": "u", "ू": "ū", "ृ": "ṛ",
+  "ॄ": "ṝ", "ॢ": "ḷ", "ॣ": "ḹ", "े": "e", "ै": "ai", "ो": "o", "ौ": "au",
 });
 
 function toNumber(value) {

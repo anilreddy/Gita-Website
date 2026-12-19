@@ -69,7 +69,7 @@ test('audits a phased bundle containing only English, Telugu and Hindi', () => {
   bundle.records = bundle.records.filter(({ language }) => selected.has(language));
   const report = auditTranslationBundle(bundle);
   assert.equal(report.summary.expectedLanguages, 3);
-  assert.deepEqual(report.summary.selectedLanguageCodes, ['en', 'hi', 'te']);
+  assert.deepEqual(report.summary.selectedLanguageCodes, ['en', 'te', 'hi']);
   assert.equal(report.summary.expectedRecords, 2100);
   assert.equal(report.summary.receivedRecords, 2100);
   assert.equal(report.summary.completeLanguages, 3);

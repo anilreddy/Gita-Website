@@ -1,16 +1,19 @@
-export const EXPLANATION_LANGUAGES = [
-  { code: 'en', name: 'English', nativeName: 'English', script: /\p{Script=Latin}/u },
-  { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी', script: /\p{Script=Devanagari}/u },
-  { code: 'te', name: 'Telugu', nativeName: 'తెలుగు', script: /\p{Script=Telugu}/u }
-];
+import {
+  QUALITY_LANGUAGES,
+  scriptPatternFor,
+} from './content-quality/languages.mjs';
+
+export const EXPLANATION_LANGUAGES = QUALITY_LANGUAGES.filter((language) =>
+  language.draftContentTypes.includes('simple_explanation'),
+).map((language) => ({
+  ...language,
+  scriptPattern: scriptPatternFor(language.script),
+}));
 
 export const EXPLANATION_PROMPT_VERSION = 'gita-simple-explanation-v1';
-const byCode = new Map(EXPLANATION_LANGUAGES.map((item) => [item.code, item]));
-const SECTION_LABELS = {
-  en: { teaching: 'Key teaching', application: 'Practical application', context: 'Context' },
-  hi: { teaching: 'मुख्य शिक्षा', application: 'व्यावहारिक उपयोग', context: 'संदर्भ' },
-  te: { teaching: 'ముఖ్య బోధన', application: 'ఆచరణలో అన్వయం', context: 'సందర్భం' }
-};
+const byCode = new Map(
+  EXPLANATION_LANGUAGES.map((language) => [language.code, language]),
+);
 
 export function buildExplanationMessages(languageCode, verses) {
   const language = byCode.get(languageCode);
@@ -116,10 +119,10 @@ export function validateExplanationBatch(languageCode, expectedVerses, payload) 
       const min = field === 'simpleExplanation' ? 40 : 12;
       const max = field === 'simpleExplanation' ? 1600 : field === 'practicalApplication' ? 900 : 700;
       if (value.length < min || value.length > max) throw new Error(languageCode + ' ' + key + ': ' + field + ' length must be ' + min + '-' + max + ' characters.');
-      if (!language.script.test(value)) throw new Error(languageCode + ' ' + key + ': ' + field + ' does not contain the expected ' + language.name + ' script.');
+      if (!language.scriptPattern.test(value)) throw new Error(languageCode + ' ' + key + ': ' + field + ' does not contain the expected ' + language.name + ' script.');
       fields[field] = value;
     }
-    const labels = SECTION_LABELS[languageCode];
+    const labels = language.explanationSections;
     const text = [
       fields.simpleExplanation,
       labels.teaching + ': ' + fields.keyTeaching,

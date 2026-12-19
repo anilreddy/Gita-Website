@@ -5,6 +5,7 @@ build/
 playwright-report/
 test-results/
 coverage/
+reports/content-quality/
 .env
 .env.*
 !.env.example

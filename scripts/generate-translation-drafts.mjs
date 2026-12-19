@@ -10,6 +10,7 @@ import {
   makeDraftRecord,
   validateTranslationBatch
 } from './lib/translation-draft-generator.mjs';
+import { resolveLanguageCodes } from './lib/content-quality/languages.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -35,13 +36,7 @@ const outputPath = resolve(root, option('--output', 'data/translations/drafts.bu
 const batchSize = Number(option('--batch-size', '10'));
 const concurrency = Number(option('--concurrency', '1'));
 const minIntervalMs = Number(option('--min-interval-ms', '15000'));
-const languageCodes = option('--languages', 'en,te,hi').split(',').map((code) => code.trim()).filter(Boolean);
-const supportedLanguageCodes = new Set(TRANSLATION_LANGUAGES.map(({ code }) => code));
-if (!languageCodes.length || new Set(languageCodes).size !== languageCodes.length ||
-    languageCodes.some((code) => !supportedLanguageCodes.has(code))) {
-  throw new Error('--languages must be a comma-separated list of unique supported codes: ' +
-    TRANSLATION_LANGUAGES.map(({ code }) => code).join(',') + '.');
-}
+const languageCodes = resolveLanguageCodes(option('--languages', 'default'));
 if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 20) throw new Error('--batch-size must be an integer from 1 to 20.');
 if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 4) throw new Error('--concurrency must be an integer from 1 to 4.');
 if (!Number.isInteger(minIntervalMs) || minIntervalMs < 0 || minIntervalMs > 120000) throw new Error('--min-interval-ms must be an integer from 0 to 120000.');

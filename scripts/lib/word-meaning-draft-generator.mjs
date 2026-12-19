@@ -1,18 +1,13 @@
-export const WORD_MEANING_LANGUAGES = [
-  { code: 'en', name: 'English', nativeName: 'English', script: 'Latin' },
-  { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी', script: 'Devanagari' },
-  { code: 'te', name: 'Telugu', nativeName: 'తెలుగు', script: 'Telugu' },
-  { code: 'ta', name: 'Tamil', nativeName: 'தமிழ்', script: 'Tamil' },
-  { code: 'kn', name: 'Kannada', nativeName: 'ಕನ್ನಡ', script: 'Kannada' },
-  { code: 'ml', name: 'Malayalam', nativeName: 'മലയാളം', script: 'Malayalam' }
-];
+import {
+  LANGUAGE_BY_CODE,
+  QUALITY_LANGUAGES,
+  scriptPatternFor,
+} from './content-quality/languages.mjs';
+
+export const WORD_MEANING_LANGUAGES = QUALITY_LANGUAGES.map(
+  ({ code, name, nativeName, script }) => ({ code, name, nativeName, script }),
+);
 export const WORD_MEANING_PROMPT_VERSION = 'gita-sanskrit-word-gloss-v1';
-const LANGUAGE_BY_CODE = new Map(WORD_MEANING_LANGUAGES.map((language) => [language.code, language]));
-const SCRIPT_PATTERNS = {
-  Latin: /\p{Script=Latin}/u, Devanagari: /\p{Script=Devanagari}/u,
-  Telugu: /\p{Script=Telugu}/u, Tamil: /\p{Script=Tamil}/u,
-  Kannada: /\p{Script=Kannada}/u, Malayalam: /\p{Script=Malayalam}/u
-};
 export function canonicalSanskritTokens(text) {
   if (typeof text !== 'string' || !text.trim()) throw new Error('Canonical Sanskrit verse is required.');
   return text.normalize('NFC').replace(/[\s।॥,;:!?|·—–-]+/gu, ' ').trim().split(/\s+/u);
@@ -95,7 +90,7 @@ export function validateWordMeaningBatch(languageCode, expectedVerses, payload) 
     const items = result.words.map((item, index) => {
       if (!item || item.word !== tokens[index]) throw new Error(languageCode + ' ' + key + ': token ' + (index + 1) + ' must exactly match "' + tokens[index] + '".');
       if (!nonEmpty(item.transliteration, 100) || !nonEmpty(item.meaning, 240)) throw new Error(languageCode + ' ' + key + ': every token needs transliteration and a concise localized meaning.');
-      if (!SCRIPT_PATTERNS[language.script].test(item.meaning)) throw new Error(languageCode + ' ' + key + ': meaning for "' + item.word + '" is not written in ' + language.script + '.');
+      if (!scriptPatternFor(language.script).test(item.meaning)) throw new Error(languageCode + ' ' + key + ': meaning for "' + item.word + '" is not written in ' + language.script + '.');
       for (const field of ['grammaticalNotes', 'contextualNotes']) {
         if (item[field] != null && (typeof item[field] !== 'string' || item[field].length > 500)) throw new Error(languageCode + ' ' + key + ': ' + field + ' must be a string of at most 500 characters.');
       }

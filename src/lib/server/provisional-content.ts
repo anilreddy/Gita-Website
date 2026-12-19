@@ -1,9 +1,13 @@
 import draftBundle from "../../../data/translations/drafts.bundle.json";
+import {
+  CONTENT_AVAILABLE_LOCALES,
+  type ContentAvailableLocale,
+} from "$lib/types/locale";
 
 export interface ProvisionalVerseContent {
   chapter: number;
   verse: number;
-  language: "en" | "hi" | "te";
+  language: ContentAvailableLocale;
   text: string;
   sanskrit: string;
   transliteration: string;
@@ -39,7 +43,7 @@ interface DraftBundle {
 }
 
 const bundle = draftBundle as DraftBundle;
-const supportedDraftLanguages = new Set(["en", "hi", "te"]);
+const supportedDraftLanguages = new Set<string>(CONTENT_AVAILABLE_LOCALES);
 
 export function getProvisionalVerse(
   chapter: number,
@@ -62,7 +66,7 @@ export function getProvisionalVerse(
   return {
     chapter,
     verse,
-    language: language as "en" | "hi" | "te",
+    language: language as ContentAvailableLocale,
     text: record.text,
     sanskrit: record.sourceSanskrit,
     transliteration: record.sourceIast ?? "",
@@ -93,7 +97,7 @@ export function getProvisionalChapterVerses(
     .map((item) => ({
       chapter,
       verse: item.verse,
-      language: language as "en" | "hi" | "te",
+      language: language as ContentAvailableLocale,
       text: item.text,
       sanskrit: item.sourceSanskrit,
       transliteration: item.sourceIast ?? "",

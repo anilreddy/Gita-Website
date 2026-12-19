@@ -1,16 +1,11 @@
-export const SUPPORTED_TRANSLATION_LANGUAGES = [
-  { code: 'en', name: 'English', nativeName: 'English' },
-  { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी' },
-  { code: 'te', name: 'Telugu', nativeName: 'తెలుగు' },
-  { code: 'ta', name: 'Tamil', nativeName: 'தமிழ்' },
-  { code: 'kn', name: 'Kannada', nativeName: 'ಕನ್ನಡ' },
-  { code: 'ml', name: 'Malayalam', nativeName: 'മലയാളം' }
-];
+import { CANONICAL_VERSE_COUNTS } from './sanskrit-audit.mjs';
+import { QUALITY_LANGUAGES } from './content-quality/languages.mjs';
 
-export const CANONICAL_VERSE_COUNTS = [
-  47, 72, 43, 42, 29, 47, 30, 28, 34,
-  42, 55, 20, 34, 27, 20, 24, 28, 78
-];
+export const SUPPORTED_TRANSLATION_LANGUAGES = QUALITY_LANGUAGES.map(
+  ({ code, name, nativeName }) => ({ code, name, nativeName }),
+);
+
+export { CANONICAL_VERSE_COUNTS };
 
 export const EXPECTED_VERSE_COUNT = CANONICAL_VERSE_COUNTS.reduce(
   (total, count) => total + count,

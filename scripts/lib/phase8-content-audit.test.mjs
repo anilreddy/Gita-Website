@@ -2,10 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { CANONICAL_VERSE_COUNTS } from "./sanskrit-audit.mjs";
-import { auditPhase8Content } from "./phase8-content-audit.mjs";
+import {
+  auditPhase8Content,
+  PHASE8_EXPECTED_LOCALES,
+} from "./phase8-content-audit.mjs";
 
 const AS_OF = "2026-12-14T12:00:00.000Z";
-const LANGUAGES = ["en", "hi", "te"];
+const LANGUAGES = PHASE8_EXPECTED_LOCALES;
 const SCRIPT_TEXT = {
   en: {
     translation: "Synthetic translation fixture.",

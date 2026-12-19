@@ -10,7 +10,7 @@ The repository contains `data/translations/drafts.bundle.json` with 2,100 origin
 
 The Krishna's wisdom section also includes 24 original, AI-assisted English practical-reflection drafts across the existing eight themes. Each is labelled provisional, carries an editorial/review disclaimer, and has no asserted verse mapping. Hindi and Telugu wisdom drafts are not yet available; the site does not silently substitute English for those locales. These reflections are not scripture quotations, verified translations, or authoritative traditional commentary, and remain outside the published-content API.
 
-Publication remains blocked until the exact source and edition, applicable rights and attribution, explicit verse mappings, and independent verse-level review are recorded and approved. See [the source review](docs/scripture-source-review.md) and [the translation draft guide](docs/translation-draft-generation.md). Do not treat historical taxonomies, chapter summaries, or numbering maps as verified scripture.
+Publication remains blocked until the exact source and edition, applicable rights and attribution, explicit verse mappings, and independent verse-level review are recorded and approved. See [the source review](docs/scripture-source-review.md), [the translation draft guide](docs/translation-draft-generation.md), and the [multilingual content-quality verification guide](docs/content-quality-verification.md). The read-only verification CLI reports deterministic structure/source evidence and optional independent AI findings; it never approves or publishes content. Do not treat historical taxonomies, chapter summaries, or numbering maps as verified scripture.
 
 ## Features
 

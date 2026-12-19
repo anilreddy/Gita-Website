@@ -249,12 +249,21 @@ export async function recoverCanonicalSanskritBundle({ now = new Date() } = {}) 
   const chapterTitles = await getChapterTitles();
   const verses = [];
   const chapterRevisions = [];
+  const seenChapters = new Set();
   for (let index = 0; index < chapterTitles.length; index += 1) {
     if (index > 0) await pause(350);
-    const chapter = index + 1;
     const page = await getRevision(chapterTitles[index]);
+    const firstMarker = /॥\\s*([०-९]+)\\s*[-–.]\\s*[०-९]+\\s*॥/u.exec(page.content);
+    if (!firstMarker) {
+      throw new Error("Could not determine chapter number from source page: " + page.title);
+    }
+    const chapter = toNumber(firstMarker[1]);
+    if (chapter < 1 || chapter > CANONICAL_VERSE_COUNTS.length || seenChapters.has(chapter)) {
+      throw new Error("Wikisource chapter pages contain an invalid or duplicate chapter number: " + chapter);
+    }
+    seenChapters.add(chapter);
     const chapterVerses = parseWikisourceChapterWikitext(page.content, chapter);
-    const expected = CANONICAL_VERSE_COUNTS[index];
+    const expected = CANONICAL_VERSE_COUNTS[chapter - 1];
     if (chapterVerses.length !== expected) {
       throw new Error(
         "Chapter " + chapter + " expected " + expected +
@@ -270,9 +279,11 @@ export async function recoverCanonicalSanskritBundle({ now = new Date() } = {}) 
       timestamp: page.timestamp,
     });
   }
-  if (verses.length !== 700) {
-    throw new Error("Canonical source recovery expected exactly 700 verses.");
+  if (seenChapters.size !== CANONICAL_VERSE_COUNTS.length || verses.length !== 700) {
+    throw new Error("Canonical source recovery expected exactly 700 verses across chapters 1–18.");
   }
+  chapterRevisions.sort((a, b) => a.chapter - b.chapter);
+  verses.sort((a, b) => a.chapter - b.chapter || a.verse - b.verse);
   return {
     schemaVersion: 1,
     contentType: "canonical_sanskrit_source",

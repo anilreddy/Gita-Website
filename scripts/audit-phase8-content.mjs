@@ -2,7 +2,10 @@
 import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { basename, dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { auditPhase8Content } from "./lib/phase8-content-audit.mjs";
+import {
+  auditPhase8Content,
+  PHASE8_EXPECTED_LOCALES,
+} from "./lib/phase8-content-audit.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -127,20 +130,16 @@ let translations;
 let explanations;
 let dailyQuotes;
 let independentWitness;
-let enWordMeanings;
-let hiWordMeanings;
-let teWordMeanings;
+let wordMeanings;
 try {
-  [
-    revisionManifest,
-    sanskritBundle,
-    translations,
-    explanations,
-    dailyQuotes,
-    independentWitness,
-    enWordMeanings,
-    hiWordMeanings,
-    teWordMeanings,
+  const [
+    manifest,
+    source,
+    translationBundle,
+    explanationBundle,
+    dailyQuoteBundle,
+    witness,
+    ...wordMeaningBundles
   ] = await Promise.all([
     readJSON(resolve(dataRoot, "scripture/wikisource-revisions.json")),
     readJSON(sourcePath, { optional: true }),
@@ -150,10 +149,22 @@ try {
     readJSON(resolve(dataRoot, "scripture/independent-witness-template.json"), {
       optional: true,
     }),
-    readJSON(resolve(staticRoot, "word-meanings/en.json")),
-    readJSON(resolve(staticRoot, "word-meanings/hi.json")),
-    readJSON(resolve(staticRoot, "word-meanings/te.json")),
+    ...PHASE8_EXPECTED_LOCALES.map((language) =>
+      readJSON(resolve(staticRoot, `word-meanings/${language}.json`)),
+    ),
   ]);
+  revisionManifest = manifest;
+  sanskritBundle = source;
+  translations = translationBundle;
+  explanations = explanationBundle;
+  dailyQuotes = dailyQuoteBundle;
+  independentWitness = witness;
+  wordMeanings = Object.fromEntries(
+    PHASE8_EXPECTED_LOCALES.map((language, index) => [
+      language,
+      wordMeaningBundles[index],
+    ]),
+  );
 } catch (error) {
   process.stderr.write(
     `${error instanceof Error ? error.message : String(error)}\n`,
@@ -171,11 +182,7 @@ try {
       translations,
       explanations,
       dailyQuotes,
-      wordMeanings: {
-        en: enWordMeanings,
-        hi: hiWordMeanings,
-        te: teWordMeanings,
-      },
+      wordMeanings,
     },
     { asOf },
   );

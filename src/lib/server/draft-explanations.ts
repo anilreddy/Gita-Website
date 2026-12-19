@@ -1,8 +1,12 @@
 import draftBundle from "../../../data/explanations/drafts.bundle.json";
+import {
+  CONTENT_AVAILABLE_LOCALES,
+  type ContentAvailableLocale,
+} from "$lib/types/locale";
 export interface DraftSimpleExplanation {
   chapter: number;
   verse: number;
-  language: "en" | "hi" | "te";
+  language: ContentAvailableLocale;
   simpleExplanation: string;
   keyTeaching: string;
   practicalApplication: string;
@@ -48,7 +52,7 @@ export interface DraftExplanationSource {
 }
 
 const bundle = draftBundle as DraftExplanationBundle;
-const supportedLanguages = new Set(["en", "hi", "te"]);
+const supportedLanguages = new Set<string>(CONTENT_AVAILABLE_LOCALES);
 
 export function getDraftSimpleExplanation(
   chapter: number,
@@ -74,7 +78,7 @@ export function getDraftSimpleExplanation(
     record: {
       chapter: record.chapter,
       verse: record.verse,
-      language: language as "en" | "hi" | "te",
+      language: language as ContentAvailableLocale,
       simpleExplanation: record.simpleExplanation,
       keyTeaching: record.keyTeaching,
       practicalApplication: record.practicalApplication,

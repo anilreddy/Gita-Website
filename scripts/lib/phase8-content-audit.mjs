@@ -7,24 +7,22 @@ import { auditTranslationBundle } from "./translation-draft-audit.mjs";
 import { validateExplanationBatch } from "./verse-explanation-generator.mjs";
 import { compareWitnessBundles } from "./witness-compare.mjs";
 import { validateWordMeaningBatch } from "./word-meaning-draft-generator.mjs";
+import {
+  getKnownContentGaps,
+  getPhase8AuditLanguages,
+  getLanguage,
+  scriptPatternFor,
+} from "./content-quality/languages.mjs";
 
-export const PHASE8_EXPECTED_LOCALES = ["en", "hi", "te"];
-export const PHASE8_KNOWN_GAPS = [
-  {
-    collection: "wordMeanings",
-    language: "te",
-    chapter: 15,
-    verse: 13,
-    reason:
-      "Intentionally withheld; existing editorial guidance says not to invent a replacement gloss.",
-  },
-];
+export const PHASE8_EXPECTED_LOCALES = getPhase8AuditLanguages();
+export const PHASE8_KNOWN_GAPS = getKnownContentGaps();
 
-const LOCALE_SCRIPT = {
-  en: /\p{Script=Latin}/u,
-  hi: /\p{Script=Devanagari}/u,
-  te: /\p{Script=Telugu}/u,
-};
+const LOCALE_SCRIPT = Object.fromEntries(
+  PHASE8_EXPECTED_LOCALES.map((language) => [
+    language,
+    scriptPatternFor(getLanguage(language)),
+  ]),
+);
 const EXPECTED_REFERENCES = new Set(
   CANONICAL_VERSE_COUNTS.flatMap((count, chapterIndex) =>
     Array.from(

@@ -1,0 +1,145 @@
+name: Verify multilingual content quality
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run zero-provider deterministic checks or paid provider-backed reviews"
+        required: true
+        type: choice
+        default: deterministic
+        options:
+          - deterministic
+          - ai
+      languages:
+        description: "Locales to send to AI agents (default Phase 8 set: English, Telugu, Hindi)"
+        required: true
+        type: string
+        default: "en,te,hi"
+      limit:
+        description: "Maximum AI-reviewed records; 0 means all selected records (default: 25 to bound cost)"
+        required: true
+        type: string
+        default: "25"
+      provider_order:
+        description: "Ordered provider fallback list"
+        required: true
+        type: string
+        default: "gemini,nvidia,openai-compatible"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gita-content-quality-verification
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: Validate trusted execution mode
+    runs-on: ubuntu-latest
+    steps:
+      - name: Restrict provider-backed review to main
+        if: inputs.mode == 'ai' && github.ref != 'refs/heads/main'
+        run: |
+          echo '::error::Provider-backed content review may only run from the trusted main ref.'
+          exit 1
+      - name: Confirm selected verification mode
+        run: |
+          echo "Verification mode: ${{ inputs.mode }}"
+
+  verify:
+    name: Build reports without changing content
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies and run project tests
+        run: |
+          npm ci
+          npm test
+
+      - name: Run deterministic-only verification
+        if: inputs.mode == 'deterministic'
+        env:
+          LANGUAGES: ${{ inputs.languages }}
+          LIMIT: ${{ inputs.limit }}
+          PROVIDER_ORDER: ${{ inputs.provider_order }}
+          OUTPUT_DIR: ${{ runner.temp }}/gita-content-quality/reports
+          STATE_FILE: ${{ runner.temp }}/gita-content-quality/state.json
+          HISTORY_FILE: ${{ runner.temp }}/gita-content-quality/correction-history.jsonl
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/verify-content-quality.mjs \
+            --deterministic-only \
+            --languages "$LANGUAGES" \
+            --limit "$LIMIT" \
+            --provider-order "$PROVIDER_ORDER" \
+            --output-dir "$OUTPUT_DIR" \
+            --state-file "$STATE_FILE" \
+            --history-file "$HISTORY_FILE"
+
+      - name: Run provider-backed verification
+        if: inputs.mode == 'ai' && github.ref == 'refs/heads/main'
+        env:
+          LANGUAGES: ${{ inputs.languages }}
+          LIMIT: ${{ inputs.limit }}
+          PROVIDER_ORDER: ${{ inputs.provider_order }}
+          OUTPUT_DIR: ${{ runner.temp }}/gita-content-quality/reports
+          STATE_FILE: ${{ runner.temp }}/gita-content-quality/state.json
+          HISTORY_FILE: ${{ runner.temp }}/gita-content-quality/correction-history.jsonl
+          CONTENT_QUALITY_PROVIDER_ORDER: ${{ inputs.provider_order }}
+          CONTENT_QUALITY_GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CONTENT_QUALITY_GEMINI_MODEL: ${{ vars.CONTENT_QUALITY_GEMINI_MODEL || vars.GEMINI_MODEL || vars.GITA_TRANSLATION_MODEL }}
+          CONTENT_QUALITY_GEMINI_MODEL_EN: ${{ vars.CONTENT_QUALITY_GEMINI_MODEL_EN }}
+          CONTENT_QUALITY_GEMINI_MODEL_TE: ${{ vars.CONTENT_QUALITY_GEMINI_MODEL_TE }}
+          CONTENT_QUALITY_GEMINI_MODEL_HI: ${{ vars.CONTENT_QUALITY_GEMINI_MODEL_HI }}
+          CONTENT_QUALITY_GEMINI_MODEL_KN: ${{ vars.CONTENT_QUALITY_GEMINI_MODEL_KN }}
+          CONTENT_QUALITY_GEMINI_MODEL_TA: ${{ vars.CONTENT_QUALITY_GEMINI_MODEL_TA }}
+          CONTENT_QUALITY_GEMINI_MODEL_ML: ${{ vars.CONTENT_QUALITY_GEMINI_MODEL_ML }}
+          CONTENT_QUALITY_NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY || secrets.NVIDIA_NIM_API_KEY }}
+          CONTENT_QUALITY_NVIDIA_MODEL: ${{ vars.CONTENT_QUALITY_NVIDIA_MODEL || vars.NVIDIA_MODEL }}
+          CONTENT_QUALITY_NVIDIA_MODEL_EN: ${{ vars.CONTENT_QUALITY_NVIDIA_MODEL_EN }}
+          CONTENT_QUALITY_NVIDIA_MODEL_TE: ${{ vars.CONTENT_QUALITY_NVIDIA_MODEL_TE }}
+          CONTENT_QUALITY_NVIDIA_MODEL_HI: ${{ vars.CONTENT_QUALITY_NVIDIA_MODEL_HI }}
+          CONTENT_QUALITY_NVIDIA_MODEL_KN: ${{ vars.CONTENT_QUALITY_NVIDIA_MODEL_KN }}
+          CONTENT_QUALITY_NVIDIA_MODEL_TA: ${{ vars.CONTENT_QUALITY_NVIDIA_MODEL_TA }}
+          CONTENT_QUALITY_NVIDIA_MODEL_ML: ${{ vars.CONTENT_QUALITY_NVIDIA_MODEL_ML }}
+          CONTENT_QUALITY_OPENAI_API_KEY: ${{ secrets.CONTENT_QUALITY_OPENAI_API_KEY }}
+          CONTENT_QUALITY_OPENAI_MODEL: ${{ vars.CONTENT_QUALITY_OPENAI_MODEL || vars.OPENAI_MODEL }}
+          CONTENT_QUALITY_OPENAI_MODEL_EN: ${{ vars.CONTENT_QUALITY_OPENAI_MODEL_EN }}
+          CONTENT_QUALITY_OPENAI_MODEL_TE: ${{ vars.CONTENT_QUALITY_OPENAI_MODEL_TE }}
+          CONTENT_QUALITY_OPENAI_MODEL_HI: ${{ vars.CONTENT_QUALITY_OPENAI_MODEL_HI }}
+          CONTENT_QUALITY_OPENAI_MODEL_KN: ${{ vars.CONTENT_QUALITY_OPENAI_MODEL_KN }}
+          CONTENT_QUALITY_OPENAI_MODEL_TA: ${{ vars.CONTENT_QUALITY_OPENAI_MODEL_TA }}
+          CONTENT_QUALITY_OPENAI_MODEL_ML: ${{ vars.CONTENT_QUALITY_OPENAI_MODEL_ML }}
+          CONTENT_QUALITY_OPENAI_BASE_URL: ${{ vars.CONTENT_QUALITY_OPENAI_BASE_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/verify-content-quality.mjs \
+            --languages "$LANGUAGES" \
+            --limit "$LIMIT" \
+            --provider-order "$PROVIDER_ORDER" \
+            --output-dir "$OUTPUT_DIR" \
+            --state-file "$STATE_FILE" \
+            --history-file "$HISTORY_FILE"
+
+      - name: Upload reports and resumable state
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gita-content-quality-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/gita-content-quality/
+          if-no-files-found: warn
+          retention-days: 14

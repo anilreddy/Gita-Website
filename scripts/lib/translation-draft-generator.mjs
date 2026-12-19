@@ -1,24 +1,14 @@
-export const TRANSLATION_LANGUAGES = [
-  { code: 'en', name: 'English', nativeName: 'English', script: 'Latin' },
-  { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी', script: 'Devanagari' },
-  { code: 'te', name: 'Telugu', nativeName: 'తెలుగు', script: 'Telugu' },
-  { code: 'ta', name: 'Tamil', nativeName: 'தமிழ்', script: 'Tamil' },
-  { code: 'kn', name: 'Kannada', nativeName: 'ಕನ್ನಡ', script: 'Kannada' },
-  { code: 'ml', name: 'Malayalam', nativeName: 'മലയാളം', script: 'Malayalam' }
-];
+import {
+  LANGUAGE_BY_CODE,
+  QUALITY_LANGUAGES,
+  scriptPatternFor,
+} from './content-quality/languages.mjs';
+
+export const TRANSLATION_LANGUAGES = QUALITY_LANGUAGES.map(
+  ({ code, name, nativeName, script }) => ({ code, name, nativeName, script }),
+);
 
 export const TRANSLATION_PROMPT_VERSION = 'gita-original-draft-v1';
-
-const LANGUAGE_BY_CODE = new Map(TRANSLATION_LANGUAGES.map((language) => [language.code, language]));
-
-const SCRIPT_PATTERNS = {
-  Latin: /\p{Script=Latin}/u,
-  Devanagari: /\p{Script=Devanagari}/u,
-  Telugu: /\p{Script=Telugu}/u,
-  Tamil: /\p{Script=Tamil}/u,
-  Kannada: /\p{Script=Kannada}/u,
-  Malayalam: /\p{Script=Malayalam}/u
-};
 
 export function buildTranslationMessages(languageCode, verses) {
   const language = LANGUAGE_BY_CODE.get(languageCode);
@@ -80,7 +70,7 @@ export function validateTranslationBatch(languageCode, expectedVerses, payload) 
     if (text.length < 8 || text.length > 1800) {
       throw new Error(languageCode + ' ' + key + ': translation text length is invalid.');
     }
-    if (!SCRIPT_PATTERNS[language.script].test(text)) {
+    if (!scriptPatternFor(language.script).test(text)) {
       throw new Error(languageCode + ' ' + key + ': text does not contain expected ' + language.script + ' script.');
     }
     if (text === String(expected.get(key).devanagari ?? '').normalize('NFC').trim()) {

@@ -26,7 +26,7 @@ Run **Phase 9.1 canonical Sanskrit recovery and multilingual audit** manually.
 
 - `source-only`: recover the source and run deterministic validation without AI calls.
 - `pilot`: recover the source, then evaluate references 1.1, 2.47 and 18.66 across selected verification locales.
-- `full-ai`: recover the source and run the complete AI audit for verse records.
+- `full-ai`: recover the source and run the complete AI audit for all selected draft content records.
 
 AI modes require at least one configured provider secret. Model names are read from repository variables. API keys remain in Actions secrets and are never written to reports or committed files.
 

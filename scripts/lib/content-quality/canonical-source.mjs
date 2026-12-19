@@ -206,6 +206,7 @@ async function getRevision(title) {
     action: "query",
     prop: "revisions",
     titles: title,
+    redirects: 1,
     rvprop: "ids|timestamp|content",
     rvslots: "main",
     format: "json",

@@ -156,7 +156,8 @@ async function requestJson(parameters) {
     url.searchParams.set(key, String(value));
   }
   let lastError;
-  for (let attempt = 0; attempt < 4; attempt += 1) {
+  const maxAttempts = 5;
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     try {
       const response = await fetch(url, {
         headers: {
@@ -166,38 +167,67 @@ async function requestJson(parameters) {
         signal: AbortSignal.timeout(30_000),
       });
       if (new URL(response.url).hostname !== "sa.wikisource.org") {
-        throw new Error("Wikisource API redirected outside its trusted host.");
+        const error = new Error("Wikisource API redirected outside its trusted host.");
+        error.retryable = false;
+        throw error;
       }
       if (!response.ok) {
-        const retryable = response.status === 429 || response.status >= 500;
-        if (!retryable) {
-          throw new Error("Wikisource API returned HTTP " + response.status + ".");
-        }
-        const retryAfter = Number(response.headers.get("retry-after"));
-        await pause(
-          Number.isFinite(retryAfter) && retryAfter > 0
-            ? Math.min(retryAfter * 1000, 15_000)
-            : 500 * (2 ** attempt),
+        const error = new Error(
+          "Wikisource API returned HTTP " + response.status +
+            (response.statusText ? " " + response.statusText : "") + ".",
         );
+        const retryable = response.status === 429 || response.status >= 500;
+        error.retryable = retryable;
+        lastError = error;
+        if (!retryable) throw error;
+
+        const retryAfter = response.headers.get("retry-after");
+        const retryAfterSeconds = Number(retryAfter);
+        const retryAfterDate = retryAfter ? Date.parse(retryAfter) : NaN;
+        const retryAfterMs =
+          Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+            ? retryAfterSeconds * 1000
+            : Number.isFinite(retryAfterDate)
+              ? Math.max(0, retryAfterDate - Date.now())
+              : 0;
+        const backoffMs = Math.min(1000 * (2 ** attempt), 10_000);
+        await pause(Math.min(retryAfterMs || backoffMs, 60_000));
         continue;
       }
       const text = await response.text();
       if (text.length > 8_000_000) {
-        throw new Error("Wikisource API response exceeded the 8 MB safety limit.");
+        const error = new Error("Wikisource API response exceeded the 8 MB safety limit.");
+        error.retryable = false;
+        throw error;
       }
       const decoded = JSON.parse(text);
       if (decoded?.error) {
-        throw new Error("Wikisource API error: " + String(decoded.error.code ?? "unknown"));
+        const error = new Error(
+          "Wikisource API error: " + String(decoded.error.code ?? "unknown"),
+        );
+        error.retryable = false;
+        throw error;
       }
       return decoded;
     } catch (error) {
       lastError = error;
-      if (attempt < 3) await pause(500 * (2 ** attempt));
+      if (error?.retryable === false) {
+        throw new Error(
+          "Unable to retrieve the pinned Wikisource source: " +
+            (error instanceof Error ? error.message : String(error)),
+          { cause: error },
+        );
+      }
+      if (attempt < maxAttempts - 1) {
+        await pause(Math.min(500 * (2 ** attempt), 8_000));
+      }
     }
   }
   throw new Error(
-    "Unable to retrieve the pinned Wikisource source: " +
-      (lastError instanceof Error ? lastError.message : String(lastError)),
+    "Unable to retrieve the pinned Wikisource source after " + maxAttempts +
+      " attempts: " +
+      (lastError instanceof Error ? lastError.message : "unknown network or HTTP error"),
+    { cause: lastError },
   );
 }
 
@@ -257,7 +287,7 @@ export async function recoverCanonicalSanskritBundle({ now = new Date() } = {}) 
   const chapterRevisions = [];
   const seenChapters = new Set();
   for (let index = 0; index < chapterTitles.length; index += 1) {
-    if (index > 0) await pause(350);
+    if (index > 0) await pause(1_000);
     const page = await getRevision(chapterTitles[index]);
     const firstMarker = /॥\s*([०-९]+)\s*[-–.]\s*[०-९]+\s*॥/u.exec(page.content);
     if (!firstMarker) {

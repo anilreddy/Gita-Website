@@ -164,7 +164,6 @@ jobs:
           node scripts/verify-content-quality.mjs \
             --source "$SOURCE_FILE" \
             --languages "${{ inputs.languages }}" \
-            --kind verse \
             --limit 0 \
             --batch-size 20 \
             --concurrency 2 \

@@ -12,6 +12,7 @@ test("extracts verse text and ignores commentary references", () => {
     "मामकाः पाण्डवाश्चैव किमकुर्वत सञ्जय ॥१-१॥",
     "व्याख्याः",
     "।।1.1।।धर्मक्षेत्र इति विस्तृतम्।",
+    "",
     "दृष्ट्वा तु पाण्डवानीकं व्यूढं दुर्योधनस्तदा । ॥१-२॥",
   ].join("\n");
   const records = parseWikisourceChapterWikitext(input, 1);
@@ -22,6 +23,7 @@ test("extracts verse text and ignores commentary references", () => {
   assert.match(records[0].devanagari, /मामकाः/u);
   assert.doesNotMatch(records[0].devanagari, /^धृतराष्ट्र/u);
   assert.match(records[0].roman, /dharmakṣetre/u);
+  assert.doesNotMatch(records[1].devanagari, /धर्मक्षेत्र इति/u);
 });
 
 test("ignores verse markers belonging to another chapter", () => {

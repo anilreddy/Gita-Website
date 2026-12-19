@@ -253,7 +253,7 @@ export async function recoverCanonicalSanskritBundle({ now = new Date() } = {}) 
   for (let index = 0; index < chapterTitles.length; index += 1) {
     if (index > 0) await pause(350);
     const page = await getRevision(chapterTitles[index]);
-    const firstMarker = /॥\\s*([०-९]+)\\s*[-–.]\\s*[०-९]+\\s*॥/u.exec(page.content);
+    const firstMarker = /॥\s*([०-९]+)\s*[-–.]\s*[०-९]+\s*॥/u.exec(page.content);
     if (!firstMarker) {
       throw new Error("Could not determine chapter number from source page: " + page.title);
     }

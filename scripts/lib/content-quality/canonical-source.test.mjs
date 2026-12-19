@@ -19,6 +19,8 @@ test("extracts verse text and ignores commentary references", () => {
   assert.equal(records[0].chapter, 1);
   assert.equal(records[0].verse, 1);
   assert.match(records[0].devanagari, /धर्मक्षेत्रे/u);
+  assert.match(records[0].devanagari, /मामकाः/u);
+  assert.doesNotMatch(records[0].devanagari, /^धृतराष्ट्र/u);
   assert.match(records[0].roman, /dharmakṣetre/u);
 });
 

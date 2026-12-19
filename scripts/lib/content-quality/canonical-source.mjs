@@ -119,7 +119,12 @@ export function parseWikisourceChapterWikitext(wikitext, expectedChapter) {
       continue;
     }
     const sourceLines = [
-      ...pendingLines.filter((candidate) => /[।॥]\s*$/u.test(candidate.trim())),
+      ...pendingLines.filter(
+        (candidate) =>
+          /[।॥]\s*$/u.test(candidate.trim()) &&
+          !candidate.includes("।।") &&
+          !candidate.includes("व्याख्या"),
+      ),
       line.slice(0, marker.index),
     ];
     pendingLines = [];

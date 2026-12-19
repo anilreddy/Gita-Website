@@ -15,6 +15,7 @@ The missing operational surface is the source/edition and Sanskrit verification 
 ## Phase 8.2 — Canonical 700-reference index
 
 **Reference index implemented on 2026-12-14:**
+
 - Added `src/lib/data/scripture-references.ts` as the reader's explicit source for the traditional 700 chapter/verse coordinates.
 - The index is generated from the existing 18 chapter counts and records the pinned root revision (407843) plus the corresponding pinned chapter revision for each reference.
 - Chapter pages now render their verse-reference cards from this index rather than generating unlabelled numbers locally.
@@ -26,13 +27,21 @@ The missing operational surface is the source/edition and Sanskrit verification 
 ## Implementation status — 2026-12-14
 
 **Phase 8.1 backend registry slice committed to `main`:**
+
 - Authenticated editorial routes now list and register scripture sources and editions, and record separate rights and edition review decisions.
 - New source and edition registrations are always pending; edition registration requires an already rights-approved source.
 - Rights and edition review require the scriptural-reviewer role (or administrator through the existing role model), a different actor from the registrant, and non-empty rationale/evidence. Edition decisions also require a method.
 - The implementation uses the existing immutable provenance tables and database audit triggers; provenance metadata is not edited in place.
 - Added store validation tests for HTTPS provenance URLs, pinned source revision, and IAST metadata.
 
-**Not yet implemented:** Phase 8.2 concordance/verse verification, Phase 8.3 localized editorial dashboard, Phase 8.4 reports and full authorization/integration/Playwright validation. No source rights or edition decisions have been made by this code change, and no scripture has been imported or published.
+**Read-only content audit utility (incremental Phase 8.4 work):**
+
+- `npm run audit:phase8` (or `node scripts/audit-phase8-content.mjs`) reports the canonical 700-reference profile, pinned chapter revision anchors, draft coverage and safeguards, source snapshots, word-token alignment, daily-quote references, source-hash consistency, and the intentionally missing Telugu word-meaning record at 15.13.
+- A report can be saved outside `data/` and `static/data/` with `--json-out artifacts/phase8-content-audit.json`; content input trees are protected from report overwrites. `--as-of` provides a deterministic clock for timestamp diagnostics.
+- A missing Sanskrit source bundle is reported as `blocked_source_bundle_missing` (exit 2). The currently absent `data/scripture/wikisource-700.bundle.json` therefore prevents any claim that the 700 Sanskrit texts, their IAST, or verse-level source mapping were audited.
+- Structural checks do not provide semantic translation review, source-rights approval, independent-witness verification, reviewer evidence, or publication readiness. Draft records remain draft-only.
+
+**Still not implemented:** the persisted 700-row source-to-canonical concordance and verse-verification workflow, Phase 8.3 localized editorial dashboard, and the remaining Phase 8.4 API authorization/integration/Playwright validation and deployment checks. No source rights or edition decisions have been made by this code change, and no scripture has been imported or published.
 
 ## Phase 8.1 — Source and edition registry
 
@@ -47,6 +56,7 @@ The missing operational surface is the source/edition and Sanskrit verification 
 ### API design
 
 Add authenticated endpoints under /api/v1/editorial:
+
 - GET /scripture/sources
 - POST /scripture/sources
 - POST /scripture/sources/{id}/rights-review
@@ -68,6 +78,7 @@ Use the existing editorial bearer-key authentication, identity, role model, requ
 ## Phase 8.3 — Editorial operations dashboard
 
 Add a localized /[locale]/editorial/scripture workspace using the existing encrypted editorial session. It should provide:
+
 - Source and edition registry with status filters.
 - Rights and edition review queues with evidence visible before a decision.
 - Concordance coverage and Chapter 13 exception status.

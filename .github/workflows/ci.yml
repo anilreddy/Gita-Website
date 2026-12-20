@@ -28,7 +28,17 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Validate Cloudflare Worker deployment bundle
-        run: ./node_modules/.bin/wrangler deploy --dry-run
+        shell: bash
+        run: |
+          set +e
+          ./node_modules/.bin/wrangler deploy --dry-run > "$RUNNER_TEMP/wrangler-dry-run.log" 2>&1
+          status=$?
+          cat "$RUNNER_TEMP/wrangler-dry-run.log"
+          if (( status != 0 )); then
+            details="$(tail -c 2000 "$RUNNER_TEMP/wrangler-dry-run.log" | tr '\r\n' ' ' | sed 's/%/%25/g')"
+            echo "::error file=.github/workflows/ci.yml,title=Wrangler dry-run diagnostic::$details"
+          fi
+          exit "$status"
 
   e2e:
     name: Browser end-to-end

@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [sveltekit({
       preprocess: vitePreprocess(),
-      adapter: adapter({ config: 'wrangler.jsonc' }),
+      adapter: adapter(),
       csp: {
         mode: 'auto',
         directives: {

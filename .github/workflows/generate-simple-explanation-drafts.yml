@@ -67,7 +67,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
 
       - name: Verify protected model configuration
         shell: bash
@@ -99,7 +99,7 @@ jobs:
 
       - name: Restore previous partial explanation bundle
         if: inputs.resume_from_run_id != ''
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: gita-simple-explanation-draft-review
           run-id: ${{ inputs.resume_from_run_id }}

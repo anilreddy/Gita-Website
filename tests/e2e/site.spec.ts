@@ -1043,3 +1043,66 @@ test('homepage passes axe WCAG 2.2 AA automated checks', async ({ page }) => {
     JSON.stringify(results.violations, null, 2),
   ).toEqual([]);
 });
+
+test('verse page passes axe WCAG 2.2 AA automated checks', async ({ page }) => {
+  await page.goto('/en/gita/chapter-2/verse-47');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(
+    results.violations,
+    JSON.stringify(results.violations, null, 2),
+  ).toEqual([]);
+});
+
+test('chapter page passes axe WCAG 2.2 AA automated checks', async ({ page }) => {
+  await page.goto('/en/gita/chapter-2');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(
+    results.violations,
+    JSON.stringify(results.violations, null, 2),
+  ).toEqual([]);
+});
+
+test('sitemap lists every verse URL for every locale with a lastmod', async ({
+  request,
+}) => {
+  const response = await request.get('/sitemap.xml');
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toContain('application/xml');
+  const body = await response.text();
+  const verseUrls = body.match(/\/gita\/chapter-\d+\/verse-\d+/g) ?? [];
+  // 700 canonical references x 6 supported locales.
+  expect(verseUrls).toHaveLength(4200);
+  expect(new Set(verseUrls).size).toBe(4200);
+  for (const locale of ['en', 'te', 'hi', 'kn', 'ta', 'ml']) {
+    expect(body).toContain(`/${locale}/gita/chapter-2/verse-47`);
+    expect(body).toContain(`/${locale}/gita/chapter-18/verse-78`);
+  }
+  const lastmods = body.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g) ?? [];
+  expect(lastmods).toHaveLength(4200);
+  // No verse beyond its chapter's count (chapter 2 has 72 verses).
+  expect(body).not.toContain('/gita/chapter-2/verse-73');
+  // Existing chapter entries are kept.
+  expect(body).toContain('/en/gita/chapter-2</loc>');
+  expect(body).toContain('/te/wisdom/category/emotions-and-resilience</loc>');
+});
+
+test('editorial desks fail closed without a configured session', async ({
+  page,
+}) => {
+  // No EDITORIAL_SESSION_SECRET is set in the Playwright environment, so
+  // both desks must refuse access instead of showing a queue or a form
+  // that accepts a key. The authenticated journey itself needs a live
+  // backend and seeded editorial accounts; see editorial-journey.spec.ts.
+  for (const desk of ['/en/editorial/translations', '/en/editorial/community-suggestions']) {
+    await page.goto(desk);
+    await expect(
+      page.getByRole('heading', { name: 'Editorial access is not configured' }),
+    ).toBeVisible();
+  }
+});

@@ -5,11 +5,20 @@ import { dirname, resolve } from 'node:path';
 import test from 'node:test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+// Word meanings live in one server-only canonical bundle since the
+// draft-bundle leak fix; the per-locale static files were deleted.
+const canonicalBundle = JSON.parse(
+  readFileSync(resolve(root, 'data/word-meanings/drafts.bundle.json'), 'utf8'),
+);
+const bundleFor = (locale) => ({
+  ...canonicalBundle,
+  records: canonicalBundle.records.filter((record) => record.language === locale),
+});
 const expectedCounts = { en: 700, hi: 700, te: 699 };
 
 for (const [locale, expectedCount] of Object.entries(expectedCounts)) {
   test(`${locale} word-meaning draft bundle is complete and review-gated`, () => {
-    const bundle = JSON.parse(readFileSync(resolve(root, `static/data/word-meanings/${locale}.json`), 'utf8'));
+    const bundle = bundleFor(locale);
     assert.equal(bundle.contentType, 'word_meanings');
     assert.equal(bundle.records.length, expectedCount);
     assert.equal(bundle.source.rightsReviewStatus, 'pending');
@@ -36,6 +45,6 @@ for (const [locale, expectedCount] of Object.entries(expectedCounts)) {
 }
 
 test('Telugu 15.13 remains explicitly unavailable rather than inventing a gloss', () => {
-  const bundle = JSON.parse(readFileSync(resolve(root, 'static/data/word-meanings/te.json'), 'utf8'));
+  const bundle = bundleFor('te');
   assert.equal(bundle.records.some((record) => record.chapter === 15 && record.verse === 13), false);
 });

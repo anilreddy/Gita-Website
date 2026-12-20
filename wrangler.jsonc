@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "gita-website",
-  "main": ".svelte-kit/cloudflare/worker/index.js",
+  "main": ".cloudflare/output/v1/workers/default/bundle/index.js",
   "compatibility_date": "2026-12-14",
   "compatibility_flags": [
     "nodejs_compat"
@@ -10,7 +10,7 @@
     "enabled": true
   },
   "assets": {
-    "directory": ".svelte-kit/cloudflare/client",
+    "directory": ".cloudflare/output/v1/workers/default/assets",
     "binding": "ASSETS"
   },
   "previews": {}

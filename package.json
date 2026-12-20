@@ -34,10 +34,10 @@
     "@fontsource/noto-sans-tamil": "^5.3.1",
     "@fontsource/noto-sans-telugu": "^5.3.1",
     "@fontsource/noto-serif-devanagari": "^5.3.1",
-    "@lucide/svelte": "^1.91.0",
+    "@lucide/svelte": "^1.94.0",
     "@sveltejs/kit": "^3.5.3",
     "idb": "^8.0.4",
-    "svelte": "^5.61.0"
+    "svelte": "^5.61.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

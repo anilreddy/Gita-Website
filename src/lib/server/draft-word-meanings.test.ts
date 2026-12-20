@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  countDraftWordMeaningRecords,
   getDraftWordMeanings,
   isProvisionalDraftWordMeaningRecord,
 } from "./draft-word-meanings";
@@ -12,6 +13,13 @@ const draftRecord = {
 } as const;
 
 describe("draft word meanings (server-side provisional gate)", () => {
+  it("loads every record from the split bundle: 2,099, en 700 / hi 700 / te 699", () => {
+    expect(countDraftWordMeaningRecords()).toEqual({
+      total: 2099,
+      byLanguage: { en: 700, hi: 700, te: 699 },
+    });
+  });
+
   it.each(["en", "hi", "te"])(
     "serves only the matching verse as a labelled provisional draft in %s",
     (language) => {

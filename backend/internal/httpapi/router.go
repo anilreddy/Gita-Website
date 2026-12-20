@@ -3,7 +3,9 @@ package httpapi
 import (
 	"log/slog"
 	"net/http"
+	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	gitaassistant "github.com/anilreddy/Gita-Website/backend/internal/assistant"
@@ -67,6 +69,9 @@ func NewRouterWithAssistant(repo content.Repository, logger *slog.Logger, allowe
 	r.Get("/api/v1/health", h.health)
 	r.Get("/api/v1/ready", h.ready)
 	r.Route("/api/v1", func(api chi.Router) {
+		// Per-IP limit for public reads (including /search). Health/readiness
+		// above are outside this group and stay unthrottled for probes.
+		api.Use(publicReadRateLimit(newPublicReadRateLimiter(publicReadMaxPerMinute, publicReadWindow)))
 		api.Get("/languages", h.languages)
 		api.Get("/chapters", h.listChapters)
 		api.Get("/chapters/{number}", h.getChapter)
@@ -90,6 +95,99 @@ func NewRouterWithAssistant(repo content.Repository, logger *slog.Logger, allowe
 		api.Get("/admin/scripture/integrity", h.adminScriptureIntegrity)
 	})
 	return r
+}
+
+// Public read rate limit: at most publicReadMaxPerMinute GET requests per
+// minute from one client IP across the public /api/v1 read routes (including
+// /search). The limit is intentionally generous for normal browsing — a human
+// session issues far fewer reads — and exists to blunt scraping floods. It is
+// deliberately separate from the assistant and community limits, which are
+// stricter, Postgres-backed, and unchanged by this middleware.
+//
+// The client IP comes from clientAddress, which reads r.RemoteAddr after
+// chi's RealIP middleware. Behind Cloudflare/Fly the edge must strip and
+// replace client-supplied forwarding headers (see SECURITY_AND_RBAC.md);
+// otherwise a spoofed X-Forwarded-For can both evade this limit and get
+// another client blocked. This limiter is in-memory and per-process: each API
+// replica keeps its own counters, so the effective limit scales with the
+// replica count.
+const (
+	publicReadMaxPerMinute = 600
+	publicReadWindow       = time.Minute
+)
+
+type publicReadBucket struct {
+	windowStart time.Time
+	count       int
+}
+
+type publicReadRateLimiter struct {
+	mu      sync.Mutex
+	limit   int
+	window  time.Duration
+	buckets map[string]*publicReadBucket
+}
+
+func newPublicReadRateLimiter(limit int, window time.Duration) *publicReadRateLimiter {
+	return &publicReadRateLimiter{limit: limit, window: window, buckets: make(map[string]*publicReadBucket)}
+}
+
+// allow reports whether the client may make one more public read, and how
+// long to wait when it may not.
+func (l *publicReadRateLimiter) allow(ip string, now time.Time) (bool, time.Duration) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	bucket, ok := l.buckets[ip]
+	if !ok || now.Sub(bucket.windowStart) >= l.window {
+		l.buckets[ip] = &publicReadBucket{windowStart: now, count: 1}
+		l.pruneLocked(now)
+		return true, 0
+	}
+	if bucket.count >= l.limit {
+		return false, time.Until(bucket.windowStart.Add(l.window))
+	}
+	bucket.count++
+	return true, 0
+}
+
+// pruneLocked drops buckets whose window has expired. It runs when a new
+// bucket is created, and only once the map is large, so the map stays bounded
+// without a background goroutine.
+func (l *publicReadRateLimiter) pruneLocked(now time.Time) {
+	if len(l.buckets) < 4096 {
+		return
+	}
+	for ip, bucket := range l.buckets {
+		if now.Sub(bucket.windowStart) >= l.window {
+			delete(l.buckets, ip)
+		}
+	}
+}
+
+// publicReadRateLimit limits GET requests under /api/v1 per client IP.
+// Non-GET requests (assistant chat, community writes, admin POSTs) pass
+// through untouched, so the assistant and community limits keep working
+// exactly as before.
+func publicReadRateLimit(limiter *publicReadRateLimiter) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != http.MethodGet {
+				next.ServeHTTP(w, r)
+				return
+			}
+			allowed, retryAfter := limiter.allow(clientAddress(r), time.Now())
+			if !allowed {
+				seconds := int(retryAfter.Seconds()) + 1
+				if seconds < 1 {
+					seconds = 1
+				}
+				w.Header().Set("Retry-After", strconv.Itoa(seconds))
+				writeError(w, r, http.StatusTooManyRequests, "rate_limit_exceeded", "Too many requests. Try again shortly.")
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
 }
 
 func requestBounds(next http.Handler) http.Handler {

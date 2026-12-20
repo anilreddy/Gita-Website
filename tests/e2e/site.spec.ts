@@ -234,42 +234,20 @@ test('language switching retains the chapter and verse reference without an Engl
   await expect(page.getByRole('heading', { level: 1 })).toContainText('2');
 });
 
-test('draft word meanings render one section heading', async ({ page }) => {
+test('incomplete draft word-meaning bundles remain withheld', async ({ page }) => {
   await page.goto('/en/gita/chapter-2/verse-47');
   await expect(
     page.getByRole('heading', { name: 'Word-by-word meaning', level: 2 }),
   ).toHaveCount(1);
-  const wordMeaningSection = page.locator('section').filter({
-    has: page.getByRole('heading', { name: 'Word-by-word meaning', level: 2 }),
-  });
-  await expect(
-    wordMeaningSection.locator('.review-badge'),
-  ).toContainText('AI-assisted draft · Pending review');
-
-  for (const width of [320, 390, 768, 1280]) {
-    await page.setViewportSize({ width, height: 900 });
-    const badgeStyles = await wordMeaningSection.locator('.review-badge').evaluate((badge) => {
-      const styles = getComputedStyle(badge);
-      const bounds = badge.getBoundingClientRect();
-      return {
-        letterSpacing: styles.letterSpacing,
-        lineHeight: Number.parseFloat(styles.lineHeight),
-        height: bounds.height,
-        right: bounds.right,
-      };
-    });
-    expect(badgeStyles.letterSpacing, `Badge spacing at ${width}px`).toBe(
-      'normal',
-    );
-    expect(
-      badgeStyles.height,
-      `Badge text should remain on one line at ${width}px`,
-    ).toBeLessThanOrEqual(badgeStyles.lineHeight + 16);
-    expect(
-      badgeStyles.right,
-      `Badge should fit at ${width}px`,
-    ).toBeLessThanOrEqual(width);
-  }
+  const wordMeaningSection = page.locator('.draft-word-section');
+  await expect(wordMeaningSection.locator('.status')).toContainText(
+    'Word-by-word meanings are not yet available for this verse.',
+  );
+  // The checked-in chunks currently contain only a partial snapshot. The
+  // server gate must not label or expose those partial records as a complete
+  // AI-assisted draft corpus.
+  await expect(wordMeaningSection.locator('.review-badge')).toHaveCount(0);
+  await expect(wordMeaningSection.locator('.word-list')).toHaveCount(0);
 });
 
 test('simple explanation renders exactly one heading', async ({ page }) => {
@@ -1075,7 +1053,7 @@ test('sitemap lists every verse URL for every locale with a lastmod', async ({
   expect(response.status()).toBe(200);
   expect(response.headers()['content-type']).toContain('application/xml');
   const body = await response.text();
-  const verseUrls = body.match(/\/gita\/chapter-\d+\/verse-\d+/g) ?? [];
+  const verseUrls = body.match(/\/(?:en|te|hi|kn|ta|ml)\/gita\/chapter-\d+\/verse-\d+/g) ?? [];
   // 700 canonical references x 6 supported locales.
   expect(verseUrls).toHaveLength(4200);
   expect(new Set(verseUrls).size).toBe(4200);

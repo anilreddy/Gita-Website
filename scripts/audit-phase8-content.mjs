@@ -6,6 +6,7 @@ import {
   auditPhase8Content,
   PHASE8_EXPECTED_LOCALES,
 } from "./lib/phase8-content-audit.mjs";
+import { loadWordMeaningsBundle } from "./lib/word-meanings-bundle.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -150,14 +151,17 @@ try {
     readJSON(resolve(dataRoot, "scripture/independent-witness-template.json"), {
       optional: true,
     }),
-    // Word meanings live in one server-only canonical bundle since the
-    // draft-bundle leak fix; the old per-locale static files under
-    // static/data/word-meanings/ were deleted. Split it per locale here so
+    // Word meanings live in the split server-only bundle since the
+    // draft-bundle leak fix (data/word-meanings/source.json +
+    // chunks/chunk-NNN.json); the old per-locale static files under
+    // static/data/word-meanings/ were deleted, and the single 7 MB
+    // drafts.bundle.json is not checked in. Split it per locale here so
     // the audit still receives the per-locale bundle objects it expects.
-    readJSON(
+    // --word-meanings-bundle still accepts a single generated bundle file.
+    loadWordMeaningsBundle(
       args.includes("--word-meanings-bundle")
         ? resolve(root, option("--word-meanings-bundle", ""))
-        : resolve(dataRoot, "word-meanings/drafts.bundle.json"),
+        : resolve(dataRoot, "word-meanings"),
     ),
   ]);
   revisionManifest = manifest;

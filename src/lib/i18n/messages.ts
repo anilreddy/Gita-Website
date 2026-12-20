@@ -51,6 +51,9 @@ const english = {
   "ui.offlineNote":
     "Only the app shell and content you have opened may be available offline. Downloadable scripture is not published yet.",
   "ui.sourceMethodology": "Editorial and source methodology",
+  "ui.pauseGallery": "Pause artwork rotation",
+  "ui.playGallery": "Resume artwork rotation",
+  "home.artGallery": "Mahabharata story artwork",
   "home.kicker": "A quieter way to meet the Gita",
   "home.title": "Discover the wisdom that transcends time.",
   "home.subtitle":
@@ -239,6 +242,9 @@ const dictionaries: Record<Locale, Dictionary> = {
     "ui.offlineNote":
       "అనువర్తనపు ప్రాథమిక భాగాలు, మీరు తెరిచిన కొన్ని పేజీలు మాత్రమే ఆఫ్‌లైన్‌లో అందుబాటులో ఉండవచ్చు. డౌన్‌లోడ్ చేయగల శాస్త్రపాఠం ఇంకా ప్రచురించలేదు.",
     "ui.sourceMethodology": "సంపాదకీయ మరియు మూల విధానం",
+    "ui.pauseGallery": "చిత్ర ప్రదర్శనను నిలిపివేయండి",
+    "ui.playGallery": "చిత్ర ప్రదర్శనను మళ్లీ ప్రారంభించండి",
+    "home.artGallery": "మహాభారత కథా చిత్రాలు",
     "home.kicker": "గీతను తెలుసుకునే ప్రశాంతమైన మార్గం",
     "home.title": "కాలాన్ని దాటి నిలిచే జ్ఞానాన్ని అన్వేషించండి.",
     "home.subtitle":
@@ -416,6 +422,9 @@ const dictionaries: Record<Locale, Dictionary> = {
     "ui.offlineNote":
       "ऑफ़लाइन होने पर केवल ऐप का मूल ढाँचा और खोले गए कुछ पृष्ठ उपलब्ध हो सकते हैं। डाउनलोड योग्य शास्त्र-पाठ अभी प्रकाशित नहीं है.",
     "ui.sourceMethodology": "संपादकीय और स्रोत पद्धति",
+    "ui.pauseGallery": "चित्रों का बदलना रोकें",
+    "ui.playGallery": "चित्रों का बदलना फिर शुरू करें",
+    "home.artGallery": "महाभारत कथा-चित्र",
     "home.kicker": "गीता से जुड़ने का एक शांत तरीका",
     "home.title": "उस ज्ञान को जानें जो समय से परे है।",
     "home.subtitle":
@@ -594,6 +603,9 @@ const dictionaries: Record<Locale, Dictionary> = {
     "ui.offlineNote":
       "ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಅಪ್ಲಿಕೇಶನ್‌ನ ಮೂಲ ಭಾಗಗಳು ಮತ್ತು ನೀವು ತೆರೆದ ಕೆಲವು ಪುಟಗಳು ಮಾತ್ರ ಲಭ್ಯವಿರಬಹುದು. ಡೌನ್‌ಲೋಡ್ ಮಾಡಬಹುದಾದ ಶಾಸ್ತ್ರಪಠ್ಯ ಇನ್ನೂ ಪ್ರಕಟವಾಗಿಲ್ಲ.",
     "ui.sourceMethodology": "ಸಂಪಾದಕೀಯ ಮತ್ತು ಮೂಲ ವಿಧಾನ",
+    "ui.pauseGallery": "ಚಿತ್ರಗಳ ಸ್ವಯಂಚಾಲಿತ ಬದಲಾವಣೆಯನ್ನು ನಿಲ್ಲಿಸಿ",
+    "ui.playGallery": "ಚಿತ್ರಗಳ ಸ್ವಯಂಚಾಲಿತ ಬದಲಾವಣೆಯನ್ನು ಮುಂದುವರಿಸಿ",
+    "home.artGallery": "ಮಹಾಭಾರತ ಕಥಾ ಚಿತ್ರಗಳು",
     "home.kicker": "ಗೀತೆಯನ್ನು ಅರಿಯುವ ಶಾಂತ ದಾರಿ",
     "home.title": "ಕಾಲವನ್ನು ಮೀರಿದ ಜ್ಞಾನವನ್ನು ಕಂಡುಕೊಳ್ಳಿ.",
     "home.subtitle":
@@ -774,6 +786,9 @@ const dictionaries: Record<Locale, Dictionary> = {
     "ui.offlineNote":
       "இணையமின்றி பயன்பாட்டின் அடிப்படை அமைப்பும் நீங்கள் திறந்த சில பக்கங்களும் மட்டுமே கிடைக்கலாம். பதிவிறக்கத்திற்கான நூல் உரை இன்னும் வெளியிடப்படவில்லை.",
     "ui.sourceMethodology": "தொகுப்பாசிரியர் மற்றும் மூல முறை",
+    "ui.pauseGallery": "படங்கள் தானாக மாறுவதை நிறுத்தவும்",
+    "ui.playGallery": "படங்கள் தானாக மாறுவதைத் தொடங்கவும்",
+    "home.artGallery": "மகாபாரதக் கதை ஓவியங்கள்",
     "home.kicker": "கீதையுடன் அமைதியாகப் பழகும் வழி",
     "home.title": "காலத்தைக் கடந்த ஞானத்தை அறிந்திடுங்கள்.",
     "home.subtitle":
@@ -955,6 +970,9 @@ const dictionaries: Record<Locale, Dictionary> = {
     "ui.offlineNote":
       "ഓഫ്‌ലൈനിൽ ആപ്പിന്റെ അടിസ്ഥാന ഘടനയും നിങ്ങൾ തുറന്ന ചില താളുകളും മാത്രം ലഭ്യമായേക്കാം. ഡൗൺലോഡ് ചെയ്യാവുന്ന ഗ്രന്ഥപാഠം ഇതുവരെ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.",
     "ui.sourceMethodology": "എഡിറ്റോറിയൽ, ഉറവിട രീതി",
+    "ui.pauseGallery": "ചിത്രങ്ങൾ തനിയെ മാറുന്നത് നിർത്തുക",
+    "ui.playGallery": "ചിത്രങ്ങൾ തനിയെ മാറുന്നത് വീണ്ടും തുടങ്ങുക",
+    "home.artGallery": "മഹാഭാരത കഥാചിത്രങ്ങൾ",
     "home.kicker": "ഗീതയെ സമീപിക്കാനുള്ള ശാന്തമായൊരു വഴി",
     "home.title": "കാലാതീതമായ ജ്ഞാനം കണ്ടെത്തൂ.",
     "home.subtitle":

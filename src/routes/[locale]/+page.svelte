@@ -8,6 +8,7 @@
   import WisdomCategoryGrid from '$lib/components/wisdom/WisdomCategoryGrid.svelte';
   import DailyWisdom from '$lib/components/wisdom/DailyWisdom.svelte';
   import Seo from '$lib/components/layout/Seo.svelte';
+  import MahabharataCarousel from '$lib/components/home/MahabharataCarousel.svelte';
 
   export let data: PageData;
   $: locale = data.locale as Locale;
@@ -19,7 +20,7 @@
 
 <main id="main-content">
   <section class="home-hero" aria-labelledby="hero-title">
-    <picture class="hero-art-frame"><source srcset="/images/krishna-arjuna-hero.webp" type="image/webp" /><img class="hero-art" src="/images/krishna-arjuna-hero.png" alt="Original Indian miniature-inspired painting of Krishna guiding Arjuna on a golden chariot at dawn" fetchpriority="high" /></picture>
+    <MahabharataCarousel {locale} />
     <div class="hero-wash" aria-hidden="true"></div>
     <div class="hero-grain" aria-hidden="true"></div>
     <div class="page-width hero-content">
@@ -33,7 +34,6 @@
         </div>
         <div class="hero-footnote"><span class="footnote-mark" aria-hidden="true">✦</span><span>{translate(locale, 'brand.tagline')}</span></div>
       </div>
-      <div class="art-caption"><span>Śrī Kṛṣṇa · Arjuna</span><span class="caption-rule"></span><span>Kurukṣetra</span></div>
     </div>
     <div class="hero-scroll" aria-hidden="true"><span></span></div>
   </section>
@@ -114,8 +114,6 @@
 
 <style>
   .home-hero { position:relative; display:flex; min-height:min(780px,calc(100svh - var(--header-height))); align-items:center; overflow:hidden; isolation:isolate; color:var(--color-ivory); background:var(--color-midnight); }
-  .hero-art-frame { position:absolute; z-index:-3; inset:0; display:block; }
-  .hero-art { width:100%; height:100%; object-fit:cover; object-position:center 52%; }
   .hero-wash { position:absolute; z-index:-2; inset:0; background:linear-gradient(90deg,#111e30 0%,rgba(17,30,48,.96) 31%,rgba(17,30,48,.74) 49%,rgba(17,30,48,.12) 82%),linear-gradient(0deg,rgba(17,30,48,.82) 0%,transparent 31%); }
   .hero-grain { position:absolute; z-index:-1; inset:0; pointer-events:none; opacity:.07; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E"); mix-blend-mode:soft-light; }
   .hero-content { position:relative; display:grid; min-height:inherit; grid-template-columns:minmax(0,1fr) minmax(15rem,.72fr); align-items:center; padding-block:4.5rem 5rem; }
@@ -130,8 +128,6 @@
   :global(.hero-secondary:hover) { background:rgba(245,239,228,.1)!important; }
   .hero-footnote { display:flex; align-items:center; gap:.55rem; margin-top:2.6rem; color:rgba(245,239,228,.62); font-size:.78rem; letter-spacing:.03em; }
   .footnote-mark { color:var(--color-gold); }
-  .art-caption { display:flex; align-items:center; justify-self:end; align-self:end; gap:.7rem; margin:0 1rem .5rem 0; color:rgba(245,239,228,.74); font:italic .8rem/1.4 var(--font-display),Georgia,serif; text-shadow:0 2px 8px #111e30; }
-  .caption-rule { width:2.5rem; height:1px; background:var(--color-gold); }
   .hero-scroll { position:absolute; bottom:1.8rem; left:50%; display:grid; width:1.5rem; height:2.45rem; place-items:start center; border:1px solid rgba(245,239,228,.35); border-radius:999px; padding-top:.42rem; }
   .hero-scroll span { width:3px; height:6px; border-radius:999px; background:var(--color-gold); animation:scroll-dot 1.5s ease-in-out infinite; }
   @keyframes hero-enter { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
@@ -191,12 +187,10 @@
   @media (max-width:900px) { .hero-content { grid-template-columns:1fr .45fr; } .intro-layout { grid-template-columns:3rem minmax(0,1fr) minmax(12rem,.6fr); gap:1.3rem; } .daily-layout { grid-template-columns:1fr; gap:1.6rem; } .journey-layout,.language-layout { gap:3rem; } }
   @media (max-width:720px) {
     .home-hero { min-height:650px; min-height:min(760px,calc(100svh - 4.5rem)); align-items:stretch; }
-    .hero-art { object-position:64% center; }
     .hero-wash { background:linear-gradient(90deg,rgba(17,30,48,.95),rgba(17,30,48,.72) 58%,rgba(17,30,48,.36)),linear-gradient(0deg,rgba(17,30,48,.84),transparent 55%); }
     .hero-content { grid-template-columns:1fr; align-content:center; padding-block:3rem 4.5rem; }
     .hero-copy { max-width:40rem; }
     h1 { max-width:38rem; font-size:clamp(2.55rem,10.5vw,3.35rem); }
-    .art-caption { position:absolute; right:0; bottom:2rem; margin:0; font-size:.68rem; }
     .hero-scroll { display:none; }
     .intro-layout { grid-template-columns:2rem 1fr; align-items:start; }
     .intro-stats { grid-column:2; grid-template-columns:repeat(3,1fr); border-left:0; border-top:1px solid var(--border-strong); padding:1rem 0 0; }

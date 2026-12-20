@@ -1,9 +1,9 @@
-# Phase 6 — Complete multilingual Bhagavad Gita corpus
+# Phase 6 — Multilingual Bhagavad Gita corpus (planned scope)
 
 ## Decision record
 
 - Canonical website structure: **18 chapters, 700 numbered verses**.
-- Supported display languages: Sanskrit (Devanagari source), English, Telugu, Hindi, Kannada, Tamil, Malayalam.
+- Supported display languages (planned target, not current coverage — see Current status): Sanskrit (Devanagari source), English, Telugu, Hindi, Kannada, Tamil, Malayalam.
 - Existing chapter/verse URLs, bookmarks, progress references, and search references remain stable.
 - Sanskrit is the source text. Transliteration is a reading aid and must never replace the canonical Sanskrit.
 - Translations, word meanings, and explanations are separate editorial content types with independent provenance and review status.
@@ -118,3 +118,5 @@ Complete multilingual reading UI, parallel language selection, transliteration t
 ## Current status
 
 This document records the approved product scope and implementation sequence. It does **not** claim that the corpus has been imported or translated. At the time of this plan, the repository's source review records zero verified/published scripture records. The first implementation milestone is source/edition approval and the 700-reference concordance; content must not be fabricated to make the completeness dashboard appear full.
+
+Actual status (2026-12-20): AI-assisted draft bundles exist only for English, Hindi, and Telugu — `data/translations/drafts.bundle.json` and `data/explanations/drafts.bundle.json`, 700 records per language, all with review status `pending`. Word meanings also exist as AI-assisted drafts (2,099 records: en 700, hi 700, te 699, with te 15.13 intentionally absent), checked in as the split bundle `data/word-meanings/source.json` + `chunks/chunk-NNN.json`. No Kannada, Tamil, or Malayalam content has been generated. **0 of 700 verses are verified or published in any language.** The Sanskrit source bundle the workflows expect (`data/scripture/wikisource-700.bundle.json`) is not present in the repository, so the corpus cannot be validated or regenerated from the repo as it stands.

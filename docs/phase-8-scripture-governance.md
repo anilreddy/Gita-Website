@@ -24,6 +24,8 @@ The missing operational surface is the source/edition and Sanskrit verification 
 
 **Numbering note:** This profile uses the 700-reference convention with 34 references in Chapter 13. Some editions number the opening question as 13.1 and therefore use 35 references in Chapter 13 (701 total); those numbering profiles must not be mixed silently.
 
+**Open editorial decision (2026-12-20):** Whether to retain the 34-reference Chapter 13 profile or adopt the 35-reference profile remains an open editorial decision, pending the persisted source-to-canonical concordance and a reviewer ruling. The 34-reference profile is the current working convention only — it matches the pinned Chapter 13 page, which opens directly at 13.1 ("इदं शरीरं…") with no opening question — and must not be treated as a final ruling on the numbering.
+
 ## Implementation status — 2026-12-14
 
 **Phase 8.1 backend registry slice committed to `main`:**

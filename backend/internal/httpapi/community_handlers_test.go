@@ -165,3 +165,80 @@ func TestCommunitySuggestionTargetValidation(t *testing.T) {
 		}
 	}
 }
+
+func TestEditorialModerationQueueRejectsNonReviewerRoles(t *testing.T) {
+	// Negative RBAC matrix for the reviewer desk: writers and publishers
+	// must not list the moderation queue or moderate suggestions, even with
+	// a valid editorial bearer token. Only language_reviewer and
+	// scriptural_reviewer (plus administrator, via HasRole) may. The
+	// publish step itself is a separate, database-enforced workflow rule
+	// and is not exercised here; this test proves the HTTP gate in front
+	// of it. Runs against the fake repository, no database or OAuth needed.
+	for _, role := range []content.EditorialRole{content.RoleWriter, content.RolePublisher} {
+		t.Run(string(role), func(t *testing.T) {
+			repository := &moderationTestRepository{
+				identity: content.EditorialIdentity{
+					ID: "editor-1", Email: "editor@example.org", DisplayName: "Editor",
+					Roles: []content.EditorialRole{role},
+				},
+			}
+			logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+			router := NewRouterWithCommunity(repository, logger, nil, "", CommunityOptions{})
+			authorization := "Bearer " + strings.Repeat("k", 40)
+
+			queueRequest := httptest.NewRequest(http.MethodGet, "/api/v1/editorial/community-suggestions", nil)
+			queueRequest.Header.Set("Authorization", authorization)
+			queueResponse := httptest.NewRecorder()
+			router.ServeHTTP(queueResponse, queueRequest)
+			if queueResponse.Code != http.StatusForbidden {
+				t.Fatalf("queue status = %d, want %d: %s", queueResponse.Code, http.StatusForbidden, queueResponse.Body.String())
+			}
+			if !strings.Contains(queueResponse.Body.String(), "editorial_permission_required") {
+				t.Fatalf("queue must report the permission error, got %s", queueResponse.Body.String())
+			}
+
+			moderateRequest := httptest.NewRequest(
+				http.MethodPost,
+				"/api/v1/editorial/community-suggestions/123e4567-e89b-12d3-a456-426614174000/moderate",
+				strings.NewReader(`{"decision":"accepted","note":"Accepted for editorial follow-up."}`),
+			)
+			moderateRequest.Header.Set("Content-Type", "application/json")
+			moderateRequest.Header.Set("Authorization", authorization)
+			moderateResponse := httptest.NewRecorder()
+			router.ServeHTTP(moderateResponse, moderateRequest)
+			if moderateResponse.Code != http.StatusForbidden {
+				t.Fatalf("moderate status = %d, want %d: %s", moderateResponse.Code, http.StatusForbidden, moderateResponse.Body.String())
+			}
+			if !strings.Contains(moderateResponse.Body.String(), "editorial_permission_required") {
+				t.Fatalf("moderation must report the permission error, got %s", moderateResponse.Body.String())
+			}
+			if repository.moderationCalls != 0 {
+				t.Fatalf("forbidden moderation must not reach the repository: calls=%d", repository.moderationCalls)
+			}
+		})
+	}
+}
+
+func TestEditorialModerationQueueRequiresAuthentication(t *testing.T) {
+	repository := &moderationTestRepository{
+		identity: content.EditorialIdentity{
+			ID: "editor-1", Email: "reviewer@example.org", DisplayName: "Reviewer",
+			Roles: []content.EditorialRole{content.RoleLanguageReviewer},
+		},
+	}
+	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	router := NewRouterWithCommunity(repository, logger, nil, "", CommunityOptions{})
+
+	request := httptest.NewRequest(http.MethodGet, "/api/v1/editorial/community-suggestions", nil)
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, request)
+	if response.Code != http.StatusUnauthorized {
+		t.Fatalf("unauthenticated queue status = %d, want %d: %s", response.Code, http.StatusUnauthorized, response.Body.String())
+	}
+	if !strings.Contains(response.Body.String(), "editorial_authentication_required") {
+		t.Fatalf("unauthenticated queue must report the authentication error, got %s", response.Body.String())
+	}
+	if repository.moderationCalls != 0 {
+		t.Fatalf("unauthenticated moderation must not reach the repository: calls=%d", repository.moderationCalls)
+	}
+}

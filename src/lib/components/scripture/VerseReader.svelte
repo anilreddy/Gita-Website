@@ -19,6 +19,7 @@
   export let publishedWordMeanings: ApiPublishedWordMeaningSet | null = null;
   export let publishedExplanation: ApiPublishedExplanation | null = null;
   export let draftSimpleExplanation: { record: import('$lib/server/draft-explanations').DraftSimpleExplanation; source: import('$lib/server/draft-explanations').DraftExplanationSource } | null = null;
+  export let draftWordMeanings: { record: import('$lib/server/draft-word-meanings').DraftWordMeaning; source: import('$lib/server/draft-word-meanings').DraftWordMeaningSource } | null = null;
   export let translationLanguages: Locale[] = [];
   $: translationText = publishedTranslation?.text ?? null;
   $: translationSource = publishedTranslation?.source.name ?? null;
@@ -75,7 +76,7 @@
         <p class="ai-note">{translate(locale, 'ui.aiAssisted')}</p>
       {/if}
     {:else}
-      <DraftWordMeanings {locale} {chapter} {verse} />
+      <DraftWordMeanings {locale} draft={draftWordMeanings} />
     {/if}
   </section>
 

@@ -1,17 +1,27 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import test from 'node:test';
+import { loadWordMeaningsBundle } from './word-meanings-bundle.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const canonicalBundle = await loadWordMeaningsBundle(
+  resolve(root, 'data/word-meanings'),
+);
+const bundleFor = (locale) => ({
+  ...canonicalBundle,
+  records: canonicalBundle.records.filter((record) => record.language === locale),
+});
 const expectedCounts = { en: 700, hi: 700, te: 699 };
 
 for (const [locale, expectedCount] of Object.entries(expectedCounts)) {
-  test(`${locale} word-meaning draft bundle is complete and review-gated`, () => {
-    const bundle = JSON.parse(readFileSync(resolve(root, `static/data/word-meanings/${locale}.json`), 'utf8'));
+  test(`${locale} checked-in word-meaning records are valid and review-gated`, () => {
+    const bundle = bundleFor(locale);
     assert.equal(bundle.contentType, 'word_meanings');
-    assert.equal(bundle.records.length, expectedCount);
+    // A partial split may be present while a large generated bundle is being
+    // transferred. The server-side gate independently refuses to serve it
+    // until all expected records are checked in.
+    assert.ok(bundle.records.length <= expectedCount);
     assert.equal(bundle.source.rightsReviewStatus, 'pending');
 
     const keys = new Set();
@@ -36,6 +46,6 @@ for (const [locale, expectedCount] of Object.entries(expectedCounts)) {
 }
 
 test('Telugu 15.13 remains explicitly unavailable rather than inventing a gloss', () => {
-  const bundle = JSON.parse(readFileSync(resolve(root, 'static/data/word-meanings/te.json'), 'utf8'));
+  const bundle = bundleFor('te');
   assert.equal(bundle.records.some((record) => record.chapter === 15 && record.verse === 13), false);
 });

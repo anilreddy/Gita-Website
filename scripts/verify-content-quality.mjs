@@ -28,6 +28,7 @@ import {
 } from "./lib/content-quality/state.mjs";
 import { resolveLanguageCodes } from "./lib/content-quality/languages.mjs";
 import { runVerificationPipeline } from "./lib/content-quality/pipeline.mjs";
+import { loadWordMeaningsBundle } from "./lib/word-meanings-bundle.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const VALUE_OPTIONS = new Set([
@@ -38,6 +39,7 @@ const VALUE_OPTIONS = new Set([
   "--explanations",
   "--daily-quotes",
   "--word-meanings-root",
+  "--word-meanings-bundle",
   "--wisdom-drafts",
   "--output-dir",
   "--state-file",
@@ -171,6 +173,16 @@ async function loadWorkspaceDataset(parsed) {
   const wordMeaningsRoot = parsed.values.has("--word-meanings-root")
     ? await resolveInputPath(root, option(parsed, "--word-meanings-root", ""))
     : resolve(staticRoot, "word-meanings");
+  // Word meanings live in the split server-only bundle since the
+  // draft-bundle leak fix (data/word-meanings/source.json +
+  // chunks/chunk-NNN.json); the old per-locale static files were deleted,
+  // and the single 7 MB drafts.bundle.json is not checked in. Prefer the
+  // split bundle, split per locale, and fall back to per-locale files only
+  // if it is absent. --word-meanings-bundle still accepts a single
+  // generated bundle file.
+  const wordMeaningsBundlePath = parsed.values.has("--word-meanings-bundle")
+    ? await resolveInputPath(root, option(parsed, "--word-meanings-bundle", ""))
+    : resolve(dataRoot, "word-meanings");
   const wisdomPath = await resolveInputPath(
     root,
     option(parsed, "--wisdom-drafts", "src/lib/data/wisdom-drafts.ts"),
@@ -183,15 +195,32 @@ async function loadWorkspaceDataset(parsed) {
       readOptionalJson(dailyQuotePath),
     ]);
   const wordMeanings = {};
-  for (const { code } of LANGUAGE_REGISTRY) {
-    const path = resolve(wordMeaningsRoot, `${code}.json`);
-    try {
-      await access(path);
-    } catch (error) {
-      if (error?.code === "ENOENT") continue;
-      throw error;
+  let wordMeaningsBundle = null;
+  try {
+    wordMeaningsBundle = await loadWordMeaningsBundle(wordMeaningsBundlePath);
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+  }
+  if (wordMeaningsBundle && Array.isArray(wordMeaningsBundle.records)) {
+    for (const { code } of LANGUAGE_REGISTRY) {
+      wordMeanings[code] = {
+        ...wordMeaningsBundle,
+        records: wordMeaningsBundle.records.filter(
+          (record) => record.language === code,
+        ),
+      };
     }
-    wordMeanings[code] = await readOptionalJson(path);
+  } else {
+    for (const { code } of LANGUAGE_REGISTRY) {
+      const path = resolve(wordMeaningsRoot, `${code}.json`);
+      try {
+        await access(path);
+      } catch (error) {
+        if (error?.code === "ENOENT") continue;
+        throw error;
+      }
+      wordMeanings[code] = await readOptionalJson(path);
+    }
   }
   let wisdomDrafts = [];
   try {

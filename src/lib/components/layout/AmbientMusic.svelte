@@ -127,7 +127,7 @@
   .sound-indicator.active i:nth-child(3) { animation-delay: -.2s; }
   .sound-indicator.active i:nth-child(4) { animation-delay: -.65s; }
 
-  .music-credit { padding-right: .7rem; color: rgba(245, 239, 228, .66); font-size: .62rem; text-decoration: none; }
+  .music-credit { padding-right: .7rem; color: var(--ink-muted); font-size: .7rem; text-decoration: none; }
   .music-credit:hover { color: #e8c987; text-decoration: underline; }
   .playback-error { max-width: 15rem; margin: 0; padding: .45rem .7rem; border-radius: .5rem; color: #fff; background: #713d35; font-size: .72rem; }
 

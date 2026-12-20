@@ -17,21 +17,41 @@ node scripts/generate-word-meaning-drafts.mjs \
 
 The generator reads an existing `drafts.bundle.json`, validates its source-bundle hash and language selection, skips verse-language records already present, and atomically rewrites the bundle after each completed task. Keep this file in place to resume interrupted generation.
 
-## Generated content and Git
+All generated records are machine-assisted drafts with review status pending. Generation does not approve or publish content. Do not commit API keys, provider credentials, or other secrets.
 
-The JSON bundle is generated output and is not created by checking out the repository. This README keeps the output directory visible in GitHub before the first generation run. After generation, review the bundle and commit it when appropriate.
+## Checked-in layout: the bundle is split
 
-All generated records are machine-assisted drafts with review status pending. Generation does not approve or publish content.
+The generated bundle is split into a small metadata file (`source.json`) and
+chapter/language chunk files (`chunks/chunk-NNN.json`), each intended to stay
+under 100 KB. Regenerate the split with:
 
-Do not commit API keys, provider credentials, or other secrets.
+```bash
+node scripts/split-word-meanings-bundle.mjs \
+  --input data/word-meanings/drafts.bundle.json \
+  --output-dir data/word-meanings
+```
 
+Commit every generated chunk. The canonical snapshot contains 2,099 records
+(en 700, hi 700, te 699; Telugu 15.13 is intentionally absent). A partial
+set of chunks is not a usable corpus.
 
-## Website availability
+## Website availability and fail-closed behavior
 
-The reviewed-in-progress snapshot is shipped as locale-specific static bundles:
+Word meanings are never shipped as public static bundles. The verse page
+serves only one verse through the server-side provisional gate in
+`src/lib/server/draft-word-meanings.ts`. The loader discovers checked-in
+chunks automatically, but it serves **nothing** unless all 2,099 expected
+records are present. This prevents a partially transferred snapshot from
+being presented as complete or from silently omitting verses.
 
-- `static/data/word-meanings/en.json`
-- `static/data/word-meanings/hi.json`
-- `static/data/word-meanings/te.json`
+When complete, the gate serves a single record only when
+`contentOrigin` is `original_ai_assisted_sanskrit_gloss`,
+`workflowStatus` is `draft`, `reviewStatus` is `pending`, and
+`isAiAssisted` is true. The response is whitelisted to that verse's word
+items plus source attribution and marked `status: "provisional"`. The browser
+never receives the whole bundle.
 
-The verse reader loads only the selected locale bundle and displays the matching verse record as an **AI-assisted draft pending review**. These records are not promoted to published content or included in the published-content API. The UI retains source attribution and the pending page-level rights-review notice. Telugu 15.13 is not present in this snapshot and is intentionally shown as unavailable; do not invent a replacement gloss.
+Do **not** re-add `static/data/word-meanings/*.json`: anything under
+`static/` is served publicly and would expose every verse in a locale bundle.
+These records are not published content and remain subject to editorial and
+rights review.

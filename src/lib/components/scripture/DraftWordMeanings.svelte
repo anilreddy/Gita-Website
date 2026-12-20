@@ -1,74 +1,17 @@
 <script lang="ts">
-  import { translate } from '$lib/i18n/messages';
+  import type { DraftWordMeaning, DraftWordMeaningSource } from '$lib/server/draft-word-meanings';
   import type { Locale } from '$lib/types/locale';
 
-  type DraftWordItem = {
-    wordOrder: number;
-    sanskritWord: string;
-    transliteration?: string;
-    localizedMeaning: string;
-    grammaticalNotes?: string;
-    contextualNotes?: string;
-  };
-
-  type DraftWordRecord = {
-    chapter: number;
-    verse: number;
-    language: Locale;
-    items: DraftWordItem[];
-    sourceReference: string;
-    workflowStatus: 'draft';
-    reviewStatus: 'pending';
-    isAiAssisted: true;
-  };
-
-  type DraftBundle = {
-    source: {
-      editionTitle: string;
-      sourceUrl: string;
-      sourceLicense: string;
-      sourceAttribution: string;
-      rightsReviewStatus: string;
-    };
-    records: DraftWordRecord[];
-  };
-
+  // Presentational only: the verse's draft word meanings arrive from the
+  // server-side provisional gate in $lib/server/draft-word-meanings.ts via
+  // the verse page load. This component never fetches a bundle in the
+  // browser, so no other verse's draft content (or the whole 700-verse
+  // file) is ever exposed to the client.
   export let locale: Locale;
-  export let chapter: number;
-  export let verse: number;
+  export let draft: { record: DraftWordMeaning; source: DraftWordMeaningSource } | null = null;
 
-  let record: DraftWordRecord | null = null;
-  let bundle: DraftBundle | null = null;
-  let loading = true;
-  let requestSequence = 0;
-
-  $: if (locale && chapter && verse) {
-    void loadDraft(locale, chapter, verse);
-  }
-
-  async function loadDraft(currentLocale: Locale, currentChapter: number, currentVerse: number) {
-    if (typeof window === 'undefined') return;
-    const sequence = ++requestSequence;
-    loading = true;
-    record = null;
-    try {
-      const response = await fetch(`/data/word-meanings/${currentLocale}.json`);
-      if (!response.ok) throw new Error(`Word-meaning draft bundle unavailable: ${response.status}`);
-      const data = (await response.json()) as DraftBundle;
-      if (sequence !== requestSequence) return;
-      bundle = data;
-      record = data.records.find((item) =>
-        item.chapter === currentChapter && item.verse === currentVerse && item.language === currentLocale
-      ) ?? null;
-    } catch {
-      if (sequence === requestSequence) {
-        bundle = null;
-        record = null;
-      }
-    } finally {
-      if (sequence === requestSequence) loading = false;
-    }
-  }
+  $: record = draft?.record ?? null;
+  $: source = draft?.source ?? null;
 
   $: labels = locale === 'hi'
     ? { heading: 'शब्द-दर-शब्द अर्थ', draft: 'AI-सहायता प्राप्त मसौदा · समीक्षा लंबित', meaning: 'अर्थ', notes: 'व्याकरण और संदर्भ', missing: 'इस श्लोक के लिए शब्दार्थ अभी उपलब्ध नहीं हैं।', source: 'स्रोत', license: 'लाइसेंस', review: 'समीक्षा स्थिति' }
@@ -84,9 +27,7 @@
       <span class="review-badge">{labels.draft}</span>
     {/if}
   </div>
-  {#if loading}
-    <p class="status" aria-live="polite">{translate(locale, 'ui.contentPending')}</p>
-  {:else if record}
+  {#if record}
     <ol class="word-list">
       {#each record.items as item (item.wordOrder)}
         <li>
@@ -101,13 +42,13 @@
         </li>
       {/each}
     </ol>
-    {#if bundle}
+    {#if source}
       <dl class="provenance">
-        <div><dt>{labels.source}</dt><dd><a href={bundle.source.sourceUrl} target="_blank" rel="noreferrer">{bundle.source.editionTitle}</a></dd></div>
-        <div><dt>{labels.license}</dt><dd>{bundle.source.sourceLicense}</dd></div>
+        <div><dt>{labels.source}</dt><dd><a href={source.sourceUrl} target="_blank" rel="noreferrer">{source.editionTitle}</a></dd></div>
+        <div><dt>{labels.license}</dt><dd>{source.sourceLicense}</dd></div>
         <div><dt>{labels.review}</dt><dd>{record.reviewStatus}</dd></div>
       </dl>
-      <p class="attribution">{bundle.source.sourceAttribution}</p>
+      <p class="attribution">{source.sourceAttribution}</p>
     {/if}
     <p class="draft-notice" role="note">{labels.draft}. These generated explanations may contain errors and have not been linguistically or rights reviewed. Please treat them as learning aids, not authoritative translations.</p>
   {:else}

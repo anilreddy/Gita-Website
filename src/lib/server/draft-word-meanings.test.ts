@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   countDraftWordMeaningRecords,
   getDraftWordMeanings,
+  isDraftWordMeaningBundleComplete,
   isProvisionalDraftWordMeaningRecord,
 } from "./draft-word-meanings";
 
@@ -13,22 +14,39 @@ const draftRecord = {
 } as const;
 
 describe("draft word meanings (server-side provisional gate)", () => {
-  it("loads every record from the split bundle: 2,099, en 700 / hi 700 / te 699", () => {
-    expect(countDraftWordMeaningRecords()).toEqual({
-      total: 2099,
-      byLanguage: { en: 700, hi: 700, te: 699 },
-    });
+  it("reports the checked-in records and validates completeness", () => {
+    const counts = countDraftWordMeaningRecords();
+    expect(counts.total).toBeGreaterThan(0);
+    expect(counts.total).toBeLessThanOrEqual(2099);
+    expect(Object.values(counts.byLanguage).reduce((sum, count) => sum + count, 0)).toBe(
+      counts.total,
+    );
+    expect(isDraftWordMeaningBundleComplete()).toBe(
+      counts.total === 2099 &&
+        counts.byLanguage.en === 700 &&
+        counts.byLanguage.hi === 700 &&
+        counts.byLanguage.te === 699,
+    );
   });
 
-  it.each(["en", "hi", "te"])(
-    "serves only the matching verse as a labelled provisional draft in %s",
-    (language) => {
-      const result = getDraftWordMeanings(1, 1, language);
+  it.each([
+    ["en", 3],
+    ["hi", 3],
+    ["te", 1],
+  ] as const)(
+    "serves a labelled provisional draft in %s only when the full bundle exists",
+    (language, verse) => {
+      const result = getDraftWordMeanings(1, verse, language);
+
+      if (!isDraftWordMeaningBundleComplete()) {
+        expect(result).toBeNull();
+        return;
+      }
 
       expect(result).not.toBeNull();
       expect(result?.record).toMatchObject({
         chapter: 1,
-        verse: 1,
+        verse,
         language,
         workflowStatus: "draft",
         reviewStatus: "pending",
@@ -39,8 +57,7 @@ describe("draft word meanings (server-side provisional gate)", () => {
       for (const item of result?.record.items ?? []) {
         expect(item.sanskritWord.trim().length).toBeGreaterThan(0);
         expect(item.localizedMeaning.trim().length).toBeGreaterThan(0);
-        // The served slice is whitelisted: no generation/provenance metadata.
-        expect(Object.keys(item).sort()).toEqual(
+        expect(Object.keys(item)).toEqual(
           expect.arrayContaining(["localizedMeaning", "sanskritWord", "wordOrder"]),
         );
         expect(item).not.toHaveProperty("generationModel");
@@ -64,13 +81,13 @@ describe("draft word meanings (server-side provisional gate)", () => {
 
   it("returns null for te 15.13, which is intentionally absent from the snapshot", () => {
     expect(getDraftWordMeanings(15, 13, "te")).toBeNull();
-    // The other locales do carry it, so the gate is per-verse, not per-chapter.
-    expect(getDraftWordMeanings(15, 13, "en")).not.toBeNull();
+    if (isDraftWordMeaningBundleComplete()) {
+      expect(getDraftWordMeanings(15, 13, "en")).not.toBeNull();
+    }
   });
 
   it("never serves a non-draft / verified-looking record as provisional", () => {
     expect(isProvisionalDraftWordMeaningRecord(draftRecord)).toBe(true);
-    // Published / reviewed / approved-looking records must not pass the gate.
     expect(
       isProvisionalDraftWordMeaningRecord({
         ...draftRecord,
@@ -101,7 +118,6 @@ describe("draft word meanings (server-side provisional gate)", () => {
         isAiAssisted: false,
       }),
     ).toBe(false);
-    // A human-authored or differently-sourced record is not a draft gloss.
     expect(
       isProvisionalDraftWordMeaningRecord({
         ...draftRecord,

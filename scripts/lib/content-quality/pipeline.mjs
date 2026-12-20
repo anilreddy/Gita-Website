@@ -688,11 +688,15 @@ export async function runVerificationPipeline({
           clearInterval(heartbeat);
         }
         const normalized = normalizeAgentResult(agentName, result);
-        if (
-          !normalized.issues.some((problem) =>
-            String(problem.code).startsWith("provider_"),
-          )
-        ) {
+        const retryableAgentIssues = new Set([
+          "malformed_agent_response",
+          "invalid_agent_result",
+        ]);
+        const shouldCache = !normalized.issues.some((problem) =>
+          String(problem.code).startsWith("provider_") ||
+          retryableAgentIssues.has(String(problem.code)),
+        );
+        if (shouldCache) {
           state.cache[key] = { ...normalized, cacheHit: false };
           stateChanged = true;
         }
@@ -709,7 +713,7 @@ export async function runVerificationPipeline({
     }
     reportProgress({ event: "batch_completed", batch: batchNumber, totalBatches, recordsProcessed: batch.length, agentTasksCompleted: completed.length, batchCacheHits, completedAgentTasks, cacheHits, remainingBatches: totalBatches - batchNumber });
     if (completed.some((result) => result.status === "REVIEW")) {
-      // REVIEW is a valid persisted outcome; only transient provider errors skip caching.
+      // Actionable editorial REVIEW results are cacheable; provider and malformed-response failures are retried on resume.
       stateChanged = stateChanged || false;
     }
   }

@@ -347,6 +347,43 @@ test("transient provider failures are not cached and unconfigured agents stay RE
   );
 });
 
+test("malformed agent responses are not cached and are retried on resume", async () => {
+  const state = createEmptyQualityState();
+  let calls = 0;
+  const runner = async (agent) => {
+    calls += 1;
+    return {
+      agent,
+      status: "REVIEW",
+      findings: [],
+      issues: [{
+        code: "malformed_agent_response",
+        severity: "review",
+        message: "Invalid response envelope.",
+      }],
+      provider: "gemini",
+      model: "test-model",
+      attempts: 1,
+      fallbackFailures: [],
+    };
+  };
+  const options = {
+    dataset: makeDataset(),
+    providerPool: fixtureProviderPool,
+    state,
+    generatedAt: "2026-12-14T00:00:00.000Z",
+    selection: { languages: ["en"] },
+    fixtureVersion: "malformed-cache-test-v1",
+    agentRunner: runner,
+  };
+  await runVerificationPipeline(options);
+  assert.equal(calls, 4);
+  assert.equal(Object.keys(state.cache).length, 0);
+  await runVerificationPipeline(options);
+  assert.equal(calls, 8);
+  assert.equal(Object.keys(state.cache).length, 0);
+});
+
 test("deterministic-only mode performs no AI calls and keeps records unverified", async () => {
   let calls = 0;
   const result = await runVerificationPipeline({

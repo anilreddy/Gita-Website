@@ -33,9 +33,10 @@ const localizedLayoutRoutes = [
   { path: '/settings', top: '.page-hero__inner', content: '.settings-content' },
 ] as const;
 
-test('homepage renders the cinematic GITA experience and all 18 chapter markers', async ({
+test('homepage renders the cinematic GITA experience, ten Mahabharata artworks and 18 chapter markers', async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/en');
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
     'Discover the wisdom',
@@ -43,14 +44,117 @@ test('homepage renders the cinematic GITA experience and all 18 chapter markers'
   await expect(
     page.getByRole('link', { name: 'Explore the Bhagavad Gita' }).first(),
   ).toBeVisible();
-  await expect(page.locator('.hero-art')).toHaveAttribute(
+
+  const carousel = page.getByRole('region', {
+    name: 'Mahabharata story artwork',
+  });
+  await expect(carousel.locator('.hero-art')).toHaveAttribute(
     'alt',
-    /Krishna guiding Arjuna/,
+    /Krishna counsels Arjuna/,
   );
+  await expect(carousel.locator('.artwork-dot')).toHaveCount(10);
   await expect(page.locator('.chapter-progression a')).toHaveCount(18);
   await expect(
     page.getByText('Publication note:', { exact: false }),
   ).toBeVisible();
+});
+
+test('Mahabharata artwork controls support manual navigation and pause autoplay', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/en');
+  const carousel = page.getByRole('region', {
+    name: 'Mahabharata story artwork',
+  });
+  const artwork = carousel.locator('.hero-art');
+  const playback = carousel.locator('.play-control');
+
+  await expect(playback).toHaveAttribute('aria-pressed', 'true');
+  const next = carousel.getByRole('button', { name: 'Next' });
+  await next.focus();
+  await expect(playback).toHaveAttribute('aria-pressed', 'false');
+  await next.click();
+  await expect(artwork).toHaveAttribute('alt', /Vishvarupa/);
+  await expect(carousel.locator('.art-caption')).toContainText('Viśvarūpa');
+
+  await carousel
+    .getByRole('button', { name: 'Mahabharata story artwork 10' })
+    .click();
+  await expect(artwork).toHaveAttribute('alt', /Yudhishthira is crowned/);
+  await expect(carousel.locator('.artwork-dot').nth(9)).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await playback.click();
+  await expect(playback).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Mahabharata artwork carousel leaves automatic rotation off for reduced-motion users', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en');
+  const carousel = page.getByRole('region', {
+    name: 'Mahabharata story artwork',
+  });
+  await expect(carousel.locator('.play-control')).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+});
+
+test('Mahabharata carousel controls stay clear of floating music on mobile', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en');
+  const layout = await page.evaluate(() => {
+    const controls = document
+      .querySelector('.artwork-controls')
+      ?.getBoundingClientRect();
+    const music = document
+      .querySelector('.ambient-music')
+      ?.getBoundingClientRect();
+    if (!controls || !music) {
+      return {
+        overlap: true,
+        scrollWidth: document.documentElement.scrollWidth,
+      };
+    }
+    const overlap =
+      controls.left < music.right &&
+      controls.right > music.left &&
+      controls.top < music.bottom &&
+      controls.bottom > music.top;
+    return {
+      overlap,
+      scrollWidth: document.documentElement.scrollWidth,
+    };
+  });
+  expect(layout.scrollWidth).toBe(390);
+  expect(layout.overlap).toBe(false);
+});
+
+test('Mahabharata artwork descriptions and carousel controls follow the selected language', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/te');
+  const carousel = page.getByRole('region', {
+    name: 'మహాభారత కథా చిత్రాలు',
+  });
+  await expect(carousel.locator('.hero-art')).toHaveAttribute(
+    'alt',
+    'ఉషోదయంలో కురుక్షేత్ర రథంపై కృష్ణుడు అర్జునునికి ఉపదేశం చేస్తున్నాడు.',
+  );
+  await expect(carousel.locator('.hero-art')).toHaveAttribute('lang', 'te');
+  await expect(carousel.getByRole('button', { name: 'మునుపటి' })).toBeVisible();
+  await expect(carousel.locator('.play-control')).toHaveAttribute(
+    'aria-label',
+    'చిత్ర ప్రదర్శనను మళ్లీ ప్రారంభించండి',
+  );
 });
 
 test.describe('ambient music player', () => {

@@ -136,9 +136,7 @@ test("model output is accepted only with exact evidence and well-formed actionab
 test("agent response parser accepts fenced JSON and a JSON object surrounded by prose", () => {
   const item = record();
   for (const response of [
-    ```json
-    {"findings":[]}
-    ```,
+    "```json\\n{\\\"findings\\\":[]}\\n```",
     'Here is the result: {"findings":[]} Thank you.',
     '\uFEFF{"findings":[]}',
   ]) {

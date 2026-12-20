@@ -35,3 +35,11 @@ The workflow uploads the recovered source bundle, reports and resumable state as
 ## Validation
 
 Extraction tests cover Devanagari verse-marker parsing, duplicate detection, chapter filtering and IAST transliteration. Full chapter-count validation runs before any output file is written.
+
+## Resuming a long full-AI audit
+
+The full-AI verification step has a 330-minute step timeout inside the 360-minute job. This intentionally leaves time for the workflow to save the state cache and upload the source, reports (when completed), and resumable state artifact. If the AI step reaches its timeout, that workflow attempt will be marked failed, but the completed batch checkpoints are saved.
+
+To continue, run this workflow again with **full-ai** and the same language selection and provider order. The cache restore uses the most recent compatible `gita-content-quality-state-` checkpoint, and the verifier reuses valid cached agent results while processing unfinished work. A batch that was still in progress when the timeout occurred may be repeated; completed batches are retained. Repeat only as needed until the full verification finishes and uploads its final reports.
+
+Do not change provider models, prompt versions, or source content between continuation runs if you expect existing cache entries to be reused; cache keys intentionally include the record, agent, language, prompt version, and model descriptor. The final report is produced only after the complete selected scope finishes.

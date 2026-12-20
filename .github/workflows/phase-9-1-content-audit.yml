@@ -77,7 +77,7 @@ jobs:
 
       - name: Restore resumable AI review cache
         if: inputs.mode != 'source-only'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/gita-content-quality/state
           key: gita-content-quality-state-${{ github.run_id }}-${{ github.run_attempt }}
@@ -176,7 +176,7 @@ jobs:
 
       - name: Save resumable AI review cache
         if: always() && inputs.mode != 'source-only'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ${{ runner.temp }}/gita-content-quality/state
           key: gita-content-quality-state-${{ github.run_id }}-${{ github.run_attempt }}

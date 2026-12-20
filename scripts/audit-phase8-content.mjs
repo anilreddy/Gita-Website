@@ -13,6 +13,7 @@ const valueOptions = new Set([
   "--data-root",
   "--static-root",
   "--source",
+  "--word-meanings-bundle",
   "--json-out",
   "--as-of",
 ]);
@@ -55,7 +56,7 @@ async function canonicalPath(path) {
 
 if (args.includes("--help")) {
   process.stdout.write(
-    "Usage: node scripts/audit-phase8-content.mjs [--data-root data] [--static-root static/data] [--source path] [--json-out path] [--as-of ISO_DATE]\n" +
+    "Usage: node scripts/audit-phase8-content.mjs [--data-root data] [--static-root static/data] [--source path] [--word-meanings-bundle path] [--json-out path] [--as-of ISO_DATE]\n" +
       "Read-only by default. JSON output must be outside repository/configured content roots and the selected source bundle.\n" +
       "Exit codes: 0 = structurally audited (still pending human review), 1 = structural or input errors, 2 = Sanskrit source bundle missing.\n",
   );
@@ -139,7 +140,7 @@ try {
     explanationBundle,
     dailyQuoteBundle,
     witness,
-    ...wordMeaningBundles
+    wordMeaningsBundle,
   ] = await Promise.all([
     readJSON(resolve(dataRoot, "scripture/wikisource-revisions.json")),
     readJSON(sourcePath, { optional: true }),
@@ -149,8 +150,14 @@ try {
     readJSON(resolve(dataRoot, "scripture/independent-witness-template.json"), {
       optional: true,
     }),
-    ...PHASE8_EXPECTED_LOCALES.map((language) =>
-      readJSON(resolve(staticRoot, `word-meanings/${language}.json`)),
+    // Word meanings live in one server-only canonical bundle since the
+    // draft-bundle leak fix; the old per-locale static files under
+    // static/data/word-meanings/ were deleted. Split it per locale here so
+    // the audit still receives the per-locale bundle objects it expects.
+    readJSON(
+      args.includes("--word-meanings-bundle")
+        ? resolve(root, option("--word-meanings-bundle", ""))
+        : resolve(dataRoot, "word-meanings/drafts.bundle.json"),
     ),
   ]);
   revisionManifest = manifest;
@@ -160,9 +167,15 @@ try {
   dailyQuotes = dailyQuoteBundle;
   independentWitness = witness;
   wordMeanings = Object.fromEntries(
-    PHASE8_EXPECTED_LOCALES.map((language, index) => [
+    PHASE8_EXPECTED_LOCALES.map((language) => [
       language,
-      wordMeaningBundles[index],
+      {
+        ...wordMeaningsBundle,
+        languages: wordMeaningsBundle.languages,
+        records: (wordMeaningsBundle.records ?? []).filter(
+          (record) => record.language === language,
+        ),
+      },
     ]),
   );
 } catch (error) {

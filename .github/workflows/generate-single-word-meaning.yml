@@ -22,7 +22,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '22.24.0'
+          node-version-file: .nvmrc
 
       - name: Validate Telugu gloss quality rules
         run: node --test scripts/lib/telugu-word-gloss-validator.test.mjs

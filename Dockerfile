@@ -1,4 +1,4 @@
-FROM node:22-alpine
+FROM node:22.24.0-alpine
 WORKDIR /app
 
 # Vite bundles vite.config.ts to a temporary file in WORKDIR at startup.

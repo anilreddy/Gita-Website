@@ -77,6 +77,7 @@
         publishedTranslation={data.publishedTranslation}
         publishedWordMeanings={data.publishedWordMeanings}
         publishedExplanation={data.publishedExplanation}
+        draftWordMeanings={data.draftWordMeanings}
         draftSimpleExplanation={data.draftSimpleExplanation}
         translationLanguages={data.translationLanguages}
       />

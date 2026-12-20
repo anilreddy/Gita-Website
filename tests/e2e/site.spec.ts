@@ -164,6 +164,14 @@ test('draft word meanings render one section heading', async ({ page }) => {
   }
 });
 
+test('simple explanation renders exactly one heading', async ({ page }) => {
+  await page.goto('/en/gita/chapter-1/verse-1');
+  await expect(
+    page.getByRole('heading', { name: 'Simple explanation', level: 2 }),
+  ).toHaveCount(1);
+  await expect(page.locator('.explanation-section')).toHaveCount(1);
+});
+
 test('community comparison is discoverable and localized without exposing unpublished content', async ({
   page,
 }) => {

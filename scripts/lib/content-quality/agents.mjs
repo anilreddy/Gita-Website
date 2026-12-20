@@ -14,10 +14,10 @@ export const AI_AGENT_NAMES = Object.freeze(
 );
 
 export const AGENT_PROMPT_VERSIONS = Object.freeze({
-  translation_quality: "translation-quality-v1",
-  native_language_quality: "native-language-quality-v1",
-  independent_semantic: "independent-semantic-v1",
-  adversarial_review: "adversarial-review-v1",
+  translation_quality: "translation-quality-v2",
+  native_language_quality: "native-language-quality-v2",
+  independent_semantic: "independent-semantic-v2",
+  adversarial_review: "adversarial-review-v2",
 });
 
 const AGENT_INSTRUCTIONS = Object.freeze({
@@ -191,12 +191,50 @@ export function buildAgentMessages(agentName, record) {
   ];
 }
 
+function decodeAgentJson(responseText) {
+  const source = String(responseText ?? "").replace(/^\uFEFF/, "").trim();
+  if (!source) return null;
+  const candidates = [source];
+  const fenced = source.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+  if (fenced) candidates.unshift(fenced[1].trim());
+  for (const candidate of candidates) {
+    try {
+      const value = JSON.parse(candidate);
+      if (value && typeof value === "object" && !Array.isArray(value)) return value;
+    } catch {}
+  }
+  // Some OpenAI-compatible endpoints prepend/append prose. Extract one balanced
+  // top-level JSON object without treating braces inside strings as delimiters.
+  const start = source.indexOf("{");
+  if (start < 0) return null;
+  let depth = 0, inString = false, escaped = false;
+  for (let index = start; index < source.length; index += 1) {
+    const char = source[index];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (char === "\\") escaped = true;
+      else if (char === '"') inString = false;
+      continue;
+    }
+    if (char === '"') inString = true;
+    else if (char === "{") depth += 1;
+    else if (char === "}") {
+      depth -= 1;
+      if (depth === 0) {
+        try {
+          const value = JSON.parse(source.slice(start, index + 1));
+          return value && typeof value === "object" && !Array.isArray(value) ? value : null;
+        } catch { return null; }
+      }
+    }
+  }
+  return null;
+}
+
 export function parseAgentResponse(agentName, responseText, record) {
   const providerRecord = getProviderRecord(record);
-  let decoded;
-  try {
-    decoded = JSON.parse(String(responseText ?? ""));
-  } catch {
+  const decoded = decodeAgentJson(responseText);
+  if (!decoded) {
     return {
       status: "REVIEW",
       findings: [],
@@ -204,18 +242,12 @@ export function parseAgentResponse(agentName, responseText, record) {
         {
           code: "malformed_agent_response",
           severity: "review",
-          message:
-            "Agent response was not valid JSON matching the findings contract.",
+          message: "Agent response was not valid JSON matching the findings contract.",
         },
       ],
     };
   }
-  if (
-    !decoded ||
-    typeof decoded !== "object" ||
-    Array.isArray(decoded) ||
-    !Array.isArray(decoded.findings)
-  ) {
+  if (!Array.isArray(decoded.findings)) {
     return {
       status: "REVIEW",
       findings: [],
@@ -223,8 +255,7 @@ export function parseAgentResponse(agentName, responseText, record) {
         {
           code: "malformed_agent_response",
           severity: "review",
-          message:
-            "Agent response must be a JSON object containing a findings array.",
+          message: "Agent response must be a JSON object containing a findings array.",
         },
       ],
     };

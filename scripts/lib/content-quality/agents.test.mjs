@@ -133,6 +133,20 @@ test("model output is accepted only with exact evidence and well-formed actionab
   assert.equal(invalidEvidence.issues[0].code, "evidence_not_found");
 });
 
+test("agent response parser accepts fenced JSON and a JSON object surrounded by prose", () => {
+  const item = record();
+  for (const response of [
+    "```json\n{\"findings\":[]}\n```",
+    'Here is the result: {"findings":[]} Thank you.',
+    '\uFEFF{"findings":[]}',
+  ]) {
+    const result = parseAgentResponse("translation_quality", response, item);
+    assert.equal(result.status, "PASS");
+    assert.deepEqual(result.findings, []);
+    assert.deepEqual(result.issues, []);
+  }
+});
+
 test("malformed JSON, missing arrays, unsupported fields, and excessive findings triage to REVIEW", () => {
   const item = record();
   for (const response of [

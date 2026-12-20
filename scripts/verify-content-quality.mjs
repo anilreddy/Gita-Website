@@ -523,7 +523,7 @@ try {
   const resume = !parsed.booleans.has("--no-resume");
   const state = await loadQualityState(stateFile);
   const logProgress = (event) => {
-    process.stdout.write(`[content-quality] ${JSON.stringify(event)}\\n`);
+    process.stdout.write(`[content-quality] ${JSON.stringify(event)}\n`);
   };
   logProgress({
     event: "run_started",

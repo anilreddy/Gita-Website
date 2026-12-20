@@ -25,12 +25,38 @@ All generated records are machine-assisted drafts with review status pending. Ge
 
 Do not commit API keys, provider credentials, or other secrets.
 
+## Checked-in layout: the bundle is split
+
+The single generated bundle (`drafts.bundle.json`, ~7 MB, 2,099 records) is
+too large to push through the GitHub connector in one call, so the checked-in
+representation is split — the split is lossless, every record is preserved:
+
+- `source.json` — the shared bundle metadata (schema version, generation
+  method, source bundle hash, source/licence/attribution, languages).
+- `chunks/chunk-NNN.json` — the records in chapter/language order, each file
+  kept under 100 KB so it can be pushed through the connector.
+
+Regenerate the split from a generated bundle with:
+
+```bash
+node scripts/split-word-meanings-bundle.mjs \
+  --input data/word-meanings/drafts.bundle.json \
+  --output-dir data/word-meanings
+```
+
+Commit the resulting `source.json` and `chunks/` files, not the single
+`drafts.bundle.json` — the website loader, the audit scripts and the tests
+all read the split form. The generator still writes a single bundle as its
+working output; run the split step before committing a regenerated bundle,
+or newly generated records will not be served.
+
 
 ## Website availability
 
 Word meanings are **not** shipped as public static bundles. The canonical
-bundle is the server-only `drafts.bundle.json` in this directory (all
-locales, one record per verse-language), and the verse page serves a single
+bundle is the server-only split bundle in this directory (`source.json` +
+`chunks/chunk-NNN.json`, all locales, one record per verse-language), and
+the verse page serves a single
 verse through the server-side provisional gate in
 `src/lib/server/draft-word-meanings.ts` — the same pattern as translations
 (`src/lib/server/provisional-content.ts`) and simple explanations

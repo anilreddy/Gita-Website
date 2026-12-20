@@ -505,6 +505,8 @@ export async function runVerificationPipeline({
   resume = true,
   batchSize = DEFAULT_BATCH_SIZE,
   concurrency = DEFAULT_CONCURRENCY,
+  progressIntervalMs = 30_000,
+  onProgress = null,
   agentRunner = runAIAgent,
   fixtureVersion = null,
   signal,
@@ -518,6 +520,17 @@ export async function runVerificationPipeline({
   if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 16) {
     throw new TypeError("concurrency must be an integer from 1 to 16.");
   }
+  if (!Number.isInteger(progressIntervalMs) || progressIntervalMs < 5_000 || progressIntervalMs > 300_000) {
+    throw new TypeError("progressIntervalMs must be an integer from 5000 to 300000.");
+  }
+  const reportProgress = (event) => {
+    if (typeof onProgress !== "function") return;
+    try {
+      onProgress({ at: new Date().toISOString(), ...event });
+    } catch {
+      // Progress output must never interrupt verification.
+    }
+  };
   if (
     !state ||
     typeof state !== "object" ||
@@ -583,10 +596,26 @@ export async function runVerificationPipeline({
   }
 
   let stateChanged = false;
+  let completedAgentTasks = 0;
+  let cacheHits = 0;
+  const totalBatches = Math.ceil(limitedRecords.length / batchSize);
+  reportProgress({
+    event: "pipeline_started",
+    datasetRecords: dataset.records.length,
+    selectedRecords: limitedRecords.length,
+    plannedAgentChecks: deterministicOnly ? 0 : limitedRecords.length * AI_AGENT_NAMES.length,
+    totalBatches,
+    batchSize,
+    concurrency,
+    cacheEntriesAvailable: Object.keys(state.cache).length,
+  });
   const recordsToProcess = limitedRecords;
   for (let offset = 0; offset < recordsToProcess.length; offset += batchSize) {
     const batch = recordsToProcess.slice(offset, offset + batchSize);
+    const batchNumber = Math.floor(offset / batchSize) + 1;
     const taskDescriptors = [];
+    let batchCacheHits = 0;
+    reportProgress({ event: "batch_started", batch: batchNumber, totalBatches, recordStart: offset + 1, recordEnd: offset + batch.length, batchRecords: batch.length, completedAgentTasks });
     for (const record of batch) {
       for (const agentName of AI_AGENT_NAMES) {
         if (deterministicOnly) continue;
@@ -621,6 +650,9 @@ export async function runVerificationPipeline({
             ...cached,
             cacheHit: true,
           };
+          batchCacheHits += 1;
+          cacheHits += 1;
+          reportProgress({ event: "agent_cache_hit", batch: batchNumber, recordId: record.id, reference: record.reference ?? null, kind: record.kind, language: record.language, agent: agentName, cachedProvider: cached.provider ?? null, cachedModel: cached.model ?? null, completedAgentTasks, cacheHits });
           continue;
         }
         if (cached && !refresh && resume) {
@@ -632,14 +664,29 @@ export async function runVerificationPipeline({
       }
     }
 
+    reportProgress({ event: "batch_ready", batch: batchNumber, totalBatches, batchRecords: batch.length, queuedAgentTasks: taskDescriptors.length, batchCacheHits, cacheHits, completedAgentTasks, activeConcurrency: Math.min(concurrency, taskDescriptors.length) });
     const completed = await mapWithConcurrency(
       taskDescriptors,
       concurrency,
       async ({ record, agentName, key }) => {
-        const result = await agentRunner(agentName, record, {
-          providerPool,
-          signal,
-        });
+        const startedAt = Date.now();
+        const descriptor = getModelDescriptor(agentName, record.language, providerPool, fixtureVersion);
+        reportProgress({ event: "agent_started", batch: batchNumber, recordId: record.id, reference: record.reference ?? null, kind: record.kind, language: record.language, agent: agentName, providerRoute: descriptor.map(({ provider, model }) => ({ provider, model })), completedAgentTasks, queuedAgentTasks: taskDescriptors.length });
+        let heartbeatCount = 0;
+        const heartbeat = setInterval(() => {
+          heartbeatCount += 1;
+          reportProgress({ event: "agent_still_running", batch: batchNumber, recordId: record.id, reference: record.reference ?? null, kind: record.kind, language: record.language, agent: agentName, elapsedMs: Date.now() - startedAt, heartbeat: heartbeatCount });
+        }, progressIntervalMs);
+        heartbeat.unref?.();
+        let result;
+        try {
+          result = await agentRunner(agentName, record, { providerPool, signal });
+        } catch (error) {
+          reportProgress({ event: "agent_threw", batch: batchNumber, recordId: record.id, reference: record.reference ?? null, language: record.language, agent: agentName, elapsedMs: Date.now() - startedAt, errorName: error instanceof Error ? error.name : "UnknownError" });
+          throw error;
+        } finally {
+          clearInterval(heartbeat);
+        }
         const normalized = normalizeAgentResult(agentName, result);
         if (
           !normalized.issues.some((problem) =>
@@ -650,18 +697,24 @@ export async function runVerificationPipeline({
           stateChanged = true;
         }
         resultById.get(record.id).agents[agentName] = normalized;
+        completedAgentTasks += 1;
+        reportProgress({ event: "agent_completed", batch: batchNumber, recordId: record.id, reference: record.reference ?? null, kind: record.kind, language: record.language, agent: agentName, status: normalized.status, provider: normalized.provider, model: normalized.model, attempts: normalized.attempts, fallbackFailures: normalized.fallbackFailures, findings: normalized.findings.length, issues: normalized.issues.length, elapsedMs: Date.now() - startedAt, completedAgentTasks, totalAgentTasks: taskDescriptors.length, cacheHits });
         return normalized;
       },
     );
     if (taskDescriptors.length) {
+      reportProgress({ event: "checkpoint_saving", batch: batchNumber, completedAgentTasks, cachedAgentResults: Object.keys(state.cache).length });
       await saveState(state, generatedTime);
+      reportProgress({ event: "checkpoint_saved", batch: batchNumber, completedAgentTasks, cachedAgentResults: Object.keys(state.cache).length });
     }
+    reportProgress({ event: "batch_completed", batch: batchNumber, totalBatches, recordsProcessed: batch.length, agentTasksCompleted: completed.length, batchCacheHits, completedAgentTasks, cacheHits, remainingBatches: totalBatches - batchNumber });
     if (completed.some((result) => result.status === "REVIEW")) {
       // REVIEW is a valid persisted outcome; only transient provider errors skip caching.
       stateChanged = stateChanged || false;
     }
   }
 
+  reportProgress({ event: "pipeline_agents_finished", completedAgentTasks, cacheHits, cachedAgentResults: Object.keys(state.cache).length });
   const recordResults = [...resultById.values()];
   for (const result of recordResults) {
     result.status = runTriage(result);
@@ -681,6 +734,7 @@ export async function runVerificationPipeline({
       resume,
     },
   );
+  reportProgress({ event: "pipeline_completed", recordCount: recordResults.length, selectedRecordCount: selectedRecordIds.size, recordStatusCounts: summary.recordStatusCounts, agentSummary: summary.agentSummary, cacheHits, cachedAgentResults: Object.keys(state.cache).length });
   return {
     summary,
     records: recordResults,

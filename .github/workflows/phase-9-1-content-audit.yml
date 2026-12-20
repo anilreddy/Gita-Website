@@ -138,6 +138,7 @@ jobs:
               --limit 0 \
               --batch-size 10 \
               --concurrency 2 \
+              --progress-interval-ms 30000 \
               --provider-order "${{ inputs.provider_order }}" \
               --output-dir "$REPORTS/$safe_reference" \
               --state-file "$STATE_DIR/$safe_reference/state.json" \
@@ -169,6 +170,7 @@ jobs:
             --limit 0 \
             --batch-size 20 \
             --concurrency 2 \
+            --progress-interval-ms 30000 \
             --provider-order "${{ inputs.provider_order }}" \
             --output-dir "$REPORTS" \
             --state-file "$STATE_DIR/state.json" \

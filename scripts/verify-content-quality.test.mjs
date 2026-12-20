@@ -62,7 +62,9 @@ test("deterministic CLI writes all guarded reports outside protected content roo
       ...isolatedInputs(directory),
     ]);
     assert.equal(result.status, 0, result.stderr);
-    const printed = JSON.parse(result.stdout);
+    const summaryStart = result.stdout.indexOf("\n{\n");
+    assert.notEqual(summaryStart, -1, "CLI should print its final JSON summary after progress logs");
+    const printed = JSON.parse(result.stdout.slice(summaryStart + 1));
     assert.ok(printed.recordCount > 0);
     assert.equal(printed.selectedRecordCount, 1);
     assert.equal(printed.publicationEligible, false);

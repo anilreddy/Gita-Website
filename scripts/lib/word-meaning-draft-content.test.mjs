@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import test from 'node:test';
+import { loadWordMeaningsBundle } from './word-meanings-bundle.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-// Word meanings live in one server-only canonical bundle since the
-// draft-bundle leak fix; the per-locale static files were deleted.
-const canonicalBundle = JSON.parse(
-  readFileSync(resolve(root, 'data/word-meanings/drafts.bundle.json'), 'utf8'),
+// Word meanings live in the split server-only bundle since the
+// draft-bundle leak fix (source.json + chunks/chunk-NNN.json); the
+// per-locale static files were deleted and the single 7 MB
+// drafts.bundle.json is not checked in.
+const canonicalBundle = await loadWordMeaningsBundle(
+  resolve(root, 'data/word-meanings'),
 );
 const bundleFor = (locale) => ({
   ...canonicalBundle,

@@ -80,7 +80,9 @@
   </section>
 
   <section class="editorial-section explanation-section" aria-label={translate(locale, 'ui.explanation')}>
-    <h2 class="explanation-heading">{translate(locale, 'ui.explanation')}</h2>
+    {#if publishedExplanation || !draftSimpleExplanation}
+      <h2 class="explanation-heading">{translate(locale, 'ui.explanation')}</h2>
+    {/if}
     {#if publishedExplanation}
       <p class="explanation" lang={locale}>{publishedExplanation.text}</p>
       <p class="interpretation-meta" lang={locale}>

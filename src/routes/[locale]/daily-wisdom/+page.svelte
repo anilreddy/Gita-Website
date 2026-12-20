@@ -34,9 +34,6 @@
   .archive-filter input { width:100%; min-width:0; min-height:2.5rem; border:1px solid var(--border); border-radius:.55rem; padding:.45rem .65rem; color:var(--ink); background:var(--surface); font:inherit; }
   .archive-filter button { min-height:2.5rem; border:1px solid var(--color-bronze); border-radius:999px; padding:.5rem .9rem; color:var(--color-bronze); background:var(--surface); font-size:.8rem; font-weight:650; white-space:nowrap; cursor:pointer; }
   .archive-filter input:focus-visible,.archive-filter button:focus-visible { outline:3px solid var(--focus-ring); outline-offset:3px; }
-  .archive { display:grid; gap:1rem; }
-  .archive .eyebrow { margin:0 0 .4rem; color:var(--color-bronze); }
-  h2 { margin:0; font:650 1.55rem/1.2 var(--font-display),sans-serif; letter-spacing:-.04em; }
   .method-link { margin:0; text-align:right; }
   .method-link a { color:var(--color-bronze); font-size:.85rem; font-weight:700; text-decoration:none; }
   @media (max-width:560px) {

@@ -75,6 +75,10 @@ test.describe('ambient music player', () => {
     });
 
     await page.goto('/en');
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-theme',
+      /^(light|dark)$/,
+    );
     const playButton = page.getByRole('button', { name: /Play divine flute/ });
     await playButton.click();
 
@@ -534,6 +538,10 @@ test('reference search handles valid and empty queries', async ({ page, browser 
 
 test('anonymous bookmarks persist after refresh', async ({ page }) => {
   await page.goto('/en/gita/chapter-2/verse-47');
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-theme',
+    /^(light|dark)$/,
+  );
   const save = page.getByRole('button', { name: 'Save verse' });
   await save.click();
   await expect(
@@ -552,6 +560,10 @@ test('anonymous bookmarks persist after refresh', async ({ page }) => {
 test('mobile navigation is operable by touch and Escape', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/en');
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-theme',
+    /^(light|dark)$/,
+  );
   const menuButton = page.getByRole('button', { name: 'Open navigation menu' });
   await menuButton.click();
   await expect(page.locator('#mobile-navigation')).toBeVisible();
@@ -850,6 +862,10 @@ test('dark mode darkens page surfaces and selected theme controls', async ({
   page,
 }) => {
   await page.goto('/en/settings');
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-theme',
+    /^(light|dark)$/,
+  );
   const darkChoice = page
     .locator('.theme-options label')
     .filter({ has: page.locator('input[name="theme"][value="dark"]') });

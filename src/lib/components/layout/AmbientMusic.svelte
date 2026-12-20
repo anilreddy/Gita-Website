@@ -23,7 +23,7 @@
   }
 </script>
 
-<div class="ambient-music">
+<aside class="ambient-music" aria-label="Ambient music player">
   <audio
     bind:this={audioElement}
     preload="none"
@@ -68,7 +68,7 @@
     target="_blank"
     rel="noopener noreferrer"
   >Flute: Bansuri.arvind · CC BY-SA 3.0</a>
-</div>
+</aside>
 
 <style>
   .ambient-music {

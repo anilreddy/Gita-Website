@@ -7,6 +7,7 @@ import {
   WORD_MEANING_LANGUAGES, buildWordMeaningMessages, canonicalSanskritTokens, makeWordMeaningDraftBundle,
   makeWordMeaningDraftRecord, applyCuratedGlossCorrections, validateWordMeaningBatch
 } from './lib/word-meaning-draft-generator.mjs';
+import { resolveLanguageCodes } from './lib/content-quality/languages.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -29,9 +30,7 @@ const inputPath = resolve(root, option('--input', 'data/scripture/wikisource-700
 const outputPath = resolve(root, option('--output', 'data/word-meanings/drafts.bundle.json'));
 const batchSize = Number(option('--batch-size', '5'));
 const minIntervalMs = Number(option('--min-interval-ms', '12000'));
-const languageCodes = option('--languages', 'en,hi,te').split(',').map((code) => code.trim()).filter(Boolean);
-const supported = new Set(WORD_MEANING_LANGUAGES.map(({ code }) => code));
-if (!languageCodes.length || new Set(languageCodes).size !== languageCodes.length || languageCodes.some((code) => !supported.has(code))) throw new Error('Use unique supported --languages codes: ' + [...supported].join(',') + '.');
+const languageCodes = resolveLanguageCodes(option('--languages', 'default'));
 if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 10) throw new Error('--batch-size must be an integer from 1 to 10.');
 if (!Number.isInteger(minIntervalMs) || minIntervalMs < 0 || minIntervalMs > 120000) throw new Error('--min-interval-ms must be an integer from 0 to 120000.');
 

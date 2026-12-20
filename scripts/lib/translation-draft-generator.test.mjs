@@ -23,7 +23,7 @@ const validByLanguage = {
 };
 
 test('defines all six locales and builds source-only translation prompts', () => {
-  assert.deepEqual(TRANSLATION_LANGUAGES.map(({ code }) => code), ['en', 'hi', 'te', 'ta', 'kn', 'ml']);
+  assert.deepEqual(TRANSLATION_LANGUAGES.map(({ code }) => code), ['en', 'te', 'hi', 'kn', 'ta', 'ml']);
   const messages = buildTranslationMessages('te', sample);
   assert.equal(messages.length, 2);
   assert.match(messages[0].content, /Do not quote, imitate/);
@@ -77,7 +77,7 @@ test('writes only the selected locales into a phased draft bundle', () => {
     chapters: [{ revision: 101 }, { revision: 202 }]
   };
   const bundle = makeDraftBundle(sourceBundle, 'abc123', [], '2026-12-14T00:00:00.000Z', ['en', 'te', 'hi']);
-  assert.deepEqual(bundle.languages.map(({ code }) => code), ['en', 'hi', 'te']);
+  assert.deepEqual(bundle.languages.map(({ code }) => code), ['en', 'te', 'hi']);
 });
 
 test('records source attribution and keeps source rights review pending', () => {

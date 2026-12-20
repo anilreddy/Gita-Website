@@ -33,7 +33,7 @@ test('tokenizes canonical Sanskrit with punctuation boundaries used by editorial
   assert.deepEqual(canonicalSanskritTokens(' धर्मक्षेत्रे, कुरुक्षेत्रे। समवेता॥ '), ['धर्मक्षेत्रे', 'कुरुक्षेत्रे', 'समवेता']);
 });
 test('builds source-only prompts and declares all six supported locales', () => {
-  assert.deepEqual(WORD_MEANING_LANGUAGES.map(({ code }) => code), ['en', 'hi', 'te', 'ta', 'kn', 'ml']);
+  assert.deepEqual(WORD_MEANING_LANGUAGES.map(({ code }) => code), ['en', 'te', 'hi', 'kn', 'ta', 'ml']);
   const messages = buildWordMeaningMessages('te', sample);
   assert.match(messages[0].content, /Do not consult, quote, imitate/);
   assert.match(messages[0].content, /canonicalTokens is the sole authority for word boundaries and order/);

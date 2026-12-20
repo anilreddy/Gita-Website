@@ -24,7 +24,7 @@
       <input id="daily-date" type="date" name="date" value={data.selectedDate ?? ''} />
       <button type="submit">{translate(locale, 'daily.viewDate')}</button>
     </form>
-    <DailyWisdom {locale} selection={data.dailyWisdom} /><p class="method-link"><a href={localizePath(locale, '/about')}>{translate(locale, 'ui.sourceMethodology')} ↗</a></p></div>
+    <DailyWisdom {locale} selection={data.dailyWisdom} selectedDate={data.selectedDate} /><p class="method-link"><a href={localizePath(locale, '/about')}>{translate(locale, 'ui.sourceMethodology')} ↗</a></p></div>
 </main>
 <style>
   .daily-page { min-height:65vh; padding-bottom:5rem; }

@@ -135,13 +135,16 @@ test('draft word meanings render one section heading', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: 'Word-by-word meaning', level: 2 }),
   ).toHaveCount(1);
+  const wordMeaningSection = page.locator('section').filter({
+    has: page.getByRole('heading', { name: 'Word-by-word meaning', level: 2 }),
+  });
   await expect(
-    page.getByText('AI-assisted draft · Pending review', { exact: true }),
-  ).toBeVisible();
+    wordMeaningSection.locator('.review-badge'),
+  ).toContainText('AI-assisted draft · Pending review');
 
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    const badgeStyles = await page.locator('.review-badge').evaluate((badge) => {
+    const badgeStyles = await wordMeaningSection.locator('.review-badge').evaluate((badge) => {
       const styles = getComputedStyle(badge);
       const bounds = badge.getBoundingClientRect();
       return {

@@ -233,10 +233,8 @@ function decodeAgentJson(responseText) {
 
 export function parseAgentResponse(agentName, responseText, record) {
   const providerRecord = getProviderRecord(record);
-  let decoded;
-  try {
-    decoded = JSON.parse(String(responseText ?? ""));
-  } catch {
+  const decoded = decodeAgentJson(responseText);
+  if (!decoded) {
     return {
       status: "REVIEW",
       findings: [],
@@ -244,18 +242,12 @@ export function parseAgentResponse(agentName, responseText, record) {
         {
           code: "malformed_agent_response",
           severity: "review",
-          message:
-            "Agent response was not valid JSON matching the findings contract.",
+          message: "Agent response was not valid JSON matching the findings contract.",
         },
       ],
     };
   }
-  if (
-    !decoded ||
-    typeof decoded !== "object" ||
-    Array.isArray(decoded) ||
-    !Array.isArray(decoded.findings)
-  ) {
+  if (!Array.isArray(decoded.findings)) {
     return {
       status: "REVIEW",
       findings: [],
@@ -263,8 +255,7 @@ export function parseAgentResponse(agentName, responseText, record) {
         {
           code: "malformed_agent_response",
           severity: "review",
-          message:
-            "Agent response must be a JSON object containing a findings array.",
+          message: "Agent response must be a JSON object containing a findings array.",
         },
       ],
     };

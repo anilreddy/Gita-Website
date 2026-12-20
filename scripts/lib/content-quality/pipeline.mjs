@@ -682,7 +682,7 @@ export async function runVerificationPipeline({
         try {
           result = await agentRunner(agentName, record, { providerPool, signal });
         } catch (error) {
-          reportProgress({ event: "agent_threw", batch: batchNumber, recordId: record.id, reference: record.reference ?? null, language: record.language, agent: agentName, elapsedMs: Date.now() - startedAt, error: error instanceof Error ? error.message : String(error) });
+          reportProgress({ event: "agent_threw", batch: batchNumber, recordId: record.id, reference: record.reference ?? null, language: record.language, agent: agentName, elapsedMs: Date.now() - startedAt, errorName: error instanceof Error ? error.name : "UnknownError" });
           throw error;
         } finally {
           clearInterval(heartbeat);

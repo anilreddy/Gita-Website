@@ -53,6 +53,7 @@ const VALUE_OPTIONS = new Set([
   "--timeout-ms",
   "--min-interval-ms",
   "--max-attempts",
+  "--progress-interval-ms",
   "--provider-order",
 ]);
 const BOOLEAN_OPTIONS = new Set([
@@ -395,6 +396,7 @@ function printHelp() {
       "  --timeout-ms N                      Provider request timeout (default: 45000)",
       "  --min-interval-ms N                  Per-provider rate interval (default: 1000)",
       "  --max-attempts N                    Retry count (default: 3; maximum 5)",
+      "  --progress-interval-ms N             Active-agent heartbeat interval (default: 30000)",
       "  --refresh                           Bypass cached AI results but retain append-only correction history",
       "  --no-resume                         Do not reuse cache entries in this run (prior state is preserved)",
       "  --fail-on-fail                      Exit 3 if any record triages FAIL",
@@ -463,6 +465,13 @@ try {
     120_000,
   );
   const maxAttempts = numericOption(parsed, "--max-attempts", 3, 1, 5);
+  const progressIntervalMs = numericOption(
+    parsed,
+    "--progress-interval-ms",
+    30_000,
+    5_000,
+    300_000,
+  );
   const generatedAt = option(parsed, "--as-of", new Date().toISOString());
   if (!Number.isFinite(Date.parse(generatedAt)))
     throw new Error("--as-of must be a valid ISO date/time.");
@@ -513,6 +522,30 @@ try {
     : ProviderPool.fromEnvironment(process.env);
   const resume = !parsed.booleans.has("--no-resume");
   const state = await loadQualityState(stateFile);
+  const logProgress = (event) => {
+    process.stdout.write(`[content-quality] ${JSON.stringify(event)}\\n`);
+  };
+  logProgress({
+    event: "run_started",
+    at: new Date().toISOString(),
+    datasetRecords: dataset.records.length,
+    selectedRecords: dataset.records.filter((record) =>
+      languages.includes(record.language) &&
+      (!reference || record.reference === reference) &&
+      (!recordId || record.id === recordId) &&
+      (!kind || record.kind === kind),
+    ).length,
+    languages,
+    batchSize,
+    concurrency,
+    progressIntervalMs,
+    resume,
+    refresh: parsed.booleans.has("--refresh"),
+    cachedAgentResults: Object.keys(state.cache ?? {}).length,
+    configuredProviders: providerPool
+      ? providerPool.configuredProviders()
+      : [],
+  });
   const result = await runVerificationPipeline({
     dataset,
     providerPool,
@@ -533,6 +566,8 @@ try {
     resume,
     batchSize,
     concurrency,
+    progressIntervalMs,
+    onProgress: logProgress,
   });
 
   const correctionResult = createCorrectionProposals(

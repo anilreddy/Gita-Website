@@ -612,6 +612,7 @@ try {
     publicationEligible: false,
     humanVerificationClaimed: false,
   };
+  logProgress({ event: "reports_written", at: new Date().toISOString(), reportFiles: Object.keys(reports), outputDir: finalSummary.reports });
   process.stdout.write(`${JSON.stringify(finalSummary, null, 2)}\n`);
 
   if (

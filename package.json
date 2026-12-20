@@ -51,11 +51,11 @@
     "postcss": "^8.5.35",
     "prettier": "^3.10.3",
     "prettier-plugin-svelte": "^4.2.0",
-    "svelte-check": "^4.8.0",
+    "svelte-check": "^4.8.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3",
-    "vite": "^8.4.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2",
-    "wrangler": "^4.173.1"
+    "wrangler": "^4.175.0"
   }
 }

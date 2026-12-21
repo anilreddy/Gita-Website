@@ -234,20 +234,20 @@ test('language switching retains the chapter and verse reference without an Engl
   await expect(page.getByRole('heading', { level: 1 })).toContainText('2');
 });
 
-test('incomplete draft word-meaning bundles remain withheld', async ({ page }) => {
+test('complete draft word-meaning bundles render only as clearly labelled provisional content', async ({ page }) => {
   await page.goto('/en/gita/chapter-2/verse-47');
-  await expect(
-    page.getByRole('heading', { name: 'Word-by-word meaning', level: 2 }),
-  ).toHaveCount(1);
   const wordMeaningSection = page.locator('.draft-word-section');
-  await expect(wordMeaningSection.locator('.status')).toContainText(
-    'Word-by-word meanings are not yet available for this verse.',
+  await expect(
+    wordMeaningSection.getByRole('heading', { name: 'Word-by-word meaning', level: 2 }),
+  ).toBeVisible();
+  await expect(wordMeaningSection.locator('.review-badge')).toContainText(
+    'AI-assisted draft · Pending review',
   );
-  // The checked-in chunks currently contain only a partial snapshot. The
-  // server gate must not label or expose those partial records as a complete
-  // AI-assisted draft corpus.
-  await expect(wordMeaningSection.locator('.review-badge')).toHaveCount(0);
-  await expect(wordMeaningSection.locator('.word-list')).toHaveCount(0);
+  await expect(wordMeaningSection.locator('.word-list li').first()).toBeVisible();
+  await expect(wordMeaningSection.locator('.draft-notice')).toContainText(
+    'have not been linguistically or rights reviewed',
+  );
+  await expect(wordMeaningSection.locator('.status')).toHaveCount(0);
 });
 
 test('simple explanation renders exactly one heading', async ({ page }) => {

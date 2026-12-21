@@ -16,17 +16,12 @@ const draftRecord = {
 describe("draft word meanings (server-side provisional gate)", () => {
   it("reports the checked-in records and validates completeness", () => {
     const counts = countDraftWordMeaningRecords();
-    expect(counts.total).toBeGreaterThan(0);
-    expect(counts.total).toBeLessThanOrEqual(2099);
+    expect(counts.total).toBe(2100);
     expect(Object.values(counts.byLanguage).reduce((sum, count) => sum + count, 0)).toBe(
       counts.total,
     );
-    expect(isDraftWordMeaningBundleComplete()).toBe(
-      counts.total === 2099 &&
-        counts.byLanguage.en === 700 &&
-        counts.byLanguage.hi === 700 &&
-        counts.byLanguage.te === 699,
-    );
+    expect(counts.byLanguage).toEqual({ en: 700, hi: 700, te: 700 });
+    expect(isDraftWordMeaningBundleComplete()).toBe(true);
   });
 
   it.each([
@@ -34,15 +29,9 @@ describe("draft word meanings (server-side provisional gate)", () => {
     ["hi", 3],
     ["te", 1],
   ] as const)(
-    "serves a labelled provisional draft in %s only when the full bundle exists",
+    "serves a labelled provisional draft in %s when the full bundle exists",
     (language, verse) => {
       const result = getDraftWordMeanings(1, verse, language);
-
-      if (!isDraftWordMeaningBundleComplete()) {
-        expect(result).toBeNull();
-        return;
-      }
-
       expect(result).not.toBeNull();
       expect(result?.record).toMatchObject({
         chapter: 1,
@@ -69,6 +58,18 @@ describe("draft word meanings (server-side provisional gate)", () => {
     },
   );
 
+  it("serves the restored Telugu word meaning for 15.13", () => {
+    const result = getDraftWordMeanings(15, 13, "te");
+    expect(result).not.toBeNull();
+    expect(result?.record.items).toContainEqual(
+      expect.objectContaining({
+        sanskritWord: "भूत्वा",
+        transliteration: "bhūtvā",
+        localizedMeaning: "అయి; రూపంలో ఉండి",
+      }),
+    );
+  });
+
   it("does not expose draft word meanings for unsupported locales", () => {
     expect(getDraftWordMeanings(1, 1, "kn")).toBeNull();
     expect(getDraftWordMeanings(1, 1, "ta")).toBeNull();
@@ -77,13 +78,6 @@ describe("draft word meanings (server-side provisional gate)", () => {
 
   it("returns null for a verse that does not exist", () => {
     expect(getDraftWordMeanings(99, 99, "en")).toBeNull();
-  });
-
-  it("returns null for te 15.13, which is intentionally absent from the snapshot", () => {
-    expect(getDraftWordMeanings(15, 13, "te")).toBeNull();
-    if (isDraftWordMeaningBundleComplete()) {
-      expect(getDraftWordMeanings(15, 13, "en")).not.toBeNull();
-    }
   });
 
   it("never serves a non-draft / verified-looking record as provisional", () => {

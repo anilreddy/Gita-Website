@@ -1,4 +1,4 @@
-import sourceFile from "../../../data/word-meanings/source.json";
+import bundleFile from "../../../data/word-meanings/drafts.bundle.json";
 import {
   CONTENT_AVAILABLE_LOCALES,
   type ContentAvailableLocale,
@@ -7,12 +7,10 @@ import {
 /**
  * Server-side provisional gate for word-by-word meanings.
  *
- * Chunks are discovered at build time rather than imported by a hard-coded
- * list. This keeps the module buildable while a split bundle is being
- * assembled, and automatically includes newly committed chunks.
+ * The complete, versioned JSON bundle is the single source of truth. Keep it
+ * imported server-side and return only a whitelisted per-verse slice.
  *
- * IMPORTANT: the bundle is not served at all until every expected record is
- * present. A partial checkout must never look like a complete corpus.
+ * IMPORTANT: never serve a partial or unexpected corpus as if it were complete.
  */
 export interface DraftWordMeaningItem {
   wordOrder: number;
@@ -55,9 +53,10 @@ interface DraftWordMeaningRecord {
   isAiAssisted: boolean;
 }
 
-interface WordMeaningChunk {
-  chapter: number;
-  language: string;
+interface DraftWordMeaningBundle {
+  schemaVersion: number;
+  contentType: string;
+  source: DraftWordMeaningSource;
   records: DraftWordMeaningRecord[];
 }
 
@@ -66,16 +65,9 @@ const expectedTotal = Object.values(expectedCounts).reduce(
   (total, count) => total + count,
   0,
 );
-
-const chunkModules = import.meta.glob<WordMeaningChunk>(
-  "../../../data/word-meanings/chunks/chunk-*.json",
-  { eager: true, import: "default" },
-);
-const chunks = Object.values(chunkModules);
-const bundleSource = (sourceFile as { source: DraftWordMeaningSource }).source;
-const records: DraftWordMeaningRecord[] = chunks.flatMap(
-  (chunk) => chunk.records ?? [],
-);
+const bundle = bundleFile as DraftWordMeaningBundle;
+const bundleSource = bundle.source;
+const records = Array.isArray(bundle.records) ? bundle.records : [];
 const supportedLanguages = new Set<string>(CONTENT_AVAILABLE_LOCALES);
 
 const recordCounts: Record<string, number> = {};
@@ -84,6 +76,8 @@ for (const record of records) {
 }
 
 const bundleComplete =
+  bundle.schemaVersion === 1 &&
+  bundle.contentType === "word_meanings" &&
   records.length === expectedTotal &&
   Object.entries(expectedCounts).every(
     ([language, count]) => recordCounts[language] === count,

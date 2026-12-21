@@ -6,22 +6,19 @@ import { loadWordMeaningsBundle } from './word-meanings-bundle.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const canonicalBundle = await loadWordMeaningsBundle(
-  resolve(root, 'data/word-meanings'),
+  resolve(root, 'data/word-meanings/drafts.bundle.json'),
 );
 const bundleFor = (locale) => ({
   ...canonicalBundle,
   records: canonicalBundle.records.filter((record) => record.language === locale),
 });
-const expectedCounts = { en: 700, hi: 700, te: 699 };
+const expectedCounts = { en: 700, hi: 700, te: 700 };
 
 for (const [locale, expectedCount] of Object.entries(expectedCounts)) {
   test(`${locale} checked-in word-meaning records are valid and review-gated`, () => {
     const bundle = bundleFor(locale);
     assert.equal(bundle.contentType, 'word_meanings');
-    // A partial split may be present while a large generated bundle is being
-    // transferred. The server-side gate independently refuses to serve it
-    // until all expected records are checked in.
-    assert.ok(bundle.records.length <= expectedCount);
+    assert.equal(bundle.records.length, expectedCount);
     assert.equal(bundle.source.rightsReviewStatus, 'pending');
 
     const keys = new Set();
@@ -45,7 +42,14 @@ for (const [locale, expectedCount] of Object.entries(expectedCounts)) {
   });
 }
 
-test('Telugu 15.13 remains explicitly unavailable rather than inventing a gloss', () => {
+test('Telugu 15.13 includes the corrected भूत्वा gloss and remains review-gated', () => {
   const bundle = bundleFor('te');
-  assert.equal(bundle.records.some((record) => record.chapter === 15 && record.verse === 13), false);
+  const record = bundle.records.find((entry) => entry.chapter === 15 && entry.verse === 13);
+  assert.ok(record, 'Telugu 15.13 must be present in the complete bundle');
+  const item = record.items.find((entry) => entry.sanskritWord === 'भूत्वा');
+  assert.ok(item, 'भूत्वा must be present');
+  assert.equal(item.transliteration, 'bhūtvā');
+  assert.equal(item.localizedMeaning, 'అయి; రూపంలో ఉండి');
+  assert.equal(record.workflowStatus, 'draft');
+  assert.equal(record.reviewStatus, 'pending');
 });

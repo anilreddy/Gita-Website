@@ -60,7 +60,7 @@ interface DraftWordMeaningBundle {
   records: DraftWordMeaningRecord[];
 }
 
-const expectedCounts: Record<string, number> = { en: 700, hi: 700, te: 699 };
+const expectedCounts: Record<string, number> = { en: 700, hi: 700, te: 700 };
 const expectedTotal = Object.values(expectedCounts).reduce(
   (total, count) => total + count,
   0,

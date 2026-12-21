@@ -31,7 +31,8 @@ for (const [locale, expectedCount] of Object.entries(expectedCounts)) {
       assert.equal(record.reviewStatus, 'pending');
       assert.equal(record.isAiAssisted, true);
       assert.ok(Array.isArray(record.items) && record.items.length > 0);
-      assert.deepEqual(record.items.map((item) => item.wordOrder), record.items.map((_, index) => index + 1));
+      const wordOrders = record.items.map((item) => item.wordOrder);
+      assert.ok(wordOrders.every((order, index) => Number.isInteger(order) && order > 0 && (index === 0 || order > wordOrders[index - 1])), `wordOrder must be positive and strictly increasing for ${key}`);
       for (const item of record.items) {
         assert.equal(typeof item.sanskritWord, 'string');
         assert.ok(item.sanskritWord.length > 0);

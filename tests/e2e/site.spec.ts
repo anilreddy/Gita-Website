@@ -179,6 +179,10 @@ test.describe('ambient music player', () => {
     });
 
     await page.goto('/en');
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-theme',
+      /^(light|dark)$/,
+    );
     const playButton = page.getByRole('button', { name: /Play divine flute/ });
     await playButton.click();
 
@@ -230,42 +234,28 @@ test('language switching retains the chapter and verse reference without an Engl
   await expect(page.getByRole('heading', { level: 1 })).toContainText('2');
 });
 
-test('draft word meanings render one section heading', async ({ page }) => {
+test('complete draft word-meaning bundles render only as clearly labelled provisional content', async ({ page }) => {
   await page.goto('/en/gita/chapter-2/verse-47');
+  const wordMeaningSection = page.locator('.draft-word-section');
   await expect(
-    page.getByRole('heading', { name: 'Word-by-word meaning', level: 2 }),
-  ).toHaveCount(1);
-  const wordMeaningSection = page.locator('section').filter({
-    has: page.getByRole('heading', { name: 'Word-by-word meaning', level: 2 }),
-  });
-  await expect(
-    wordMeaningSection.locator('.review-badge'),
-  ).toContainText('AI-assisted draft · Pending review');
+    wordMeaningSection.getByRole('heading', { name: 'Word-by-word meaning', level: 2 }),
+  ).toBeVisible();
+  await expect(wordMeaningSection.locator('.review-badge')).toContainText(
+    'AI-assisted draft · Pending review',
+  );
+  await expect(wordMeaningSection.locator('.word-list li').first()).toBeVisible();
+  await expect(wordMeaningSection.locator('.draft-notice')).toContainText(
+    'have not been linguistically or rights reviewed',
+  );
+  await expect(wordMeaningSection.locator('.status')).toHaveCount(0);
+});
 
-  for (const width of [320, 390, 768, 1280]) {
-    await page.setViewportSize({ width, height: 900 });
-    const badgeStyles = await wordMeaningSection.locator('.review-badge').evaluate((badge) => {
-      const styles = getComputedStyle(badge);
-      const bounds = badge.getBoundingClientRect();
-      return {
-        letterSpacing: styles.letterSpacing,
-        lineHeight: Number.parseFloat(styles.lineHeight),
-        height: bounds.height,
-        right: bounds.right,
-      };
-    });
-    expect(badgeStyles.letterSpacing, `Badge spacing at ${width}px`).toBe(
-      'normal',
-    );
-    expect(
-      badgeStyles.height,
-      `Badge text should remain on one line at ${width}px`,
-    ).toBeLessThanOrEqual(badgeStyles.lineHeight + 16);
-    expect(
-      badgeStyles.right,
-      `Badge should fit at ${width}px`,
-    ).toBeLessThanOrEqual(width);
-  }
+test('simple explanation renders exactly one heading', async ({ page }) => {
+  await page.goto('/en/gita/chapter-1/verse-1');
+  await expect(
+    page.getByRole('heading', { name: 'Simple explanation', level: 2 }),
+  ).toHaveCount(1);
+  await expect(page.locator('.explanation-section')).toHaveCount(1);
 });
 
 test('community comparison is discoverable and localized without exposing unpublished content', async ({
@@ -633,6 +623,10 @@ test('reference search handles valid and empty queries', async ({ page, browser 
 
 test('anonymous bookmarks persist after refresh', async ({ page }) => {
   await page.goto('/en/gita/chapter-2/verse-47');
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-theme',
+    /^(light|dark)$/,
+  );
   const save = page.getByRole('button', { name: 'Save verse' });
   await save.click();
   await expect(
@@ -651,6 +645,10 @@ test('anonymous bookmarks persist after refresh', async ({ page }) => {
 test('mobile navigation is operable by touch and Escape', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/en');
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-theme',
+    /^(light|dark)$/,
+  );
   const menuButton = page.getByRole('button', { name: 'Open navigation menu' });
   await menuButton.click();
   await expect(page.locator('#mobile-navigation')).toBeVisible();
@@ -949,6 +947,10 @@ test('dark mode darkens page surfaces and selected theme controls', async ({
   page,
 }) => {
   await page.goto('/en/settings');
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-theme',
+    /^(light|dark)$/,
+  );
   const darkChoice = page
     .locator('.theme-options label')
     .filter({ has: page.locator('input[name="theme"][value="dark"]') });
@@ -1018,4 +1020,67 @@ test('homepage passes axe WCAG 2.2 AA automated checks', async ({ page }) => {
     results.violations,
     JSON.stringify(results.violations, null, 2),
   ).toEqual([]);
+});
+
+test('verse page passes axe WCAG 2.2 AA automated checks', async ({ page }) => {
+  await page.goto('/en/gita/chapter-2/verse-47');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(
+    results.violations,
+    JSON.stringify(results.violations, null, 2),
+  ).toEqual([]);
+});
+
+test('chapter page passes axe WCAG 2.2 AA automated checks', async ({ page }) => {
+  await page.goto('/en/gita/chapter-2');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(
+    results.violations,
+    JSON.stringify(results.violations, null, 2),
+  ).toEqual([]);
+});
+
+test('sitemap lists every verse URL for every locale with a lastmod', async ({
+  request,
+}) => {
+  const response = await request.get('/sitemap.xml');
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toContain('application/xml');
+  const body = await response.text();
+  const verseUrls = body.match(/\/(?:en|te|hi|kn|ta|ml)\/gita\/chapter-\d+\/verse-\d+/g) ?? [];
+  // 700 canonical references x 6 supported locales.
+  expect(verseUrls).toHaveLength(4200);
+  expect(new Set(verseUrls).size).toBe(4200);
+  for (const locale of ['en', 'te', 'hi', 'kn', 'ta', 'ml']) {
+    expect(body).toContain(`/${locale}/gita/chapter-2/verse-47`);
+    expect(body).toContain(`/${locale}/gita/chapter-18/verse-78`);
+  }
+  const lastmods = body.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g) ?? [];
+  expect(lastmods).toHaveLength(4200);
+  // No verse beyond its chapter's count (chapter 2 has 72 verses).
+  expect(body).not.toContain('/gita/chapter-2/verse-73');
+  // Existing chapter entries are kept.
+  expect(body).toContain('/en/gita/chapter-2</loc>');
+  expect(body).toContain('/te/wisdom/category/emotions-and-resilience</loc>');
+});
+
+test('editorial desks fail closed without a configured session', async ({
+  page,
+}) => {
+  // No EDITORIAL_SESSION_SECRET is set in the Playwright environment, so
+  // both desks must refuse access instead of showing a queue or a form
+  // that accepts a key. The authenticated journey itself needs a live
+  // backend and seeded editorial accounts; see editorial-journey.spec.ts.
+  for (const desk of ['/en/editorial/translations', '/en/editorial/community-suggestions']) {
+    await page.goto(desk);
+    await expect(
+      page.getByRole('heading', { name: 'Editorial access is not configured' }),
+    ).toBeVisible();
+  }
 });

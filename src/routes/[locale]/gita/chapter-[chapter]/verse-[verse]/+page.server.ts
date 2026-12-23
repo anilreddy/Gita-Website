@@ -11,6 +11,7 @@ import {
 } from "$lib/server/published-content";
 import { getProvisionalVerse } from "$lib/server/provisional-content";
 import { getDraftSimpleExplanation } from "$lib/server/draft-explanations";
+import { getDraftWordMeanings } from "$lib/server/draft-word-meanings";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ fetch, params, platform }) => {
@@ -47,6 +48,7 @@ export const load: PageServerLoad = async ({ fetch, params, platform }) => {
   const locale = params.locale as Locale;
   const provisionalVerse = getProvisionalVerse(chapterNumber, verseNumber, locale);
   const draftSimpleExplanation = getDraftSimpleExplanation(chapterNumber, verseNumber, locale);
+  const draftWordMeanings = getDraftWordMeanings(chapterNumber, verseNumber, locale);
   const [
     publishedVerse,
     publishedTranslation,
@@ -99,6 +101,7 @@ export const load: PageServerLoad = async ({ fetch, params, platform }) => {
     publishedTranslation,
     publishedWordMeanings,
     publishedExplanation,
+    draftWordMeanings,
     draftSimpleExplanation,
     translationLanguages,
   };

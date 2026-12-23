@@ -1,10 +1,14 @@
-# Six-language original translation draft generation
+# Translation draft generation (English, Hindi, Telugu; six languages as long-term target)
 
 ## Approval and scope
 
 This workflow prepares original AI-assisted translations directly from the pinned Sanskrit source. It does not copy modern published translations. The long-term target is 700 canonical references in each of English, Hindi, Telugu, Tamil, Kannada, and Malayalam (4,200 draft records). The initial rollout is limited to English, Telugu, and Hindi (2,100 records); Kannada, Tamil, and Malayalam remain marked “Coming soon” until their drafts and editorial review are complete.
 
 User approval to proceed authorizes this project to prepare the draft content. It does not establish the legal rights status of the underlying source edition or approve any translation for publication. The generator therefore records source rights as pending and every translation as AI-assisted, draft, and pending review.
+
+## Current status
+
+As of 2026-12-20, drafts exist only for English, Hindi, and Telugu: `data/translations/drafts.bundle.json` holds 2,100 records (700 per language), all with review status `pending`. No Kannada, Tamil, or Malayalam drafts have been generated, and **0 of 700 verses are verified or published**. The workflow cannot currently run as documented: its required input, the Sanskrit source bundle `data/scripture/wikisource-700.bundle.json`, is not present in the repository.
 
 ## Required GitHub configuration
 
@@ -22,7 +26,7 @@ The generator uses Google's OpenAI-compatible Chat Completions endpoint with a s
 1. Open GitHub Actions in the repository.
 2. Select **Generate six-language translation drafts**.
 3. Choose **Run workflow** on the intended branch.
-4. The workflow verifies the pinned Sanskrit revisions, extracts and validates the 700-verse source, and generates all six language batches.
+4. The workflow verifies the pinned Sanskrit revisions, extracts and validates the 700-verse source, and generates the selected language batches (English, Hindi, Telugu by default).
 5. It creates a **draft pull request** containing `data/translations/drafts.bundle.json` and uploads the audit/review artifacts.
 
 The generator resumes from an existing partial bundle only when its Sanskrit source SHA-256 matches the current source text and pinned edition revision. If a workflow run is interrupted, its final step uploads the partial bundle as an artifact. Start another workflow run and supply that prior run ID in **resume_from_run_id** to restore the partial bundle. It refuses to mix translations generated from different source revisions. It retries transient API failures, limits concurrency, validates target script and exact verse coverage per batch, and serializes atomic checkpoints.

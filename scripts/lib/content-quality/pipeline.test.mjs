@@ -102,6 +102,26 @@ const runWithFixture = (options = {}) =>
     ...options,
   });
 
+
+test("progress events expose batch, agent, cache, checkpoint, and completion state", async () => {
+  const events = [];
+  await runWithFixture({ onProgress: (event) => events.push(event) });
+  const names = events.map(({ event }) => event);
+  assert.ok(names.includes("pipeline_started"));
+  assert.ok(names.includes("batch_started"));
+  assert.ok(names.includes("batch_ready"));
+  assert.ok(names.includes("agent_started"));
+  assert.ok(names.includes("agent_completed"));
+  assert.ok(names.includes("checkpoint_saving"));
+  assert.ok(names.includes("checkpoint_saved"));
+  assert.ok(names.includes("batch_completed"));
+  assert.ok(names.includes("pipeline_completed"));
+  assert.equal(names.filter((name) => name === "agent_started").length, 4);
+  assert.equal(names.filter((name) => name === "agent_completed").length, 4);
+  assert.equal(events.find(({ event }) => event === "pipeline_started").plannedAgentChecks, 4);
+  assert.equal(events.find(({ event }) => event === "pipeline_completed").cacheHits, 0);
+});
+
 test("independent PASS results are triaged as automated PASS, never human verified or publishable", async () => {
   const result = await runWithFixture();
   assert.equal(result.records[0].status, "PASS");
@@ -325,6 +345,43 @@ test("transient provider failures are not cached and unconfigured agents stay RE
   assert.ok(
     noProvider.issues.some((item) => item.code === "provider_not_configured"),
   );
+});
+
+test("malformed agent responses are not cached and are retried on resume", async () => {
+  const state = createEmptyQualityState();
+  let calls = 0;
+  const runner = async (agent) => {
+    calls += 1;
+    return {
+      agent,
+      status: "REVIEW",
+      findings: [],
+      issues: [{
+        code: "malformed_agent_response",
+        severity: "review",
+        message: "Invalid response envelope.",
+      }],
+      provider: "gemini",
+      model: "test-model",
+      attempts: 1,
+      fallbackFailures: [],
+    };
+  };
+  const options = {
+    dataset: makeDataset(),
+    providerPool: fixtureProviderPool,
+    state,
+    generatedAt: "2026-12-14T00:00:00.000Z",
+    selection: { languages: ["en"] },
+    fixtureVersion: "malformed-cache-test-v1",
+    agentRunner: runner,
+  };
+  await runVerificationPipeline(options);
+  assert.equal(calls, 4);
+  assert.equal(Object.keys(state.cache).length, 0);
+  await runVerificationPipeline(options);
+  assert.equal(calls, 8);
+  assert.equal(Object.keys(state.cache).length, 0);
 });
 
 test("deterministic-only mode performs no AI calls and keeps records unverified", async () => {

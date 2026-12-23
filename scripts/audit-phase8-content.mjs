@@ -6,6 +6,7 @@ import {
   auditPhase8Content,
   PHASE8_EXPECTED_LOCALES,
 } from "./lib/phase8-content-audit.mjs";
+import { loadWordMeaningsBundle } from "./lib/word-meanings-bundle.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -13,6 +14,7 @@ const valueOptions = new Set([
   "--data-root",
   "--static-root",
   "--source",
+  "--word-meanings-bundle",
   "--json-out",
   "--as-of",
 ]);
@@ -55,7 +57,7 @@ async function canonicalPath(path) {
 
 if (args.includes("--help")) {
   process.stdout.write(
-    "Usage: node scripts/audit-phase8-content.mjs [--data-root data] [--static-root static/data] [--source path] [--json-out path] [--as-of ISO_DATE]\n" +
+    "Usage: node scripts/audit-phase8-content.mjs [--data-root data] [--static-root static/data] [--source path] [--word-meanings-bundle path] [--json-out path] [--as-of ISO_DATE]\n" +
       "Read-only by default. JSON output must be outside repository/configured content roots and the selected source bundle.\n" +
       "Exit codes: 0 = structurally audited (still pending human review), 1 = structural or input errors, 2 = Sanskrit source bundle missing.\n",
   );
@@ -139,7 +141,7 @@ try {
     explanationBundle,
     dailyQuoteBundle,
     witness,
-    ...wordMeaningBundles
+    wordMeaningsBundle,
   ] = await Promise.all([
     readJSON(resolve(dataRoot, "scripture/wikisource-revisions.json")),
     readJSON(sourcePath, { optional: true }),
@@ -149,8 +151,17 @@ try {
     readJSON(resolve(dataRoot, "scripture/independent-witness-template.json"), {
       optional: true,
     }),
-    ...PHASE8_EXPECTED_LOCALES.map((language) =>
-      readJSON(resolve(staticRoot, `word-meanings/${language}.json`)),
+    // Word meanings live in the split server-only bundle since the
+    // draft-bundle leak fix (data/word-meanings/source.json +
+    // chunks/chunk-NNN.json); the old per-locale static files under
+    // static/data/word-meanings/ were deleted, and the single 7 MB
+    // drafts.bundle.json is not checked in. Split it per locale here so
+    // the audit still receives the per-locale bundle objects it expects.
+    // --word-meanings-bundle still accepts a single generated bundle file.
+    loadWordMeaningsBundle(
+      args.includes("--word-meanings-bundle")
+        ? resolve(root, option("--word-meanings-bundle", ""))
+        : resolve(dataRoot, "word-meanings"),
     ),
   ]);
   revisionManifest = manifest;
@@ -160,9 +171,15 @@ try {
   dailyQuotes = dailyQuoteBundle;
   independentWitness = witness;
   wordMeanings = Object.fromEntries(
-    PHASE8_EXPECTED_LOCALES.map((language, index) => [
+    PHASE8_EXPECTED_LOCALES.map((language) => [
       language,
-      wordMeaningBundles[index],
+      {
+        ...wordMeaningsBundle,
+        languages: wordMeaningsBundle.languages,
+        records: (wordMeaningsBundle.records ?? []).filter(
+          (record) => record.language === language,
+        ),
+      },
     ]),
   );
 } catch (error) {

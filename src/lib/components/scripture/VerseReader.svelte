@@ -19,6 +19,7 @@
   export let publishedWordMeanings: ApiPublishedWordMeaningSet | null = null;
   export let publishedExplanation: ApiPublishedExplanation | null = null;
   export let draftSimpleExplanation: { record: import('$lib/server/draft-explanations').DraftSimpleExplanation; source: import('$lib/server/draft-explanations').DraftExplanationSource } | null = null;
+  export let draftWordMeanings: { record: import('$lib/server/draft-word-meanings').DraftWordMeaning; source: import('$lib/server/draft-word-meanings').DraftWordMeaningSource } | null = null;
   export let translationLanguages: Locale[] = [];
   $: translationText = publishedTranslation?.text ?? null;
   $: translationSource = publishedTranslation?.source.name ?? null;
@@ -75,12 +76,14 @@
         <p class="ai-note">{translate(locale, 'ui.aiAssisted')}</p>
       {/if}
     {:else}
-      <DraftWordMeanings {locale} {chapter} {verse} />
+      <DraftWordMeanings {locale} draft={draftWordMeanings} />
     {/if}
   </section>
 
-  <section class="editorial-section" aria-labelledby="explanation-heading">
-    <h2 id="explanation-heading">{translate(locale, 'ui.explanation')}</h2>
+  <section class="editorial-section explanation-section" aria-label={translate(locale, 'ui.explanation')}>
+    {#if publishedExplanation || !draftSimpleExplanation}
+      <h2 class="explanation-heading">{translate(locale, 'ui.explanation')}</h2>
+    {/if}
     {#if publishedExplanation}
       <p class="explanation" lang={locale}>{publishedExplanation.text}</p>
       <p class="interpretation-meta" lang={locale}>
@@ -114,6 +117,7 @@
   .reader-stack { display:grid; gap:1.5rem; }
   .editorial-section { display:grid; gap:.8rem; }
   .editorial-section h2 { margin:0; font:600 1.32rem/1.25 var(--font-display),sans-serif; letter-spacing:0; }
+  .explanation-heading { white-space:normal; overflow-wrap:anywhere; letter-spacing:0; }
   .editorial-section p { margin:0; color:var(--ink-muted); line-height:1.8; }
   .word-list { display:grid; gap:.75rem; margin:0; padding-left:1.45rem; }
   .word-list li { padding:.55rem .4rem; border-bottom:1px solid var(--border); }

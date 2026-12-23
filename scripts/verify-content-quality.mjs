@@ -28,6 +28,7 @@ import {
 } from "./lib/content-quality/state.mjs";
 import { resolveLanguageCodes } from "./lib/content-quality/languages.mjs";
 import { runVerificationPipeline } from "./lib/content-quality/pipeline.mjs";
+import { loadWordMeaningsBundle } from "./lib/word-meanings-bundle.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const VALUE_OPTIONS = new Set([
@@ -38,6 +39,7 @@ const VALUE_OPTIONS = new Set([
   "--explanations",
   "--daily-quotes",
   "--word-meanings-root",
+  "--word-meanings-bundle",
   "--wisdom-drafts",
   "--output-dir",
   "--state-file",
@@ -53,6 +55,7 @@ const VALUE_OPTIONS = new Set([
   "--timeout-ms",
   "--min-interval-ms",
   "--max-attempts",
+  "--progress-interval-ms",
   "--provider-order",
 ]);
 const BOOLEAN_OPTIONS = new Set([
@@ -170,6 +173,16 @@ async function loadWorkspaceDataset(parsed) {
   const wordMeaningsRoot = parsed.values.has("--word-meanings-root")
     ? await resolveInputPath(root, option(parsed, "--word-meanings-root", ""))
     : resolve(staticRoot, "word-meanings");
+  // Word meanings live in the split server-only bundle since the
+  // draft-bundle leak fix (data/word-meanings/source.json +
+  // chunks/chunk-NNN.json); the old per-locale static files were deleted,
+  // and the single 7 MB drafts.bundle.json is not checked in. Prefer the
+  // split bundle, split per locale, and fall back to per-locale files only
+  // if it is absent. --word-meanings-bundle still accepts a single
+  // generated bundle file.
+  const wordMeaningsBundlePath = parsed.values.has("--word-meanings-bundle")
+    ? await resolveInputPath(root, option(parsed, "--word-meanings-bundle", ""))
+    : resolve(dataRoot, "word-meanings");
   const wisdomPath = await resolveInputPath(
     root,
     option(parsed, "--wisdom-drafts", "src/lib/data/wisdom-drafts.ts"),
@@ -182,15 +195,32 @@ async function loadWorkspaceDataset(parsed) {
       readOptionalJson(dailyQuotePath),
     ]);
   const wordMeanings = {};
-  for (const { code } of LANGUAGE_REGISTRY) {
-    const path = resolve(wordMeaningsRoot, `${code}.json`);
-    try {
-      await access(path);
-    } catch (error) {
-      if (error?.code === "ENOENT") continue;
-      throw error;
+  let wordMeaningsBundle = null;
+  try {
+    wordMeaningsBundle = await loadWordMeaningsBundle(wordMeaningsBundlePath);
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+  }
+  if (wordMeaningsBundle && Array.isArray(wordMeaningsBundle.records)) {
+    for (const { code } of LANGUAGE_REGISTRY) {
+      wordMeanings[code] = {
+        ...wordMeaningsBundle,
+        records: wordMeaningsBundle.records.filter(
+          (record) => record.language === code,
+        ),
+      };
     }
-    wordMeanings[code] = await readOptionalJson(path);
+  } else {
+    for (const { code } of LANGUAGE_REGISTRY) {
+      const path = resolve(wordMeaningsRoot, `${code}.json`);
+      try {
+        await access(path);
+      } catch (error) {
+        if (error?.code === "ENOENT") continue;
+        throw error;
+      }
+      wordMeanings[code] = await readOptionalJson(path);
+    }
   }
   let wisdomDrafts = [];
   try {
@@ -395,6 +425,7 @@ function printHelp() {
       "  --timeout-ms N                      Provider request timeout (default: 45000)",
       "  --min-interval-ms N                  Per-provider rate interval (default: 1000)",
       "  --max-attempts N                    Retry count (default: 3; maximum 5)",
+      "  --progress-interval-ms N             Active-agent heartbeat interval (default: 30000)",
       "  --refresh                           Bypass cached AI results but retain append-only correction history",
       "  --no-resume                         Do not reuse cache entries in this run (prior state is preserved)",
       "  --fail-on-fail                      Exit 3 if any record triages FAIL",
@@ -463,6 +494,13 @@ try {
     120_000,
   );
   const maxAttempts = numericOption(parsed, "--max-attempts", 3, 1, 5);
+  const progressIntervalMs = numericOption(
+    parsed,
+    "--progress-interval-ms",
+    30_000,
+    5_000,
+    300_000,
+  );
   const generatedAt = option(parsed, "--as-of", new Date().toISOString());
   if (!Number.isFinite(Date.parse(generatedAt)))
     throw new Error("--as-of must be a valid ISO date/time.");
@@ -513,6 +551,30 @@ try {
     : ProviderPool.fromEnvironment(process.env);
   const resume = !parsed.booleans.has("--no-resume");
   const state = await loadQualityState(stateFile);
+  const logProgress = (event) => {
+    process.stdout.write(`[content-quality] ${JSON.stringify(event)}\n`);
+  };
+  logProgress({
+    event: "run_started",
+    at: new Date().toISOString(),
+    datasetRecords: dataset.records.length,
+    selectedRecords: dataset.records.filter((record) =>
+      languages.includes(record.language) &&
+      (!reference || record.reference === reference) &&
+      (!recordId || record.id === recordId) &&
+      (!kind || record.kind === kind),
+    ).length,
+    languages,
+    batchSize,
+    concurrency,
+    progressIntervalMs,
+    resume,
+    refresh: parsed.booleans.has("--refresh"),
+    cachedAgentResults: Object.keys(state.cache ?? {}).length,
+    configuredProviders: providerPool
+      ? providerPool.configuredProviders()
+      : [],
+  });
   const result = await runVerificationPipeline({
     dataset,
     providerPool,
@@ -533,6 +595,8 @@ try {
     resume,
     batchSize,
     concurrency,
+    progressIntervalMs,
+    onProgress: logProgress,
   });
 
   const correctionResult = createCorrectionProposals(
@@ -577,6 +641,7 @@ try {
     publicationEligible: false,
     humanVerificationClaimed: false,
   };
+  logProgress({ event: "reports_written", at: new Date().toISOString(), reportFiles: Object.keys(reports), outputDir: finalSummary.reports });
   process.stdout.write(`${JSON.stringify(finalSummary, null, 2)}\n`);
 
   if (

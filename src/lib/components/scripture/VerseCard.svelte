@@ -11,9 +11,8 @@
   export let publishedContent: ApiVerse | null = null;
   $: preview = publishedContent?.translation || publishedContent?.sanskrit || '';
   $: previewLanguage = publishedContent?.translation ? publishedContent.language : 'sa';
-  $: accessibleLabel = `${chapter}:${verse} · ${translate(locale, 'ui.chapter')} ${chapter}, ${translate(locale, 'ui.verse')} ${verse}. ${preview || translate(locale, 'ui.contentPending')}`;
-</script>
-<a class={`verse-card ${featured ? 'verse-card--featured' : ''} ${compact ? 'verse-card--compact' : ''}`} href={localizePath(locale, `/gita/chapter-${chapter}/verse-${verse}`)} aria-label={compact ? accessibleLabel : undefined}>
+  </script>
+<a class={`verse-card ${featured ? 'verse-card--featured' : ''} ${compact ? 'verse-card--compact' : ''}`} href={localizePath(locale, `/gita/chapter-${chapter}/verse-${verse}`)}>
   <span class="verse-ref">{chapter}:{verse}</span>
   {#if !compact}
     <span class="verse-copy"><strong>{translate(locale, 'ui.chapter')} {chapter} · {translate(locale, 'ui.verse')} {verse}</strong><small class:sanskrit-preview={previewLanguage === 'sa'} lang={preview ? previewLanguage : locale}>{preview || translate(locale, 'ui.contentPending')}</small></span>

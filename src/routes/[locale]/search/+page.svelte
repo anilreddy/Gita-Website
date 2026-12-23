@@ -34,7 +34,7 @@
   :global(.search-hero .search-form) { width:100%; min-height:4.2rem; }
   .search-results-section { display:grid; gap:1.4rem; padding-block:2.8rem 4rem; }
   .result-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
-  .result-heading h2,.discovery-heading h2 { margin:0; font:650 1.8rem/1.2 var(--font-display),sans-serif; letter-spacing:-.045em; }
+  .result-heading h2,.discovery-heading h2 { margin:0; font:600 1.8rem/1.2 var(--font-display),sans-serif; letter-spacing:0; }
   .result-heading span { display:inline-grid; min-width:2rem; min-height:2rem; place-items:center; border-radius:999px; padding-inline:.5rem; color:var(--ink-muted); background:var(--surface-sand); font-size:.8rem; font-weight:650; }
   .discovery-heading .eyebrow { margin:0 0 .4rem; color:var(--accent); }
   .discovery-heading p:last-child { margin:.5rem 0 0; color:var(--ink-muted); }

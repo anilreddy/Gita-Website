@@ -255,7 +255,7 @@
       500 clamp(2.1rem, 5vw, 3.6rem)/1.1 var(--font-display),
       Georgia,
       serif;
-    letter-spacing: -0.04em;
+    letter-spacing:0;
   }
   .page-heading > p:not(.eyebrow) {
     max-width: 50rem;

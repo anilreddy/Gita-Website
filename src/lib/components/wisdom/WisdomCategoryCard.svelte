@@ -23,7 +23,7 @@
   @media (hover: hover) { .category-card:hover { transform:translateY(-3px); border-color:var(--border-strong); box-shadow:var(--shadow-soft); } }
   .category-number { position:absolute; top:1rem; right:1.15rem; color:var(--ink-soft); font:500 1.2rem/1 var(--font-display),Georgia,serif; }
   .symbol { color:var(--color-bronze); font-size:1.6rem; line-height:1; }
-  h3 { max-width:15rem; margin:1.2rem 0 .5rem; font:650 1.2rem/1.28 var(--font-display),sans-serif; letter-spacing:-.035em; }
+  h3 { max-width:15rem; margin:1.2rem 0 .5rem; font:600 1.2rem/1.28 var(--font-display),sans-serif; letter-spacing:0; }
   p { margin:0 0 1.25rem; color:var(--ink-muted); font-size:.88rem; line-height:1.65; }
   .category-meta { display:flex; align-items:center; justify-content:space-between; gap:.8rem; margin-top:auto; border-top:1px solid var(--border); padding-top:.9rem; color:var(--color-bronze); font-size:.79rem; font-weight:700; }
   @media (prefers-reduced-motion:reduce) { .category-card:hover { transform:none; } }

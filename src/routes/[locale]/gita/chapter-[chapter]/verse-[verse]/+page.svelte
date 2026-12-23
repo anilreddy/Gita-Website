@@ -97,7 +97,7 @@
   .reading-article { padding-top:2rem; }
   .verse-header { position:relative; margin-bottom:2.2rem; border-bottom:1px solid var(--border); padding-bottom:1.3rem; }
   .eyebrow { margin:0 0 .8rem; }
-  h1 { display:flex; align-items:baseline; gap:.18em; margin:0; color:var(--ink); font:650 clamp(3.1rem,8vw,5.2rem)/1 var(--font-display),sans-serif; letter-spacing:-.07em; }
+  h1 { display:flex; align-items:baseline; gap:.18em; margin:0; color:var(--ink); font:600 clamp(3.1rem,8vw,5.2rem)/1 var(--font-display),sans-serif; letter-spacing:0; }
   h1 span { color:var(--color-gold); font-size:.7em; }
   .verse-context { margin:.85rem 0 0; color:var(--ink-muted); font-family:var(--font-sanskrit),var(--font-body),serif; font-size:1.05rem; line-height:1.7; }
   .reader-tools { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; margin-top:1.4rem; }

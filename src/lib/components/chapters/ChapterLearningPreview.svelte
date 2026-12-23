@@ -31,7 +31,7 @@
   .learning-preview { display:grid; gap:.85rem; width:100%; margin:1.5rem 0 .5rem; border:1px solid var(--border); border-radius:var(--radius-card); padding:clamp(1rem,2.5vw,1.5rem); background:var(--surface-raised); }
   .preview-heading { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem .8rem; }
   .preview-heading p { margin:0; color:var(--ink-soft); font-size:.76rem; }
-  h2 { margin:0; font:650 clamp(1.35rem,3vw,1.8rem)/1.25 var(--font-display),sans-serif; letter-spacing:-.04em; }
+  h2 { margin:0; font:600 clamp(1.35rem,3vw,1.8rem)/1.25 var(--font-display),sans-serif; letter-spacing:0; }
   h3 { margin:0; font-size:.88rem; font-weight:750; }
   .overview { margin:0; color:var(--ink-muted); font-size:.98rem; line-height:1.8; }
   .preview-section { display:grid; gap:.5rem; }

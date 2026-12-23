@@ -36,7 +36,7 @@
   .archive-filter input:focus-visible,.archive-filter button:focus-visible { outline:3px solid var(--focus-ring); outline-offset:3px; }
   .archive { display:grid; gap:1rem; }
   .archive .eyebrow { margin:0 0 .4rem; color:var(--color-bronze); }
-  h2 { margin:0; font:650 1.55rem/1.2 var(--font-display),sans-serif; letter-spacing:-.04em; }
+  h2 { margin:0; font:600 1.55rem/1.2 var(--font-display),sans-serif; letter-spacing:0; }
   .method-link { margin:0; text-align:right; }
   .method-link a { color:var(--color-bronze); font-size:.85rem; font-weight:700; text-decoration:none; }
   @media (max-width:560px) {

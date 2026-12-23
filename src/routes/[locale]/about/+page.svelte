@@ -48,7 +48,7 @@
   .about-content section { max-width:58rem; }
   .about-content section { display:grid; gap:.7rem; }
   .about-content .eyebrow { margin:0; color:var(--color-bronze); }
-  h2 { margin:0; font:650 clamp(1.55rem,3vw,2rem)/1.2 var(--font-display),sans-serif; letter-spacing:-.04em; }
+  h2 { margin:0; font:600 clamp(1.55rem,3vw,2rem)/1.2 var(--font-display),sans-serif; letter-spacing:0; }
   .about-content section>p:not(.eyebrow) { margin:0; color:var(--ink-muted); line-height:1.85; }
   .yoga-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; }
   .yoga-grid article { border:1px solid var(--border); border-radius:var(--radius-md); padding:1rem; background:var(--surface-raised); }

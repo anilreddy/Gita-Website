@@ -24,7 +24,7 @@
   .wisdom-card:focus-visible { border-color:var(--accent); }
   @media (hover: hover) { .wisdom-card:hover { transform:translateY(-3px); border-color:var(--border-strong); box-shadow:var(--shadow-soft); } }
   .symbol { color:var(--color-bronze); font-size:1.45rem; line-height:1; }
-  h3 { margin:.95rem 0 .45rem; font:650 1.2rem/1.28 var(--font-display),sans-serif; letter-spacing:-.035em; }
+  h3 { margin:.95rem 0 .45rem; font:600 1.2rem/1.28 var(--font-display),sans-serif; letter-spacing:0; }
   p { margin:0 0 1.1rem; color:var(--ink-muted); font-size:.89rem; line-height:1.65; }
   .topic-meta { display:flex; align-items:center; gap:.4rem; margin-top:auto; color:var(--color-bronze); font-size:.78rem; font-weight:700; }
   .compact { min-height:11rem; }

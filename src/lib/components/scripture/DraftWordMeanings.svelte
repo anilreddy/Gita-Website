@@ -118,7 +118,7 @@
 <style>
   .draft-word-section { display:grid; gap:.8rem; }
   .draft-heading { display:grid; grid-template-columns:minmax(0,1fr) minmax(13rem,auto); align-items:start; gap:.75rem 1rem; }
-  h2 { margin:0; font:650 1.32rem/1.25 var(--font-display),sans-serif; letter-spacing:-.035em; }
+  h2 { margin:0; font:600 1.32rem/1.25 var(--font-display),sans-serif; letter-spacing:0; }
   .review-badge { max-width:18rem; justify-self:end; border:1px solid var(--border); border-radius:999px; padding:.38rem .7rem; color:var(--ink-muted); background:var(--surface-highlight); font-size:.78rem; line-height:1.45; text-align:center; overflow-wrap:anywhere; }
   .word-list { display:grid; gap:.75rem; margin:0; padding-left:1.45rem; }
   .word-list li { padding:.55rem .4rem; border-bottom:1px solid var(--border); }

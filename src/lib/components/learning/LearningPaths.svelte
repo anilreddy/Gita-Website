@@ -40,7 +40,7 @@
 <style>
   .paths-section { display:grid; gap:1rem; margin-top:3rem; }
   .section-heading .eyebrow { margin:0 0 .35rem; color:var(--color-bronze); }
-  h2 { margin:0; font:650 1.5rem/1.2 var(--font-display),sans-serif; letter-spacing:-.04em; }
+  h2 { margin:0; font:600 1.5rem/1.2 var(--font-display),sans-serif; letter-spacing:0; }
   .section-heading p:last-child { max-width:45rem; margin:.55rem 0 0; color:var(--ink-muted); font-size:.88rem; line-height:1.7; }
   .paths-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; }
   .path-card { display:grid; align-content:start; gap:.7rem; border:1px solid var(--border); border-radius:var(--radius-card); padding:1.1rem; background:var(--surface-raised); }

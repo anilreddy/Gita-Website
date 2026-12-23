@@ -30,7 +30,7 @@
   .result-icon { display:grid; width:2.6rem; height:2.6rem; flex:0 0 auto; place-items:center; border-radius:50%; color:var(--color-bronze); background:var(--accent-soft); }
   .result-copy { display:grid; flex:1; gap:.15rem; min-width:0; }
   .result-type { color:var(--color-bronze); font-size:.7rem; font-weight:750; letter-spacing:.08em; text-transform:uppercase; }
-  strong { font:650 1.04rem/1.35 var(--font-display),sans-serif; letter-spacing:-.025em; }
+  strong { font:600 1.04rem/1.35 var(--font-display),sans-serif; letter-spacing:0; }
   small { color:var(--ink-muted); font-size:.84rem; line-height:1.5; }
   small.result-source { font-size:.72rem; }
   :global(.result-arrow) { flex:0 0 auto; color:var(--color-bronze); }

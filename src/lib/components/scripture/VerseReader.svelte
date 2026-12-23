@@ -113,7 +113,7 @@
 <style>
   .reader-stack { display:grid; gap:1.5rem; }
   .editorial-section { display:grid; gap:.8rem; }
-  .editorial-section h2 { margin:0; font:650 1.32rem/1.25 var(--font-display),sans-serif; letter-spacing:-.035em; }
+  .editorial-section h2 { margin:0; font:600 1.32rem/1.25 var(--font-display),sans-serif; letter-spacing:0; }
   .editorial-section p { margin:0; color:var(--ink-muted); line-height:1.8; }
   .word-list { display:grid; gap:.75rem; margin:0; padding-left:1.45rem; }
   .word-list li { padding:.55rem .4rem; border-bottom:1px solid var(--border); }

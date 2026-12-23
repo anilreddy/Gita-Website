@@ -29,7 +29,7 @@
   .chapter-count { border-radius:999px; padding:.3rem .55rem; color:var(--ink-muted); background:var(--surface-sand); font-size:.68rem; font-weight:700; white-space:nowrap; }
   .chapter-title-block { min-width:0; margin:.8rem 0 .65rem; overflow-wrap:anywhere; }
   .sanskrit-title { margin:0 0 .25rem; color:var(--color-bronze); font-family:var(--font-sanskrit),serif; font-size:1.08rem; line-height:1.6; overflow-wrap:anywhere; }
-  h3 { margin:0; font:650 1.22rem/1.28 var(--font-display),sans-serif; letter-spacing:-.035em; overflow-wrap:anywhere; }
+  h3 { margin:0; font:600 1.22rem/1.28 var(--font-display),sans-serif; letter-spacing:0; overflow-wrap:anywhere; }
   .transliteration { margin:.25rem 0 0; color:var(--ink-soft); font-size:.77rem; line-height:1.5; }
   .summary { margin:0 0 1.2rem; color:var(--ink-muted); font-size:.88rem; line-height:1.6; }
   .card-action { display:flex; align-items:center; gap:.35rem; margin-top:auto; color:var(--color-bronze); font-size:.84rem; font-weight:700; }

@@ -44,7 +44,7 @@
   --button-foreground: #172233;
   --reader-scale: 1;
 
-  --font-display: 'Inter Variable';
+  --font-display: 'Playfair Display Variable', Georgia, 'Noto Serif Devanagari';
   --font-body: 'Inter Variable';
   --font-editorial: 'Playfair Display Variable';
   --font-sanskrit: 'Noto Serif Devanagari';

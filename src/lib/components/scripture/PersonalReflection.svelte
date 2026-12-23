@@ -43,7 +43,7 @@
   .reflection-card { display:grid; gap:.8rem; border:1px solid var(--border); border-radius:var(--radius-card); padding:1.15rem; background:var(--surface-raised); }
   .reflection-heading,.reflection-footer { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
   .eyebrow { display:flex; align-items:center; gap:.4rem; margin:0 0 .35rem; color:var(--color-bronze); font-size:.78rem; }
-  h2 { margin:0; font:650 1.25rem/1.25 var(--font-display),sans-serif; letter-spacing:-.03em; }
+  h2 { margin:0; font:600 1.25rem/1.25 var(--font-display),sans-serif; letter-spacing:0; }
   .saved-status { display:inline-flex; align-items:center; gap:.3rem; color:var(--color-success); font-size:.78rem; }
   textarea { width:100%; min-height:8rem; resize:vertical; border:1px solid var(--border); border-radius:.65rem; padding:.8rem; color:var(--ink); background:var(--surface); font:inherit; line-height:1.65; }
   textarea:focus-visible,button:focus-visible { outline:3px solid var(--focus-ring); outline-offset:3px; }

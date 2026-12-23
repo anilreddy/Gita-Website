@@ -32,7 +32,7 @@ html[lang^='kn'] { --font-body: var(--font-kannada); --font-display: var(--font-
 html[lang^='ta'] { --font-body: var(--font-tamil); --font-display: var(--font-tamil); }
 html[lang^='ml'] { --font-body: var(--font-malayalam); --font-display: var(--font-malayalam); }
 
-.font-display { font-family: var(--font-display), -apple-system, BlinkMacSystemFont, sans-serif; }
+.font-display { font-family: var(--font-display), Georgia, serif; }
 .font-editorial { font-family: var(--font-editorial), Georgia, serif; }
 .font-sanskrit { font-family: var(--font-sanskrit), serif; }
 .text-balance { text-wrap: balance; }
@@ -42,7 +42,7 @@ html[lang^='ml'] { --font-body: var(--font-malayalam); --font-display: var(--fon
 .page-surface { min-height: 65vh; background: var(--surface-parchment); color: var(--ink); }
 .page-section { padding-block: clamp(3.5rem, 7vw, 7rem); }
 .eyebrow { color: var(--accent); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; line-height: 1.4; text-transform: uppercase; }
-.section-heading { max-width: 46rem; margin: 0; font-family: var(--font-display), -apple-system, BlinkMacSystemFont, sans-serif; font-size: clamp(1.9rem, 3.2vw, 2.75rem); font-weight: 650; letter-spacing: -0.055em; line-height: 1.1; text-wrap: balance; }
+.section-heading { max-width: 46rem; margin: 0; font-family: var(--font-display), Georgia, serif; font-size: clamp(1.9rem, 3.2vw, 2.75rem); font-weight: 600; letter-spacing: 0; line-height: 1.15; text-wrap: balance; }
 .section-copy { max-width: 42rem; color: var(--ink-muted); font-size: 1.0625rem; line-height: 1.8; }
 
 @media (max-width: 767px) {

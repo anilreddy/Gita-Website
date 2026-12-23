@@ -824,10 +824,10 @@
   h1 {
     margin: 0.25rem 0 0.45rem;
     font:
-      650 clamp(2rem, 4vw, 3rem)/1.08 var(--font-display),
+      600 clamp(2rem, 4vw, 3rem)/1.08 var(--font-display),
       Georgia,
       serif;
-    letter-spacing: -0.045em;
+    letter-spacing:0;
   }
   .intro {
     margin: 0;
@@ -898,7 +898,7 @@
   .conversation-header h2 {
     margin: 0.3rem 0 0;
     font:
-      650 1.25rem/1.2 var(--font-display),
+      600 1.25rem/1.2 var(--font-display),
       Georgia,
       serif;
   }
@@ -1219,7 +1219,7 @@
   .context-empty h2 {
     margin: 0.25rem 0 0;
     font:
-      650 1.55rem/1.1 var(--font-display),
+      600 1.55rem/1.1 var(--font-display),
       Georgia,
       serif;
   }

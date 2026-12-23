@@ -865,7 +865,7 @@
       500 clamp(1.5rem, 3.5vw, 2.15rem)/1.2 var(--font-display),
       Georgia,
       serif;
-    letter-spacing: -0.025em;
+    letter-spacing:0;
     overflow-wrap: anywhere;
   }
   .chapter-mark {

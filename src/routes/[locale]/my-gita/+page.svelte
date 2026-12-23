@@ -128,7 +128,7 @@
   .section-heading > div { min-width:0; }
   .section-heading > a { min-width:0; white-space:normal; text-align:right; overflow-wrap:anywhere; }
   .section-heading .eyebrow { margin:0 0 .3rem; color:var(--color-bronze); font-size:.75rem; }
-  h2 { margin:0; font:650 1.5rem/1.2 var(--font-display),sans-serif; letter-spacing:-.04em; }
+  h2 { margin:0; font:600 1.5rem/1.2 var(--font-display),sans-serif; letter-spacing:0; }
   .section-heading>a { color:var(--color-bronze); font-size:.82rem; font-weight:650; text-decoration:none; }
   .journey-list { display:grid; gap:.55rem; }
   .journey-item { display:flex; align-items:center; gap:.85rem; min-width:0; border:1px solid var(--border); border-radius:.8rem; padding:.75rem; color:inherit; background:var(--surface-raised); text-decoration:none; }

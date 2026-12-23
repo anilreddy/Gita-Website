@@ -57,7 +57,7 @@
 </section>
 <style>
   .chapter-summary { display:grid; justify-items:start; max-width:52rem; }
-  h1 { margin:1rem 0 .2rem; font:650 clamp(2rem,5vw,3.35rem)/1.06 var(--font-display),sans-serif; letter-spacing:-.055em; text-wrap:balance; }
+  h1 { margin:1rem 0 .2rem; font:600 clamp(2rem,5vw,3.35rem)/1.1 var(--font-display),sans-serif; letter-spacing:0; text-wrap:balance; }
   h2 { margin:.55rem 0 .2rem; font-size:.85rem; font-weight:750; }
   .sanskrit { margin:.3rem 0 0; color:var(--color-bronze); font:400 clamp(1.4rem,3vw,2rem)/1.65 var(--font-sanskrit),serif; }
   .transliteration { margin:.2rem 0 .8rem; color:var(--ink-soft); }

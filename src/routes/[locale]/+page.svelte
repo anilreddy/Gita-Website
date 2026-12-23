@@ -121,7 +121,7 @@
   .hero-kicker { display:flex; align-items:center; gap:.8rem; color:var(--color-gold); }
   .hero-kicker p { margin:0; font-size:.78rem; font-weight:700; letter-spacing:.15em; text-transform:uppercase; }
   .kicker-line { width:2.4rem; height:1px; background:var(--color-gold); }
-  h1 { max-width:50rem; margin:1.3rem 0 1.1rem; font:650 clamp(3.1rem,6.7vw,5.7rem)/1.01 var(--font-display),sans-serif; letter-spacing:-.065em; text-wrap:balance; }
+  h1 { max-width:50rem; margin:1.3rem 0 1.1rem; font:600 clamp(3.1rem,6.7vw,5.7rem)/1.08 var(--font-display),sans-serif; letter-spacing:0; text-wrap:balance; }
   .hero-description { max-width:39rem; margin:0; color:rgba(245,239,228,.78); font-size:clamp(1rem,1.5vw,1.15rem); line-height:1.8; }
   .hero-actions { display:flex; flex-wrap:wrap; gap:.8rem; margin-top:2rem; }
   :global(.hero-secondary) { color:var(--color-ivory)!important; border-color:rgba(245,239,228,.43)!important; }

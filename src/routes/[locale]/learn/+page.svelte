@@ -54,14 +54,14 @@
   .assistant-promo:focus-visible { outline:3px solid var(--focus-ring); outline-offset:3px; }
   .assistant-promo-icon { display:grid; width:2.65rem; height:2.65rem; flex:none; place-items:center; border-radius:50%; color:var(--color-bronze); background:var(--surface-highlight); }
   .assistant-promo-copy { display:grid; min-width:0; gap:.2rem; }
-  .assistant-promo-copy strong { font:650 1rem/1.25 var(--font-display),Georgia,serif; }
+  .assistant-promo-copy strong { font:600 1rem/1.25 var(--font-display),Georgia,serif; }
   .assistant-promo-copy span { color:var(--ink-muted); font-size:.78rem; line-height:1.45; }
   .assistant-promo-arrow { flex:none; margin-left:auto; color:var(--color-bronze); }
   .section-title { display:flex; min-width:0; align-items:end; justify-content:space-between; gap:1rem; margin-bottom:1rem; }
   .section-title > div { min-width:0; }
   .section-title h2 { overflow-wrap:anywhere; }
   .section-title .eyebrow { margin:0 0 .35rem; color:var(--color-bronze); }
-  h2 { margin:0; font:650 1.55rem/1.2 var(--font-display),sans-serif; letter-spacing:-.04em; }
+  h2 { margin:0; font:600 1.55rem/1.2 var(--font-display),sans-serif; letter-spacing:0; }
   .section-title>a { color:var(--color-bronze); font-size:.83rem; font-weight:700; text-decoration:none; white-space:nowrap; }
   .concepts-title { margin-top:3rem; }
   .learning-aside { position:sticky; top:1rem; display:grid; gap:1rem; }

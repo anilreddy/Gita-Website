@@ -93,7 +93,7 @@
 <style>
   .data-controls { display:grid; gap:.9rem; margin-top:2.5rem; border:1px solid var(--border); border-radius:var(--radius-card); padding:1.2rem; background:var(--surface-raised); }
   .eyebrow { margin:0 0 .3rem; color:var(--color-bronze); font-size:.75rem; }
-  h2 { margin:0; font:650 1.1rem/1.35 var(--font-display),sans-serif; letter-spacing:-.025em; }
+  h2 { margin:0; font:600 1.1rem/1.35 var(--font-display),sans-serif; letter-spacing:0; }
   .privacy-note,.status { margin:0; color:var(--ink-muted); font-size:.8rem; line-height:1.65; }
   .data-actions { display:flex; flex-wrap:wrap; gap:.55rem; }
   button { display:inline-flex; min-height:2.6rem; align-items:center; gap:.45rem; border:1px solid var(--border); border-radius:999px; padding:.55rem .85rem; color:var(--ink); background:var(--surface); font-size:.8rem; font-weight:650; cursor:pointer; }

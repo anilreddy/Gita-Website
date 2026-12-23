@@ -37,7 +37,7 @@
 <style>
   .collection-manager { display:grid; gap:.8rem; border:1px solid var(--border); border-radius:var(--radius-card); padding:1rem; background:var(--surface-raised); }
   .eyebrow { margin:0 0 .25rem; color:var(--color-bronze); font-size:.75rem; }
-  h2 { margin:0; font:650 1.1rem/1.3 var(--font-display),sans-serif; letter-spacing:-.025em; }
+  h2 { margin:0; font:600 1.1rem/1.3 var(--font-display),sans-serif; letter-spacing:0; }
   form { display:flex; flex-wrap:wrap; gap:.5rem; }
   input { min-width:12rem; flex:1; min-height:2.6rem; border:1px solid var(--border); border-radius:.6rem; padding:.55rem .7rem; color:var(--ink); background:var(--surface); font:inherit; font-size:.82rem; }
   button { display:inline-flex; min-height:2.6rem; align-items:center; gap:.4rem; border:1px solid var(--border); border-radius:999px; padding:.5rem .75rem; color:var(--color-bronze); background:var(--surface); font-size:.78rem; font-weight:650; cursor:pointer; }

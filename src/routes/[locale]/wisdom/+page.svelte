@@ -37,7 +37,7 @@
   .category-list { padding-block:3rem 1rem; }
   .category-heading-row { display:flex; width:100%; max-width:none; align-items:flex-end; justify-content:space-between; gap:1.5rem; margin-bottom:1.5rem; }
   .category-heading-row .eyebrow { margin:0 0 .45rem; color:var(--color-bronze); }
-  .category-heading-row h2 { margin:0; font:650 clamp(1.6rem,3vw,2rem)/1.2 var(--font-display),sans-serif; letter-spacing:-.04em; }
+  .category-heading-row h2 { margin:0; font:600 clamp(1.6rem,3vw,2rem)/1.2 var(--font-display),sans-serif; letter-spacing:0; }
   .category-heading-row>span { color:var(--ink-soft); font-size:.8rem; }
   .publication-note { margin:1.5rem 0 0; border-top:1px solid var(--border); padding-top:1rem; color:var(--ink-soft); font-size:.82rem; line-height:1.6; }
   @media (max-width:620px) { .category-heading-row { align-items:flex-start; flex-direction:column; gap:.5rem; } .category-list { padding-top:2.2rem; } }

@@ -647,7 +647,7 @@
     color: var(--ink);
     font-family: var(--font-display), Georgia, serif;
     font-weight: 500;
-    letter-spacing: -0.025em;
+    letter-spacing:0;
   }
   h1 {
     margin: 0.2rem 0 0.65rem;

@@ -49,11 +49,11 @@
     max-width: 58rem;
     margin: 0;
     color: var(--ink);
-    font-family: var(--font-display), -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--font-display), Georgia, serif;
     font-size: clamp(2.7rem, 6.1vw, 5rem);
-    font-weight: 670;
-    letter-spacing: -0.065em;
-    line-height: 1.01;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.08;
     text-wrap: balance;
   }
   .page-hero__description {

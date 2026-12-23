@@ -192,9 +192,9 @@
     margin: 0;
     color: var(--ink);
     font:
-      670 clamp(2.2rem, 5vw, 3.8rem)/1.04 var(--font-display),
+      600 clamp(2.2rem, 5vw, 3.8rem)/1.08 var(--font-display),
       sans-serif;
-    letter-spacing: -0.06em;
+    letter-spacing:0;
     text-wrap: balance;
   }
   .intro {
@@ -213,9 +213,9 @@
   .panel h2 {
     margin-top: 0;
     font:
-      650 1.2rem/1.3 var(--font-display),
+      600 1.2rem/1.3 var(--font-display),
       sans-serif;
-    letter-spacing: -0.03em;
+    letter-spacing:0;
   }
   .panel form,
   .filters form {

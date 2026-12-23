@@ -76,7 +76,7 @@
 <style>
   .draft-explanation { display:grid; gap:.9rem; }
   .heading-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.65rem; }
-  h2 { margin:0; font:650 1.32rem/1.25 var(--font-display),sans-serif; letter-spacing:-.035em; }
+  h2 { margin:0; font:600 1.32rem/1.25 var(--font-display),sans-serif; letter-spacing:0; }
   .draft-badge { max-width:100%; border:1px solid var(--border); border-radius:999px; padding:.38rem .7rem; color:var(--ink-muted); background:var(--surface-highlight); font-size:.78rem; line-height:1.45; text-align:center; }
   .main-explanation { margin:0; color:var(--ink); font:400 1.13rem/1.85 var(--font-body),serif; white-space:pre-wrap; }
   .detail-block { display:grid; gap:.3rem; }

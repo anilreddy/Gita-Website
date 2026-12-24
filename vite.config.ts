@@ -1,5 +1,5 @@
 import cloudflareAdapter from '@sveltejs/adapter-cloudflare';
-import amplifyAdapter from 'amplify-adapter';
+import amplifyGen3Adapter from '@aws-amplifygen3/adapter-sveltekit';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vitest/config';
@@ -10,8 +10,8 @@ const libAlias = fileURLToPath(new URL('./src/lib', import.meta.url));
 
 export default defineConfig(({ mode }) => {
   const publicEnv = loadEnv(mode, process.cwd(), 'PUBLIC_');
-  const deploymentAdapter = process.env.DEPLOY_TARGET === 'amplify'
-    ? amplifyAdapter({ nodeVersion: 'nodejs22.x' })
+  const deploymentAdapter = process.env.DEPLOY_TARGET === 'amplify-gen3'
+    ? amplifyGen3Adapter()
     : cloudflareAdapter();
   return {
     define: {

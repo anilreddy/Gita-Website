@@ -65,6 +65,7 @@
   "overrides": {
     "@aws-amplifygen3/adapter-sveltekit": {
       "esbuild": "^0.28.2"
-    }
+    },
+    "better-auth": "1.7.16"
   }
 }

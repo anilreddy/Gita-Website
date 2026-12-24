@@ -2,7 +2,7 @@
 -- Auth identities are owned by Amplify's managed Better Auth schema. This
 -- application table stores only Gita-specific profile data.
 CREATE TABLE public.community_profiles (
-  user_id TEXT PRIMARY KEY DEFAULT auth.uid()
+  user_id TEXT PRIMARY KEY
     REFERENCES auth."user"(id) ON DELETE CASCADE,
   display_name TEXT NOT NULL
     CHECK (length(trim(display_name)) BETWEEN 1 AND 80),
@@ -34,7 +34,7 @@ CREATE POLICY community_profiles_update_own
   WITH CHECK ((SELECT auth.uid()) = user_id);
 
 GRANT SELECT ON public.community_profiles TO authenticated;
-GRANT INSERT (display_name, preferred_locale)
+GRANT INSERT (user_id, display_name, preferred_locale)
   ON public.community_profiles TO authenticated;
 GRANT UPDATE (display_name, preferred_locale)
   ON public.community_profiles TO authenticated;

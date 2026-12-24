@@ -124,6 +124,10 @@ The first code slice adds `migrations/20261224000100_create_community_profiles.s
 
 The auth configuration enables the documented `plugins.magicLink` method with a 900-second expiry and Google OAuth using a backend secret reference. The configured Google client ID is public metadata; its client secret remains an environment secret. The current custom Community UI still needs to be wired to the Amplify client SDK in a later step.
 
+### Migration checksum incident (preview)
+
+The preview deployment reported that migration `20261224000100_create_community_profiles` had already been applied with a different checksum. The cause was a later edit to that historical migration: the applied version declared `user_id` without a default and granted INSERT on `user_id`, while the edited version added `DEFAULT auth.uid()` and removed the caller-supplied `user_id` grant. Applied migrations are immutable. The fix restores the original SQL exactly and moves those two changes into `20261224000200_set_community_profile_owner_default.sql` (set the auth-derived default and revoke INSERT on `user_id`). This preserves the recorded checksum and applies the intended hardening as a forward-only migration.
+
 ## Required verification
 
 - `npm ci`, `npm run check`, `npm test`, `npm run build:amplify-gen3`

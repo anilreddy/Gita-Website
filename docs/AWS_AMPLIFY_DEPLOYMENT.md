@@ -19,14 +19,13 @@ Use Node.js 22 or later for the current repository toolchain. Amplify's SvelteKi
 The root `amplify.jsonc` declares the Amplify Gen 3 authentication configuration:
 
 - Email/password sign-up with verified email and a 12-character minimum password.
-- Email magic-link sign-in with a 15-minute token lifetime.
 - Google social sign-in.
 - Account linking for verified Google and email/password identities.
 - Seven-day sessions, a one-day refresh interval, a one-hour freshness window, and managed rate limiting.
 
 Set `GOOGLE_CLIENT_SECRET` as a **backend secret** for each Amplify environment. Never place it in `PUBLIC_*` variables, source control, or browser code. The configured Google client ID is public provider metadata; confirm that the matching OAuth client and redirect settings are configured in the Amplify environment before enabling Google sign-in for production.
 
-Amplify Gen 3 now provisions a managed PostgreSQL 17 database, managed authentication, and a PostgREST-compatible Data API for each backend branch. Its Data API enforces PostgreSQL grants and row-level security. Backend URL and publishable key are public; access control must therefore be enforced by database grants and RLS, not by hiding those values. Each branch has isolated data and users; deployments do not copy production users or rows into preview branches.
+Important: this repository does not yet define or provision an Amplify-managed Community database or a complete Amplify Data API. The authentication configuration alone does not create PostgreSQL tables, APIs, or row-level security. Those backend resources and their authorization policies must be implemented and validated before the application can use them.
 
 ## Important migration boundary
 
@@ -37,10 +36,10 @@ Do not remove the existing Go API proxy, its authorization checks, editorial mod
 1. Server/browser sign-in is wired to the Amplify Gen 3 client SDK.
 2. Existing Community profile, suggestion, withdrawal, and moderation workflows are ported to the Amplify-managed PostgreSQL database and Data API.
 3. Database grants and RLS enforce contributor ownership and moderator-only decisions. Browser-supplied identity, email, or moderator flags must never be trusted.
-4. Existing Community users and records have a reviewed, repeatable migration plan, with a tested backup and reconciliation process.
+4. There are currently no existing Community users to migrate. Create the new Community schema from scratch and verify that no production Community records exist before cutover.
 5. The localized Community page, Google sign-in, email magic link, session refresh/logout, and abuse controls pass end-to-end tests.
 
-The current Go API also serves non-Community content routes. Removing its deployment configuration before those consumers are migrated would break the website. The Fly.io deployment file and API proxy are therefore intentionally retained in this foundation change; they must be removed only in the final cutover PR after the remaining API consumers have moved.
+The Fly.io deployment configuration (`fly.toml`) and its dedicated API container build (`Dockerfile.api`) are removed in this branch as requested. The Go API source and SvelteKit API proxy are retained temporarily because existing non-Community content routes still call them. Removing the Fly deployment files does not migrate those routes to Amplify or provide them with a working API host. Complete the content API migration to Amplify-managed resources before deploying this branch as an Amplify-only production site.
 
 ## Local development and deployment
 

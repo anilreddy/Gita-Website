@@ -1,4 +1,5 @@
-import adapter from '@sveltejs/adapter-cloudflare';
+import cloudflareAdapter from '@sveltejs/adapter-cloudflare';
+import amplifyAdapter from 'amplify-adapter';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vitest/config';
@@ -9,6 +10,9 @@ const libAlias = fileURLToPath(new URL('./src/lib', import.meta.url));
 
 export default defineConfig(({ mode }) => {
   const publicEnv = loadEnv(mode, process.cwd(), 'PUBLIC_');
+  const deploymentAdapter = process.env.DEPLOY_TARGET === 'amplify'
+    ? amplifyAdapter({ nodeVersion: 'nodejs22.x' })
+    : cloudflareAdapter();
   return {
     define: {
       __SITE_ORIGIN__: JSON.stringify((publicEnv.PUBLIC_SITE_URL || 'https://gita.example').replace(/\/$/, ''))
@@ -20,7 +24,7 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [sveltekit({
       preprocess: vitePreprocess(),
-      adapter: adapter(),
+      adapter: deploymentAdapter,
       csp: {
         mode: 'auto',
         directives: {

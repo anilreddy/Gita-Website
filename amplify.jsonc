@@ -8,12 +8,6 @@
         "requireEmailVerification": true,
         "minPasswordLength": 12
       },
-      "plugins": {
-        "magicLink": {
-          "enabled": true,
-          "expiresIn": 900
-        }
-      },
       "socialProviders": {
         "google": {
           "clientId": "895663773144-9tm1ep059ai574umicdi91mim7ole0lm.apps.googleusercontent.com",

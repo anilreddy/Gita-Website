@@ -1,10 +1,27 @@
 import type { Handle } from '@sveltejs/kit/hooks';
+import { readAmplifySession } from '$lib/server/amplify-auth';
 import { isLocale } from '$lib/types/locale';
 
+const communityRoute = /^\/(?:en|te|hi|kn|ta|ml)\/community(?:\/|$)/;
+
 export const handle: Handle = async ({ event, resolve }) => {
-  const referrerPolicy = /\/community\/verify\/?$/.test(event.url.pathname)
-    ? 'no-referrer'
-    : 'strict-origin-when-cross-origin';
+  event.locals.amplifySession = null;
+  if (
+    communityRoute.test(event.url.pathname) ||
+    event.url.pathname === '/api/community/profile'
+  ) {
+    event.locals.amplifySession = await readAmplifySession(event);
+  }
+  const hasAuthCallback = [...event.url.searchParams.keys()].some(
+    (key) =>
+      /^amplifygen3_/.test(key) ||
+      key === 'error' ||
+      key === 'error_description',
+  );
+  const referrerPolicy =
+    /\/community\/verify\/?$/.test(event.url.pathname) || hasAuthCallback
+      ? 'no-referrer'
+      : 'strict-origin-when-cross-origin';
   event.setHeaders({
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',

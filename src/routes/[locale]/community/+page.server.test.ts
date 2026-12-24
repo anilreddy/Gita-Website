@@ -19,6 +19,7 @@ function event(url: string, responses: Map<string, Response>) {
       params: { locale: 'te' },
       url: new URL(url),
       platform: undefined,
+      locals: { amplifySession: null },
       setHeaders: (value: Record<string, string>) =>
         Object.assign(headers, value),
     } as unknown as Parameters<typeof load>[0],
@@ -27,6 +28,24 @@ function event(url: string, responses: Map<string, Response>) {
     headers,
     fetcher,
   };
+}
+
+function amplifySession() {
+  return {
+    access_token: 'signed-user-access-token',
+    refresh_token: '',
+    expires_at: 1_800_000_000,
+    expires_in: 3_600,
+    token_type: 'bearer',
+    user: {
+      id: 'amplify-user-1',
+      email: 'reader@example.org',
+      name: 'Reader',
+      created_at: '2026-01-01T00:00:00.000Z',
+    },
+  } as unknown as NonNullable<
+    Parameters<typeof load>[0]['locals']['amplifySession']
+  >;
 }
 
 const translation = {
@@ -146,6 +165,74 @@ describe('community page load', () => {
       '/api/v1/community/translations/compare/2/47',
     );
     expect(mock.requests).toContain('/api/v1/community/suggestions');
+  });
+
+  it('recognizes the namespaced Amplify sign-in result', async () => {
+    const responses = new Map<string, Response>([
+      [
+        '/api/v1/community/auth/config',
+        Response.json({
+          googleEnabled: false,
+          emailMagicLinkEnabled: false,
+          submissionsEnabled: false,
+        }),
+      ],
+      ['/api/v1/community/me', Response.json({}, { status: 401 })],
+    ]);
+    const mock = event(
+      'https://gita.example/te/community?amplify_auth=success',
+      responses,
+    );
+    mock.value.locals.amplifySession = amplifySession();
+
+    const result = await load(mock.value);
+
+    expect(result).toMatchObject({ authResult: 'success' });
+  });
+
+  it('does not treat a success query parameter as authentication', async () => {
+    const responses = new Map<string, Response>([
+      [
+        '/api/v1/community/auth/config',
+        Response.json({
+          googleEnabled: false,
+          emailMagicLinkEnabled: false,
+          submissionsEnabled: false,
+        }),
+      ],
+      ['/api/v1/community/me', Response.json({}, { status: 401 })],
+    ]);
+    const mock = event(
+      'https://gita.example/te/community?amplify_auth=success',
+      responses,
+    );
+
+    const result = await load(mock.value);
+
+    expect(result).toMatchObject({ authResult: 'error' });
+  });
+
+  it('maps provider callback errors to a safe localized message state', async () => {
+    const responses = new Map<string, Response>([
+      [
+        '/api/v1/community/auth/config',
+        Response.json({
+          googleEnabled: false,
+          emailMagicLinkEnabled: false,
+          submissionsEnabled: false,
+        }),
+      ],
+      ['/api/v1/community/me', Response.json({}, { status: 401 })],
+    ]);
+    const mock = event(
+      'https://gita.example/te/community?amplify_auth=success&error=access_denied&error_description=Provider+denied',
+      responses,
+    );
+    mock.value.locals.amplifySession = amplifySession();
+
+    const result = await load(mock.value);
+
+    expect(result).toMatchObject({ authResult: 'error' });
   });
 
   it('does not request arbitrary verse references outside the published Gita bounds', async () => {

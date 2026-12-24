@@ -74,15 +74,16 @@ No moderator role may be self-assigned. Role changes must be restricted to a tru
 **Exit gate:** a reviewed route-to-schema map and a complete data inventory. No production changes.
 
 ### Phase 1 — Amplify backend foundation
-- [x] Enable Google social sign-in and 15-minute email magic-link sign-in in the root Amplify auth configuration.
+- [x] Declare Google social sign-in, verified email/password sign-in (new sign-up disabled), and a 15-minute `plugins.magicLink` provider in the root auth configuration.
+- [ ] Apply that auth configuration to a local/preview backend and verify schema acceptance, `getMethods()` capability discovery, email delivery, link callback, expiry, and single-use behavior. Preserving the current email-link experience remains the migration target; configuration in `amplify.jsonc` alone does not satisfy the end-to-end gate. The UI only offers magic links when `getMethods()` reports the capability.
 - [x] Add the first Amplify PostgreSQL migration for user-owned Community profiles, referencing Amplify's managed auth user and enforcing owner-only SELECT/INSERT/UPDATE with RLS.
-- [ ] Validate the repository's Amplify Gen 3 CLI, SvelteKit adapter and build integration against the current AWS-supported toolchain.
+- [ ] Validate the repository's Amplify Gen 3 CLI and local backend workflow against the current AWS-supported toolchain. `npm run build:amplify-gen3` now compiles with the checked-in SvelteKit adapter, but that does not validate CLI deployment or an actual backend.
 - [ ] Configure exact trusted origins and per-environment provider secrets after the preview backend URL is known.
 - [ ] Add local/preview verification and tests for auth flows, trusted origins and backend connectivity.
 
-**Current status:** code foundation started. The profile migration is not yet deployed or verified against an Amplify backend. No production cutover has occurred.
+**Current status:** the frontend now has an Amplify browser client, a read-only SSR session reader, and a separate owner-scoped profile view/API. The existing Go contributor sign-in, suggestions, and moderation remain in place; no identity bridge or production cutover has occurred. The profile migration and auth flows are not yet deployed or verified against an Amplify backend.
 
-**Exit gate:** local and preview backend deploy successfully; Google and email magic-link flows complete end-to-end; no production cutover.
+**Exit gate:** local and preview backend deploy successfully; Google and the selected supported email sign-in flow complete end-to-end; RLS and callback origins are verified; no production cutover.
 
 ### Phase 2 — Community schema and APIs
 - Port profile, suggestions, withdrawal, comparison and moderation behavior.
@@ -120,9 +121,9 @@ No moderator role may be self-assigned. Role changes must be restricted to a tru
 
 ## Implemented foundation (PR branch)
 
-The first code slice adds `migrations/20261224000100_create_community_profiles.sql`. It creates `public.community_profiles`, references `auth.\"user\"(id)`, derives `user_id` from `auth.uid()`, enables RLS, and grants only owner-scoped profile reads/inserts/updates. It deliberately does not grant anonymous access or any moderator privileges. The existing Go API remains the active implementation until the remaining Community schema and endpoints are ported and verified.
+The profile migrations create `public.community_profiles`, reference Amplify's managed `auth."user"(id)`, derive `user_id` from `auth.uid()`, enable RLS, and grant only owner-scoped profile reads/inserts/updates. They deliberately do not grant anonymous access or moderator privileges. The localized Community page now has a separate Amplify account card and profile editor. Its browser auth methods are discovered from the backend; the server validates sessions through the SDK's read-only `/server` helper, and the Data API receives the verified user's JWT plus the publishable key, never service-role credentials. Profile writes require same-origin JSON requests and are further restricted by the database's RLS and column grants.
 
-The auth configuration enables the documented `plugins.magicLink` method with a 900-second expiry and Google OAuth using a backend secret reference. The configured Google client ID is public metadata; its client secret remains an environment secret. The current custom Community UI still needs to be wired to the Amplify client SDK in a later step.
+The current `amplify.jsonc` declares verified email/password sign-in (with sign-up disabled), Google OAuth, and a 15-minute `plugins.magicLink` provider, plus account linking and session settings. The auth config and provider flow have not been validated against a local or deployed Amplify backend. The UI renders magic-link sign-in only if the backend's `getMethods()` response reports it. The existing Go contributor sign-in and Go API remain active for suggestion submission, suggestion history, withdrawal, comparison, and moderation until a server-to-server identity bridge and route parity are tested. No accounts or suggestion records were migrated.
 
 ### Migration checksum incident (preview)
 

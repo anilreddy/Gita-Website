@@ -1,4 +1,7 @@
 import type { PageServerLoad } from './$types';
+import { serverAmplifyBackendConfig } from '$lib/amplify/config';
+import type { AmplifyCommunityAccount } from '$lib/amplify/types';
+import { toAmplifyCommunityAccount, getOrCreateCommunityProfile } from '$lib/server/community-profile';
 import { serverBindings } from '$lib/server/runtime-env';
 import type { Locale } from '$lib/types/locale';
 import { getProvisionalVerse } from '$lib/server/provisional-content';
@@ -90,21 +93,63 @@ async function readJSON<T>(
   }
 }
 
+function authResult(url: URL): 'success' | 'error' | 'required' | null {
+  const amplifyResult = url.searchParams.get('amplify_auth');
+  const legacyResult = url.searchParams.get('auth');
+  if (
+    amplifyResult === 'error' ||
+    legacyResult === 'error' ||
+    url.searchParams.has('error') ||
+    url.searchParams.has('error_description')
+  ) {
+    return 'error';
+  }
+  if (amplifyResult === 'success' || legacyResult === 'success') {
+    return 'success';
+  }
+  return legacyResult === 'required' ? 'required' : null;
+}
+
 export const load: PageServerLoad = async ({
   fetch,
   params,
   url,
   platform,
+  locals,
   setHeaders,
 }) => {
   setHeaders({ 'cache-control': 'no-store' });
   const locale = params.locale as Locale;
   const binding = serverBindings(platform);
+  const amplifySession = locals.amplifySession;
+  const amplifyConfig = serverAmplifyBackendConfig(platform);
+  let amplifyAccount: AmplifyCommunityAccount | null = null;
+  let amplifyProfileAvailable = false;
+  if (amplifySession && amplifyConfig) {
+    try {
+      const profile = await getOrCreateCommunityProfile(
+        amplifyConfig,
+        amplifySession,
+        locale,
+        fetch,
+      );
+      amplifyAccount = toAmplifyCommunityAccount(amplifySession, profile);
+      amplifyProfileAvailable = true;
+    } catch {
+      // Keep public reading available if the preview schema/Data API is not ready.
+      amplifyAccount = toAmplifyCommunityAccount(amplifySession, null);
+    }
+  }
   const [authResponse, userResponse] = await Promise.all([
     readJSON<CommunityAuthConfig>(fetch, '/api/v1/community/auth/config'),
     readJSON<{ user: CommunityUser }>(fetch, '/api/v1/community/me'),
   ]);
   const user = userResponse.ok ? (userResponse.data?.user ?? null) : null;
+  const requestedAuthResult = authResult(url);
+  const resolvedAuthResult =
+    requestedAuthResult === 'success' && !amplifySession && !user
+      ? 'error'
+      : requestedAuthResult;
 
   const rawChapter = url.searchParams.get('chapter');
   const rawVerse = url.searchParams.get('verse');
@@ -136,6 +181,9 @@ export const load: PageServerLoad = async ({
     locale,
     authConfig: authResponse.ok ? authResponse.data : null,
     user,
+    amplifyAccount,
+    amplifyConfigured: Boolean(amplifyConfig),
+    amplifyProfileAvailable,
     initialChapter: hasReference ? chapter : 2,
     initialVerse: hasReference ? verse : 47,
     comparison: comparisonResponse?.ok ? comparisonResponse.data : null,
@@ -148,11 +196,7 @@ export const load: PageServerLoad = async ({
     suggestions: suggestionsResponse?.ok
       ? (suggestionsResponse.data?.items ?? [])
       : [],
-    authResult:
-      url.searchParams.get('auth') === 'success' ||
-      url.searchParams.get('auth') === 'error'
-        ? url.searchParams.get('auth')
-        : null,
+    authResult: resolvedAuthResult,
     apiConfigured: Boolean(binding?.API_INTERNAL_URL || !platform),
   };
 };

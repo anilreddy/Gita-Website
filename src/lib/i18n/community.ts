@@ -37,13 +37,28 @@ export const communityMessages = {
     google: 'Continue with Google',
     email: 'Email address',
     emailPlaceholder: 'you@example.com',
+    password: 'Password',
+    emailPasswordSignIn: 'Sign in with email and password',
     sendLink: 'Send a sign-in link',
     linkSent:
       'If this address can receive a sign-in link, a message will arrive shortly.',
     authUnavailable:
       'Community sign-in is not configured here yet. Public comparison remains available.',
     providerUnavailable:
-      'No sign-in provider is enabled. Public reading remains available.',
+      'Sign-in is unavailable right now. Public reading remains available.',
+    amplifyAccountTitle: 'GITA profile',
+    amplifyAccountIntro:
+      'Sign in with your GITA profile and manage your saved preferences.',
+    amplifyMigrationNotice:
+      'Profile sign-in is on Amplify. Existing translation submissions still use the contributor sign-in below while that workflow is being migrated.',
+    amplifyProfileLink: 'Manage GITA profile',
+    amplifyProfileTitle: 'Your GITA profile',
+    amplifyProfileIntro:
+      'Your display name and preferred language are stored in your owner-scoped PostgreSQL profile.',
+    amplifyProfileUnavailable:
+      'Your sign-in is active, but the profile database is not available yet.',
+    amplifyAuthRequired:
+      'Sign in with your GITA profile to manage these preferences.',
     signedIn: 'Signed in as',
     profileName: 'Display name',
     saveProfile: 'Save profile',
@@ -123,11 +138,25 @@ export const communityMessages = {
     google: 'Googleతో కొనసాగండి',
     email: 'ఇమెయిల్ చిరునామా',
     emailPlaceholder: 'you@example.com',
+    password: 'పాస్‌వర్డ్',
+    emailPasswordSignIn: 'ఇమెయిల్, పాస్‌వర్డ్‌తో సైన్ ఇన్ చేయండి',
     sendLink: 'సైన్-ఇన్ లింక్ పంపండి',
     linkSent: 'ఈ చిరునామాకు సైన్-ఇన్ లింక్ పంపగలిగితే, త్వరలో సందేశం వస్తుంది.',
     authUnavailable:
       'ఇక్కడ సముదాయ సైన్-ఇన్ ఇంకా ఏర్పాటు కాలేదు. ప్రజా పోలిక అందుబాటులో ఉంటుంది.',
-    providerUnavailable: 'సైన్-ఇన్ మార్గం ప్రారంభించలేదు. ప్రజా పఠనం అందుబాటులో ఉంటుంది.',
+    providerUnavailable: 'సైన్-ఇన్ ప్రస్తుతం అందుబాటులో లేదు. ప్రజా పఠనం అందుబాటులో ఉంటుంది.',
+    amplifyAccountTitle: 'GITA ప్రొఫైల్',
+    amplifyAccountIntro:
+      'మీ GITA ప్రొఫైల్‌తో సైన్ ఇన్ చేసి, మీ ప్రాధాన్యతలను నిర్వహించండి.',
+    amplifyMigrationNotice:
+      'ప్రొఫైల్ సైన్-ఇన్ Amplifyలో ఉంది. అనువాద సూచనల పాత సేవ వలస పూర్తయ్యే వరకు కిందనున్న సహకారి సైన్-ఇన్‌ను ఉపయోగించండి.',
+    amplifyProfileLink: 'GITA ప్రొఫైల్ నిర్వహణ',
+    amplifyProfileTitle: 'మీ GITA ప్రొఫైల్',
+    amplifyProfileIntro:
+      'మీ ప్రదర్శన పేరు, ప్రాధాన్య భాష మీకే చెందిన PostgreSQL ప్రొఫైల్‌లో భద్రపరచబడతాయి.',
+    amplifyProfileUnavailable:
+      'మీ సైన్-ఇన్ పనిచేస్తోంది, కానీ ప్రొఫైల్ డేటాబేస్ ఇంకా అందుబాటులో లేదు.',
+    amplifyAuthRequired: 'ఈ ప్రాధాన్యతలను నిర్వహించడానికి GITA ప్రొఫైల్‌తో సైన్ ఇన్ చేయండి.',
     signedIn: 'సైన్ ఇన్ చేసిన ఖాతా',
     profileName: 'ప్రదర్శన పేరు',
     saveProfile: 'ప్రొఫైల్ భద్రపరచండి',
@@ -205,12 +234,26 @@ export const communityMessages = {
     google: 'Google से जारी रखें',
     email: 'ईमेल पता',
     emailPlaceholder: 'you@example.com',
+    password: 'पासवर्ड',
+    emailPasswordSignIn: 'ईमेल और पासवर्ड से साइन इन करें',
     sendLink: 'साइन-इन लिंक भेजें',
     linkSent: 'यदि इस पते पर साइन-इन लिंक भेजा जा सकता है, तो संदेश शीघ्र पहुँच जाएगा।',
     authUnavailable:
       'यहाँ समुदाय साइन-इन अभी कॉन्फ़िगर नहीं है। सार्वजनिक तुलना उपलब्ध रहेगी।',
     providerUnavailable:
-      'कोई साइन-इन विकल्प चालू नहीं है। सार्वजनिक पठन उपलब्ध रहेगा।',
+      'अभी साइन-इन उपलब्ध नहीं है। सार्वजनिक पठन उपलब्ध रहेगा।',
+    amplifyAccountTitle: 'GITA प्रोफ़ाइल',
+    amplifyAccountIntro:
+      'अपने GITA प्रोफ़ाइल से साइन इन करें और अपनी प्राथमिकताएँ प्रबंधित करें।',
+    amplifyMigrationNotice:
+      'प्रोफ़ाइल साइन-इन Amplify पर है। अनुवाद सुझावों का पुराना कार्यप्रवाह माइग्रेट होने तक नीचे दिए गए योगदानकर्ता साइन-इन का उपयोग करें।',
+    amplifyProfileLink: 'GITA प्रोफ़ाइल प्रबंधित करें',
+    amplifyProfileTitle: 'आपकी GITA प्रोफ़ाइल',
+    amplifyProfileIntro:
+      'आपका प्रदर्शन नाम और पसंदीदा भाषा आपके स्वामित्व वाली PostgreSQL प्रोफ़ाइल में सहेजी जाती है।',
+    amplifyProfileUnavailable:
+      'आपका साइन-इन सक्रिय है, लेकिन प्रोफ़ाइल डेटाबेस अभी उपलब्ध नहीं है।',
+    amplifyAuthRequired: 'इन प्राथमिकताओं को प्रबंधित करने के लिए GITA प्रोफ़ाइल से साइन इन करें।',
     signedIn: 'साइन इन किया है',
     profileName: 'प्रदर्शन नाम',
     saveProfile: 'प्रोफ़ाइल सहेजें',
@@ -289,11 +332,25 @@ export const communityMessages = {
     google: 'Google ಮೂಲಕ ಮುಂದುವರಿಯಿರಿ',
     email: 'ಇಮೇಲ್ ವಿಳಾಸ',
     emailPlaceholder: 'you@example.com',
+    password: 'ಪಾಸ್‌ವರ್ಡ್',
+    emailPasswordSignIn: 'ಇಮೇಲ್ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಮೂಲಕ ಸೈನ್ ಇನ್ ಮಾಡಿ',
     sendLink: 'ಸೈನ್-ಇನ್ ಲಿಂಕ್ ಕಳುಹಿಸಿ',
     linkSent: 'ಈ ವಿಳಾಸಕ್ಕೆ ಸೈನ್-ಇನ್ ಲಿಂಕ್ ಕಳುಹಿಸಲು ಸಾಧ್ಯವಿದ್ದರೆ, ಸಂದೇಶ ಶೀಘ್ರದಲ್ಲೇ ಬರುತ್ತದೆ.',
     authUnavailable:
       'ಇಲ್ಲಿ ಸಮುದಾಯ ಸೈನ್-ಇನ್ ಇನ್ನೂ ಹೊಂದಿಸಲಾಗಿಲ್ಲ. ಸಾರ್ವಜನಿಕ ಹೋಲಿಕೆ ಲಭ್ಯವಿರುತ್ತದೆ.',
-    providerUnavailable: 'ಯಾವುದೇ ಸೈನ್-ಇನ್ ವಿಧಾನ ಸಕ್ರಿಯವಾಗಿಲ್ಲ. ಸಾರ್ವಜನಿಕ ಓದು ಲಭ್ಯವಿರುತ್ತದೆ.',
+    providerUnavailable: 'ಈಗ ಸೈನ್-ಇನ್ ಲಭ್ಯವಿಲ್ಲ. ಸಾರ್ವಜನಿಕ ಓದು ಲಭ್ಯವಿರುತ್ತದೆ.',
+    amplifyAccountTitle: 'GITA ಪ್ರೊಫೈಲ್',
+    amplifyAccountIntro:
+      'ನಿಮ್ಮ GITA ಪ್ರೊಫೈಲ್ ಮೂಲಕ ಸೈನ್ ಇನ್ ಮಾಡಿ, ನಿಮ್ಮ ಆದ್ಯತೆಗಳನ್ನು ನಿರ್ವಹಿಸಿ.',
+    amplifyMigrationNotice:
+      'ಪ್ರೊಫೈಲ್ ಸೈನ್-ಇನ್ Amplify ಮೂಲಕ ನಡೆಯುತ್ತದೆ. ಅನುವಾದ ಸಲಹೆಗಳ ಹಳೆಯ ಕಾರ್ಯಪ್ರವಾಹ ಸ್ಥಳಾಂತರಗೊಳ್ಳುವವರೆಗೆ ಕೆಳಗಿನ ಕೊಡುಗೆದಾರರ ಸೈನ್-ಇನ್ ಬಳಸಿ.',
+    amplifyProfileLink: 'GITA ಪ್ರೊಫೈಲ್ ನಿರ್ವಹಿಸಿ',
+    amplifyProfileTitle: 'ನಿಮ್ಮ GITA ಪ್ರೊಫೈಲ್',
+    amplifyProfileIntro:
+      'ನಿಮ್ಮ ಪ್ರದರ್ಶನ ಹೆಸರು ಮತ್ತು ಆದ್ಯತೆಯ ಭಾಷೆ ನಿಮ್ಮದೇ PostgreSQL ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ.',
+    amplifyProfileUnavailable:
+      'ನಿಮ್ಮ ಸೈನ್-ಇನ್ ಸಕ್ರಿಯವಾಗಿದೆ, ಆದರೆ ಪ್ರೊಫೈಲ್ ಡೇಟಾಬೇಸ್ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ.',
+    amplifyAuthRequired: 'ಈ ಆದ್ಯತೆಗಳನ್ನು ನಿರ್ವಹಿಸಲು GITA ಪ್ರೊಫೈಲ್ ಮೂಲಕ ಸೈನ್ ಇನ್ ಮಾಡಿ.',
     signedIn: 'ಸೈನ್ ಇನ್ ಆಗಿರುವವರು',
     profileName: 'ಪ್ರದರ್ಶನ ಹೆಸರು',
     saveProfile: 'ಪ್ರೊಫೈಲ್ ಉಳಿಸಿ',
@@ -374,13 +431,27 @@ export const communityMessages = {
     google: 'Google மூலம் தொடரவும்',
     email: 'மின்னஞ்சல் முகவரி',
     emailPlaceholder: 'you@example.com',
+    password: 'கடவுச்சொல்',
+    emailPasswordSignIn: 'மின்னஞ்சல் மற்றும் கடவுச்சொல்லுடன் உள்நுழைக',
     sendLink: 'உள்நுழைவு இணைப்பை அனுப்புங்கள்',
     linkSent:
       'இந்த முகவரிக்கு உள்நுழைவு இணைப்பை அனுப்ப முடிந்தால், செய்தி விரைவில் வரும்.',
     authUnavailable:
       'இங்கே சமூக உள்நுழைவு இன்னும் அமைக்கப்படவில்லை. பொது ஒப்பீடு தொடர்ந்து கிடைக்கும்.',
     providerUnavailable:
-      'உள்நுழைவு வழி எதுவும் இயக்கப்படவில்லை. பொது வாசிப்பு கிடைக்கும்.',
+      'தற்போது உள்நுழைவு கிடைக்கவில்லை. பொதுவாசிப்பு தொடர்ந்து கிடைக்கும்.',
+    amplifyAccountTitle: 'GITA சுயவிவரம்',
+    amplifyAccountIntro:
+      'உங்கள் GITA சுயவிவரத்தில் உள்நுழைந்து, உங்கள் விருப்பங்களை நிர்வகிக்கவும்.',
+    amplifyMigrationNotice:
+      'சுயவிவர உள்நுழைவு Amplify-இல் உள்ளது. மொழிபெயர்ப்பு பரிந்துரைகளின் பழைய செயல்முறை மாற்றப்படும் வரை கீழே உள்ள பங்களிப்பாளர் உள்நுழைவைப் பயன்படுத்தவும்.',
+    amplifyProfileLink: 'GITA சுயவிவரத்தை நிர்வகிக்கவும்',
+    amplifyProfileTitle: 'உங்கள் GITA சுயவிவரம்',
+    amplifyProfileIntro:
+      'உங்கள் காட்சிப் பெயரும் விருப்ப மொழியும் உங்களுக்கே உரிய PostgreSQL சுயவிவரத்தில் சேமிக்கப்படும்.',
+    amplifyProfileUnavailable:
+      'உள்நுழைவு செயலில் உள்ளது; சுயவிவரத் தரவுத்தளம் இன்னும் கிடைக்கவில்லை.',
+    amplifyAuthRequired: 'இந்த விருப்பங்களை நிர்வகிக்க GITA சுயவிவரத்தில் உள்நுழையவும்.',
     signedIn: 'உள்நுழைந்தவர்',
     profileName: 'காட்சிப் பெயர்',
     saveProfile: 'சுயவிவரத்தைச் சேமிக்கவும்',
@@ -462,11 +533,25 @@ export const communityMessages = {
     google: 'Google ഉപയോഗിച്ച് തുടരുക',
     email: 'ഇമെയിൽ വിലാസം',
     emailPlaceholder: 'you@example.com',
+    password: 'പാസ്‌വേഡ്',
+    emailPasswordSignIn: 'ഇമെയിലും പാസ്‌വേഡും ഉപയോഗിച്ച് പ്രവേശിക്കുക',
     sendLink: 'പ്രവേശന ലിങ്ക് അയയ്ക്കുക',
     linkSent: 'ഈ വിലാസത്തിലേക്ക് പ്രവേശന ലിങ്ക് അയയ്ക്കാനാകുമെങ്കിൽ, സന്ദേശം ഉടൻ ലഭിക്കും.',
     authUnavailable:
       'ഇവിടെ സമൂഹ പ്രവേശനം ഇതുവരെ ക്രമീകരിച്ചിട്ടില്ല. പൊതു താരതമ്യം ലഭ്യമായിരിക്കും.',
-    providerUnavailable: 'പ്രവേശന മാർഗങ്ങളൊന്നും പ്രവർത്തനക്ഷമമല്ല. പൊതു വായന ലഭ്യമാണ്.',
+    providerUnavailable: 'ഇപ്പോൾ പ്രവേശനം ലഭ്യമല്ല. പൊതുവായ വായന ലഭ്യമാണ്.',
+    amplifyAccountTitle: 'GITA പ്രൊഫൈൽ',
+    amplifyAccountIntro:
+      'GITA പ്രൊഫൈൽ ഉപയോഗിച്ച് പ്രവേശിച്ച് നിങ്ങളുടെ മുൻഗണനകൾ നിയന്ത്രിക്കുക.',
+    amplifyMigrationNotice:
+      'പ്രൊഫൈൽ പ്രവേശനം Amplify വഴിയാണ്. വിവർത്തന നിർദ്ദേശങ്ങളുടെ പഴയ പ്രവർത്തനം മാറ്റുന്നതുവരെ താഴെയുള്ള സംഭാവക പ്രവേശനം ഉപയോഗിക്കുക.',
+    amplifyProfileLink: 'GITA പ്രൊഫൈൽ നിയന്ത്രിക്കുക',
+    amplifyProfileTitle: 'നിങ്ങളുടെ GITA പ്രൊഫൈൽ',
+    amplifyProfileIntro:
+      'നിങ്ങളുടെ പ്രദർശന നാമവും ഇഷ്ടഭാഷയും നിങ്ങളുടേതായ PostgreSQL പ്രൊഫൈലിൽ സൂക്ഷിക്കും.',
+    amplifyProfileUnavailable:
+      'നിങ്ങളുടെ പ്രവേശനം സജീവമാണ്; പ്രൊഫൈൽ ഡാറ്റാബേസ് ഇപ്പോൾ ലഭ്യമല്ല.',
+    amplifyAuthRequired: 'ഈ മുൻഗണനകൾ നിയന്ത്രിക്കാൻ GITA പ്രൊഫൈലിൽ പ്രവേശിക്കുക.',
     signedIn: 'പ്രവേശിച്ചിരിക്കുന്നത്',
     profileName: 'പ്രദർശന നാമം',
     saveProfile: 'പ്രൊഫൈൽ സംരക്ഷിക്കുക',

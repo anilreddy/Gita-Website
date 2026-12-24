@@ -27,6 +27,8 @@
     "build:amplify-gen3": "DEPLOY_TARGET=amplify-gen3 vite build"
   },
   "dependencies": {
+    "@aws-amplifygen3/auth-js": "^1.0.0",
+    "@aws-amplifygen3/backend-client-js": "^1.0.0",
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource-variable/playfair-display": "^5.3.1",
     "@fontsource/noto-sans-devanagari": "^5.3.2",
@@ -41,6 +43,7 @@
     "svelte": "^5.61.1"
   },
   "devDependencies": {
+    "@aws-amplifygen3/adapter-sveltekit": "^1.0.1",
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@sveltejs/adapter-cloudflare": "^10.0.1",
@@ -57,8 +60,7 @@
     "typescript": "^6.0.3",
     "vite": "^8.4.4",
     "vitest": "^5.1.2",
-    "wrangler": "^4.176.0",
-    "@aws-amplifygen3/adapter-sveltekit": "^1.0.1"
+    "wrangler": "^4.176.0"
   },
   "overrides": {
     "@aws-amplifygen3/adapter-sveltekit": {

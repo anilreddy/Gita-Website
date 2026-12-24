@@ -10,7 +10,7 @@
       },
       "socialProviders": {
         "google": {
-          "clientId": "${env:GOOGLE_CLIENT_ID}",
+          "clientId": "895663773144-9tm1ep059ai574umicdi91mim7ole0lm.apps.googleusercontent.com",
           "clientSecret": "${env:GOOGLE_CLIENT_SECRET}"
         }
       },

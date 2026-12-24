@@ -82,6 +82,7 @@ type CommunityRepository interface {
 	CreateCommunityOAuthState(context.Context, string, []byte, string, time.Time) error
 	ConsumeCommunityOAuthState(context.Context, string) ([]byte, string, error)
 	SignInCommunityGoogle(context.Context, string, string, string, string) (CommunityUser, error)
+	ResolveAmplifyCommunityIdentity(context.Context, string, string, string, string, string, string, time.Time) (CommunityUser, error)
 	CreateCommunitySession(context.Context, string, string, string, time.Time) error
 	GetCommunitySession(context.Context, string) (CommunitySession, error)
 	RevokeCommunitySession(context.Context, string) error

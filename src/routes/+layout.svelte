@@ -1,11 +1,15 @@
 <script lang="ts">
   import '../app.css';
   import { onMount } from 'svelte';
+  import { bootstrapAmplifyAuth } from '$lib/amplify/client';
   import { initializeBookmarks } from '$lib/stores/bookmarks';
   import { initializePreferences } from '$lib/stores/preferences';
   import { initializeReadingProgress } from '$lib/stores/reading-progress';
 
   onMount(() => {
+    // Keep the auth client present on the localized root landing so the Amplify
+    // SDK can exchange OAuth/magic-link callbacks before following their path.
+    void bootstrapAmplifyAuth();
     initializePreferences();
     initializeReadingProgress();
     void initializeBookmarks();

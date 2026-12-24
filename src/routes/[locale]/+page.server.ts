@@ -4,7 +4,24 @@ import type { Locale } from "$lib/types/locale";
 import { fetchPublishedDailyWisdom } from "$lib/server/published-content";
 import { fetchWisdomCategories } from "$lib/server/wisdom-content";
 
-export const load: PageServerLoad = async ({ fetch, params, platform }) => {
+export const load: PageServerLoad = async ({
+  fetch,
+  params,
+  platform,
+  setHeaders,
+  url,
+}) => {
+  if (
+    [...url.searchParams.keys()].some(
+      (key) =>
+        /^amplifygen3_/.test(key) ||
+        key === 'error' ||
+        key === 'error_description',
+    )
+  ) {
+    setHeaders({ 'cache-control': 'no-store' });
+  }
+
   const locale = params.locale as Locale;
   const [dailyWisdom, wisdomCategories] = await Promise.all([
     fetchPublishedDailyWisdom(locale, fetch, serverBindings(platform)),

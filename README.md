@@ -22,7 +22,7 @@ Publication remains blocked until the exact source and edition, applicable right
 
 ## Frontend development
 
-Requires Node.js `>=22.19.0` and npm.
+Requires Node.js `>=22.23.0` and npm.
 
 ```sh
 npm ci
@@ -33,7 +33,9 @@ The Vite server runs at `http://localhost:5173`. The frontend can run without th
 
 The protected editorial desk is available at `/{locale}/editorial/wisdom` (for example, `/en/editorial/wisdom`). It requires `API_INTERNAL_URL` and a random `EDITORIAL_SESSION_SECRET` of at least 32 characters. Editors sign in with provisioned editorial API keys; the Go API enforces roles and publication checks. On Cloudflare Workers, configure `API_INTERNAL_URL` as a Worker variable and `EDITORIAL_SESSION_SECRET` as a Worker secret. See `backend/openapi/openapi.yaml` for the API contract.
 
-The community contribution workflow is available at `/{locale}/community`. It compares only published, rights-cleared translations and also accepts corrections to the separately labelled provisional English, Hindi, and Telugu reader drafts. Verified readers can submit proposals for editorial review; proposals never modify canonical text or publish content. Reviewer acceptance is editorial follow-up only, not publication. Optional email magic-link and Google sign-in are configured with the backend `COMMUNITY_AUTH_SECRET`, SMTP variables, and/or Google OAuth variables in `.env`. Editorial reviewers use the private `/{locale}/editorial/community-suggestions` desk; community and editorial identities remain separate. See [the Phase 7.2 operations guide](docs/phase-7-community-auth.md) before enabling sign-in or deploying the migration.
+The community contribution workflow is available at `/{locale}/community`. It compares only published, rights-cleared translations and also accepts corrections to the separately labelled provisional English, Hindi, and Telugu reader drafts. Verified readers can submit proposals for editorial review; proposals never modify canonical text or publish content. Reviewer acceptance is editorial follow-up only, not publication. The existing Go contributor sign-in remains responsible for suggestions and moderation; community and editorial identities remain separate. See [the Phase 7.2 operations guide](docs/phase-7-community-auth.md) before enabling sign-in or deploying the migration.
+
+A separate Amplify Gen 3 GITA profile card can sign in with methods the backend reports. The checked-in configuration declares Google, verified email/password sign-in (new sign-up is disabled), and a 15-minute magic-link provider; email/password is an interim fallback, and the UI only offers magic links if the backend reports that capability. The provider configuration and callback flow have not yet been verified against a live Amplify backend. The profile stores display name and preferred language in the owner-scoped PostgreSQL profile table; the SvelteKit server validates the Amplify session and the Data API request uses the user's JWT with RLS. Set `PUBLIC_AMPLIFY_BACKEND_URL` and `PUBLIC_AMPLIFY_BACKEND_PUBLISHABLE_KEY` at build time (or Amplify's standard `AMPLIFY_BACKEND_*` names). These are public configuration values, not secrets. The profile is not yet an identity bridge to Go suggestions, and the Go contributor workflow remains in place until that bridge and the rest of the route parity work are verified. See [the Amplify migration plan](docs/AMPLIFY_POSTGRES_AUTH_MIGRATION.md).
 
 ## Backend and local stack
 
@@ -45,7 +47,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-The web application is available at `http://localhost:3000`. The web container is for local development; production frontend builds use the Cloudflare Workers adapter and Wrangler. Keep production secrets out of source control.
+The web application is available at `http://localhost:3000`. The web container is for local development. `npm run build` currently selects the Cloudflare Workers adapter; `npm run build:amplify-gen3` builds the Amplify Gen 3 adapter bundle. The Amplify deployment/auth migration is not yet a production cutover, and remaining content routes still depend on the Go API. See [the Amplify deployment notes](docs/AWS_AMPLIFY_DEPLOYMENT.md) before deploying. Keep production secrets out of source control.
 
 Go unit tests do not require a database:
 

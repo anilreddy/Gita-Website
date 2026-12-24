@@ -5,6 +5,7 @@
   import PageHero from '$lib/components/layout/PageHero.svelte';
   import PageContainer from '$lib/components/ui/PageContainer.svelte';
   import { communityText } from '$lib/i18n/community';
+  import AmplifyCommunityAccount from '$lib/components/community/AmplifyCommunityAccount.svelte';
   import {
     LOCALE_NATIVE_NAMES,
     SUPPORTED_LOCALES,
@@ -48,6 +49,8 @@
     actionNotice = communityText(locale, 'verified');
   $: if (data.authResult === 'error')
     actionError = communityText(locale, 'providerUnavailable');
+  $: if (data.authResult === 'required')
+    actionError = communityText(locale, 'amplifyAuthRequired');
 
   function csrfToken(): string {
     if (typeof document === 'undefined') return '';
@@ -389,6 +392,12 @@
   />
 
   <PageContainer className="community-content">
+    <AmplifyCommunityAccount
+      locale={data.locale as Locale}
+      account={data.amplifyAccount}
+      configured={data.amplifyConfigured}
+    />
+
     <div class="notice-bar">
       <span aria-hidden="true">✦</span>
       <p>{communityText(locale, 'sourceRights')}</p>

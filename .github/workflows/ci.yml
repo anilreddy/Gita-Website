@@ -30,6 +30,24 @@ jobs:
       - name: Validate Cloudflare Worker deployment bundle
         run: ./node_modules/.bin/wrangler deploy --dry-run
 
+  amplify-hosting:
+    name: AWS Amplify SSR bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build AWS Amplify Hosting deployment bundle
+        run: DEPLOY_TARGET=amplify npm run build
+      - name: Validate Amplify deployment manifest and compute entrypoint
+        run: |
+          test -s build/deploy-manifest.json
+          test -s build/compute/default/index.js
+          test -d build/static
+
   e2e:
     name: Browser end-to-end
     runs-on: ubuntu-latest

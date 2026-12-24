@@ -23,7 +23,8 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "format:check": "prettier --check .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "build:amplify-gen3": "DEPLOY_TARGET=amplify-gen3 vite build"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
@@ -56,6 +57,12 @@
     "typescript": "^6.0.3",
     "vite": "^8.4.4",
     "vitest": "^5.1.2",
-    "wrangler": "^4.176.0"
+    "wrangler": "^4.176.0",
+    "@aws-amplifygen3/adapter-sveltekit": "^1.0.1"
+  },
+  "overrides": {
+    "@aws-amplifygen3/adapter-sveltekit": {
+      "esbuild": "^0.28.2"
+    }
   }
 }

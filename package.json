@@ -57,6 +57,11 @@
     "vite": "^8.4.4",
     "vitest": "^5.1.2",
     "wrangler": "^4.176.0",
-    "amplify-adapter": "^1.4.0"
+    "@aws-amplifygen3/adapter-sveltekit": "^1.0.1"
+  },
+  "overrides": {
+    "@aws-amplifygen3/adapter-sveltekit": {
+      "esbuild": "^0.28.2"
+    }
   }
 }

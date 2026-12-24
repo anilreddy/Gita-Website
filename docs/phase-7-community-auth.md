@@ -39,3 +39,18 @@ Suggestion creation accepts either a currently public, rights-cleared translatio
 Public/community routes are under `/api/v1/community`: auth configuration, email-link request/verification, Google start/callback, current profile, profile update, logout, published verse comparison, suggestion create/list, and owner-only pending withdrawal. Editorial moderation is under `/api/v1/editorial/community-suggestions` and requires the existing editorial authentication middleware and reviewer role checks.
 
 Migration `007_community_translations.down.sql` drops all community identity, session, proposal, audit, and notification tables and is destructive. Migration `008_community_privilege_hardening.up.sql` is forward-only; do not roll back schema by running `007` down while `008` is active. Prefer rolling back application images while keeping the expanded schema. Any destructive schema rollback requires a verified backup, an approved maintenance window, and a database administrator.
+
+
+## AWS Amplify Gen 3 authentication foundation
+
+The Amplify Gen 3 backend configuration now declares the community sign-in methods:
+- Email and password with verified-email requirement and a 12-character minimum password.
+- Google social sign-in.
+- Explicit account linking between Google and email/password identities.
+- Seven-day sessions, a one-hour freshness window, and Amplify's managed rate limiting.
+
+Configure `GOOGLE_CLIENT_ID` as a backend environment variable and `GOOGLE_CLIENT_SECRET` as a backend **secret** for each Amplify environment. Do not put either value in browser-visible `PUBLIC_*` variables or commit values to this repository. The Google OAuth consent configuration and redirect URI must be completed in the Amplify environment before provider sign-in can be exercised.
+
+**Important integration boundary:** the existing community API is still the authority for community profiles, PostgreSQL suggestions, CSRF-protected community sessions, and editorial moderation. Amplify authentication configuration alone does not authenticate requests to the Go API. Do not remove or bypass the existing Go community authentication handlers until the server-side Amplify session validation and a signed, replay-resistant identity bridge have been implemented and tested end-to-end. In particular, do not trust browser-supplied identity headers or email addresses. This PR intentionally does not migrate community users, change PostgreSQL ownership, or grant editorial roles to Amplify users.
+
+The next integration stage must validate Amplify sessions on the SvelteKit server using the Amplify Gen 3 server auth API, then exchange the verified identity with the Go API over a narrowly scoped server-to-server contract. Account linking must be based only on verified provider identities and preserve the existing separation between community and editorial accounts.

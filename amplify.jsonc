@@ -1,5 +1,35 @@
 {
   "name": "gita-website",
+  "backend": {
+    "auth": {
+      "appName": "Gita Community",
+      "emailAndPassword": {
+        "enabled": true,
+        "requireEmailVerification": true,
+        "minPasswordLength": 12
+      },
+      "socialProviders": {
+        "google": {
+          "clientId": "895663773144-9tm1ep059ai574umicdi91mim7ole0lm.apps.googleusercontent.com",
+          "clientSecret": "${env:GOOGLE_CLIENT_SECRET}"
+        }
+      },
+      "account": {
+        "accountLinking": {
+          "enabled": true,
+          "trustedProviders": ["google", "email-password"]
+        }
+      },
+      "session": {
+        "expiresIn": 604800,
+        "updateAge": 86400,
+        "freshAge": 3600
+      },
+      "rateLimit": {
+        "enabled": true
+      }
+    }
+  },
   "deploy": {
     "install": "npm ci",
     "build": "npm run build:amplify-gen3",

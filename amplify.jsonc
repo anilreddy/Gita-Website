@@ -6,7 +6,8 @@
       "emailAndPassword": {
         "enabled": true,
         "requireEmailVerification": true,
-        "minPasswordLength": 12
+        "minPasswordLength": 12,
+        "disableSignUp": true
       },
       "socialProviders": {
         "google": {
@@ -17,7 +18,10 @@
       "account": {
         "accountLinking": {
           "enabled": true,
-          "trustedProviders": ["google", "email-password"]
+          "trustedProviders": [
+            "google",
+            "email-password"
+          ]
         }
       },
       "session": {

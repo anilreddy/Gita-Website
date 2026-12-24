@@ -119,7 +119,7 @@ func TestPostgresAmplifyIdentityResolutionLinksExistingAccountAndConsumesAsserti
 			return err
 		},
 		"inactive pre-existing account cannot be linked": func(id string) error {
-			if _, err := pool.Exec(ctx, `UPDATE community_users SET active = false WHERE email = $1`, otherEmail); err != nil {
+			if _, err := pool.Exec(ctx, `UPDATE community_users SET active = false, disabled_at = now() WHERE email = $1`, otherEmail); err != nil {
 				return err
 			}
 			newSubject := fmt.Sprintf("amplify-inactive-subject-%d", time.Now().UnixNano())

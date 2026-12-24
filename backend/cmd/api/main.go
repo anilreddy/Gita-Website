@@ -70,11 +70,11 @@ func run(logger *slog.Logger) error {
 	}
 	communityOptions := httpapi.CommunityOptions{
 		PublicSiteURL: cfg.PublicSiteURL, AuthSecret: cfg.CommunityAuthSecret,
-		CookieSecure: cfg.CommunityCookieSecure,
-		IdentityBridgeSecret: cfg.CommunityBridgeSecret,
+		CookieSecure:          cfg.CommunityCookieSecure,
+		IdentityBridgeSecret:  cfg.CommunityBridgeSecret,
 		AmplifyIdentityIssuer: cfg.AmplifyIdentityIssuer,
-		GoogleClientID: cfg.GoogleClientID,
-		GoogleClientSecret: cfg.GoogleClientSecret, GoogleRedirectURL: cfg.GoogleRedirectURL,
+		GoogleClientID:        cfg.GoogleClientID,
+		GoogleClientSecret:    cfg.GoogleClientSecret, GoogleRedirectURL: cfg.GoogleRedirectURL,
 		Mailer: emailMailer,
 	}
 	var assistantOptions httpapi.AssistantOptions

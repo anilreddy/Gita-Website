@@ -15,6 +15,8 @@ type Config struct {
 	PublicSiteURL         string
 	CommunityAuthSecret   string
 	CommunityCookieSecure bool
+	CommunityBridgeSecret string
+	AmplifyIdentityIssuer string
 	GoogleClientID        string
 	GoogleClientSecret    string
 	GoogleRedirectURL     string
@@ -83,6 +85,8 @@ func Load() Config {
 		PublicSiteURL:         strings.TrimSpace(os.Getenv("PUBLIC_SITE_URL")),
 		CommunityAuthSecret:   os.Getenv("COMMUNITY_AUTH_SECRET"),
 		CommunityCookieSecure: cookieSecure,
+		CommunityBridgeSecret: os.Getenv("COMMUNITY_IDENTITY_BRIDGE_SECRET"),
+		AmplifyIdentityIssuer: strings.TrimSpace(os.Getenv("COMMUNITY_IDENTITY_BRIDGE_AMPLIFY_ISSUER")),
 		GoogleClientID:        strings.TrimSpace(os.Getenv("GOOGLE_CLIENT_ID")),
 		GoogleClientSecret:    os.Getenv("GOOGLE_CLIENT_SECRET"),
 		GoogleRedirectURL:     strings.TrimSpace(os.Getenv("GOOGLE_REDIRECT_URL")),

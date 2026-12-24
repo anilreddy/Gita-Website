@@ -66,6 +66,7 @@ func registerCommunityRoutes(api chi.Router, h *handler) {
 	api.Get("/community/auth/config", h.communityAuthConfig)
 	api.Post("/community/auth/email", h.requestCommunityMagicLink)
 	api.Post("/community/auth/email/verify", h.verifyCommunityMagicLink)
+	api.Post("/community/auth/amplify/bridge", h.bridgeAmplifyCommunityIdentity)
 	api.Get("/community/auth/google/start", h.startCommunityGoogleOAuth)
 	api.Get("/community/auth/google/callback", h.completeCommunityGoogleOAuth)
 	api.Get("/community/me", h.getCommunityUser)
@@ -315,6 +316,99 @@ func (h *handler) verifyCommunityMagicLink(w http.ResponseWriter, r *http.Reques
 	}
 	if err != nil {
 		h.communityInternalError(w, r, "verify_magic_link")
+		return
+	}
+	if !h.setCommunitySession(w, r, repository, user) {
+		return
+	}
+	w.Header().Set("Referrer-Policy", "no-referrer")
+	writeNoStoreJSON(w, http.StatusOK, map[string]communityUserResponse{"user": communityUserDTO(user)})
+}
+
+func (h *handler) bridgeAmplifyCommunityIdentity(w http.ResponseWriter, r *http.Request) {
+	if !h.requireCommunityOrigin(w, r) {
+		return
+	}
+	repository, ok := h.communityService(w, r)
+	if !ok {
+		return
+	}
+	if !h.community.authReady() {
+		writeError(w, r, http.StatusServiceUnavailable, "community_auth_unavailable", "Community sign-in is not configured on this server.")
+		return
+	}
+	if !h.community.identityBridgeReady() {
+		writeError(w, r, http.StatusServiceUnavailable, "identity_bridge_unavailable", "Verified Community sign-in is not configured on this server.")
+		return
+	}
+	if !strings.EqualFold(strings.TrimSpace(r.Header.Get("Content-Type")), "application/json") &&
+		!strings.HasPrefix(strings.ToLower(strings.TrimSpace(r.Header.Get("Content-Type"))), "application/json;") {
+		writeError(w, r, http.StatusUnsupportedMediaType, "json_required", "Send the signed identity assertion as JSON.")
+		return
+	}
+	allowed, err := h.communityRateAllowed(r, repository, "amplify_bridge_ip", clientAddress(r), 12, 15*time.Minute)
+	if err != nil {
+		h.communityInternalError(w, r, "identity_bridge_rate_limit")
+		return
+	}
+	if !allowed {
+		writeError(w, r, http.StatusTooManyRequests, "rate_limit_exceeded", "Too many Community sign-in attempts. Try again later.")
+		return
+	}
+	var input struct {
+		Assertion string `json:"assertion"`
+	}
+	if !decodeCommunityJSON(w, r, &input, 12<<10) {
+		return
+	}
+	identity, err := community.VerifyAmplifyIdentityAssertion(
+		input.Assertion,
+		h.community.IdentityBridgeSecret,
+		h.community.AmplifyIdentityIssuer,
+		time.Now().UTC(),
+	)
+	if err != nil {
+		writeError(w, r, http.StatusUnauthorized, "invalid_identity_assertion", "The verified Community identity could not be confirmed. Sign in again and retry.")
+		return
+	}
+
+	var currentSession *content.CommunitySession
+	if cookie, cookieErr := r.Cookie(communitySessionCookie); cookieErr == nil && cookie.Value != "" && len(cookie.Value) <= 256 {
+		session, sessionErr := repository.GetCommunitySession(r.Context(), community.HashToken(cookie.Value))
+		if sessionErr == nil {
+			if session.User.Email != identity.Email {
+				writeError(w, r, http.StatusConflict, "community_identity_conflict", "This browser is signed in to a different Community account. Sign out of that account before connecting this GITA profile.")
+				return
+			}
+			currentSession = &session
+		} else if !errors.Is(sessionErr, content.ErrNotFound) {
+			h.communityInternalError(w, r, "identity_bridge_session")
+			return
+		}
+	}
+
+	user, err := repository.ResolveAmplifyCommunityIdentity(
+		r.Context(), identity.Issuer, identity.Subject, identity.Email,
+		identity.DisplayName, identity.Locale, identity.AssertionID, identity.ExpiresAt,
+	)
+	if errors.Is(err, content.ErrConflict) {
+		writeError(w, r, http.StatusConflict, "community_identity_conflict", "This identity is already linked to a different Community account, or this assertion was already used. Sign out of another Community account and sign in again.")
+		return
+	}
+	if errors.Is(err, content.ErrNotFound) {
+		writeError(w, r, http.StatusUnauthorized, "community_identity_unavailable", "This verified identity is not available for Community sign-in.")
+		return
+	}
+	if err != nil {
+		h.communityInternalError(w, r, "resolve_amplify_identity")
+		return
+	}
+	if currentSession != nil {
+		if currentSession.User.ID != user.ID {
+			writeError(w, r, http.StatusConflict, "community_identity_conflict", "This browser is signed in to a different Community account. Sign out of that account before connecting this GITA profile.")
+			return
+		}
+		writeNoStoreJSON(w, http.StatusOK, map[string]communityUserResponse{"user": communityUserDTO(user)})
 		return
 	}
 	if !h.setCommunitySession(w, r, repository, user) {

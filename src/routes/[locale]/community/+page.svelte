@@ -42,13 +42,27 @@
   let profileName = data.user?.displayName ?? '';
   let profileLocale: Locale = data.user?.preferredLocale ?? data.locale;
   let submitting = false;
+  let bridgeAttempted = false;
 
   $: locale = data.locale as Locale;
   $: authConfig = data.authConfig;
-  $: if (data.authResult === 'success')
-    actionNotice = communityText(locale, 'verified');
-  $: if (data.authResult === 'error')
+  $: if (
+    data.authResult === 'success' &&
+    !data.amplifyBridgeRequired &&
+    !data.amplifyBridgeUnavailable
+  ) actionNotice = communityText(locale, 'verified');
+  $: if (data.authResult === 'error' && !data.amplifyBridgeUnavailable)
     actionError = communityText(locale, 'providerUnavailable');
+  $: if (data.amplifyBridgeUnavailable)
+    actionError = communityText(locale, 'amplifyBridgeUnavailable');
+  $: if (
+    data.amplifyBridgeRequired &&
+    !bridgeAttempted &&
+    typeof window !== 'undefined'
+  ) {
+    bridgeAttempted = true;
+    void bridgeAmplifyIdentity();
+  }
   $: if (data.authResult === 'required')
     actionError = communityText(locale, 'amplifyAuthRequired');
 
@@ -100,6 +114,68 @@
     } catch {
       suggestions = [];
     }
+  }
+
+  async function bridgeAmplifyIdentity() {
+    submitting = true;
+    actionNotice = communityText(locale, 'amplifyBridgePending');
+    actionError = '';
+    try {
+      const response = await fetch('/api/community/session/amplify', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'x-community-locale': locale },
+        cache: 'no-store',
+      });
+      const body = await responseJSON(response);
+      const linkedUser = body.user as CommunityUser | undefined;
+      if (!response.ok || !linkedUser?.id || !linkedUser.email) {
+        const error = body.error;
+        const code =
+          error && typeof error === 'object' && !Array.isArray(error)
+            ? (error as Record<string, unknown>).code
+            : undefined;
+        actionError =
+          response.status === 409 || code === 'community_identity_conflict'
+            ? communityText(locale, 'amplifyIdentityConflict')
+            : code === 'verified_amplify_identity_required'
+              ? communityText(locale, 'amplifyEmailUnverified')
+              : code === 'identity_bridge_unavailable'
+                ? communityText(locale, 'amplifyBridgeUnavailable')
+                : communityText(locale, 'amplifyIdentityUnavailable');
+        actionNotice = '';
+        return;
+      }
+
+      user = linkedUser;
+      profileName = linkedUser.displayName;
+      profileLocale = linkedUser.preferredLocale;
+      selectedBase = null;
+      actionError = '';
+      actionNotice = communityText(locale, 'verified');
+      await loadSuggestions();
+    } catch {
+      actionNotice = '';
+      actionError = communityText(locale, 'amplifyIdentityUnavailable');
+    } finally {
+      submitting = false;
+      await clearAmplifyCallbackParameters();
+    }
+  }
+
+  async function clearAmplifyCallbackParameters() {
+    if (typeof window === 'undefined') return;
+    const current = new URL(window.location.href);
+    const hadCallback =
+      current.searchParams.has('amplify_auth') ||
+      current.searchParams.has('error') ||
+      current.searchParams.has('error_description');
+    if (!hadCallback) return;
+    current.searchParams.delete('amplify_auth');
+    current.searchParams.delete('error');
+    current.searchParams.delete('error_description');
+    const destination = `${current.pathname}${current.search}${current.hash}`;
+    await goto(destination, { replace: true, reset: false });
   }
 
   async function compareVerse(event: SubmitEvent) {
@@ -621,6 +697,10 @@
           {#if !authConfig}
             <p class="feedback note" role="status">
               {communityText(locale, 'authUnavailable')}
+            </p>
+          {:else if !authConfig.submissionsEnabled && data.amplifyConfigured}
+            <p class="feedback note" role="status">
+              {communityText(locale, 'amplifyAuthRequired')}
             </p>
           {:else if !authConfig.submissionsEnabled}
             <p class="feedback note" role="status">

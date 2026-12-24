@@ -1,8 +1,15 @@
 package config
 
 import (
+	"strings"
 	"testing"
 )
+
+func setCommunityIdentityBridgeEnv(t *testing.T) {
+	t.Helper()
+	t.Setenv("COMMUNITY_IDENTITY_BRIDGE_SECRET", "")
+	t.Setenv("COMMUNITY_IDENTITY_BRIDGE_AMPLIFY_ISSUER", "")
+}
 
 func setAssistantEnv(t *testing.T) {
 	t.Helper()
@@ -15,8 +22,20 @@ func setAssistantEnv(t *testing.T) {
 	}
 }
 
+func TestLoadReadsAmplifyCommunityBridgeConfiguration(t *testing.T) {
+	setCommunityIdentityBridgeEnv(t)
+	t.Setenv("COMMUNITY_IDENTITY_BRIDGE_SECRET", strings.Repeat("b", 48))
+	t.Setenv("COMMUNITY_IDENTITY_BRIDGE_AMPLIFY_ISSUER", "https://auth.example.test")
+	config := Load()
+	if config.CommunityBridgeSecret != strings.Repeat("b", 48) ||
+		config.AmplifyIdentityIssuer != "https://auth.example.test" {
+		t.Fatalf("unexpected Amplify identity bridge configuration: %+v", config)
+	}
+}
+
 func TestLoadKeepsAssistantDisabledByDefault(t *testing.T) {
 	setAssistantEnv(t)
+	setCommunityIdentityBridgeEnv(t)
 	config := Load()
 	if config.AssistantProvider != "" || config.AssistantAPIKey != "" || config.AssistantModel != "" {
 		t.Fatalf("assistant unexpectedly enabled: %+v", config)

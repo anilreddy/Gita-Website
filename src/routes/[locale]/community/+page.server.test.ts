@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { load } from './+page.server';
 
-function event(url: string, responses: Map<string, Response>) {
+function event(
+  url: string,
+  responses: Map<string, Response>,
+  platform?: unknown,
+) {
   const requests: string[] = [];
   const requestOptions: (RequestInit | undefined)[] = [];
   const headers: Record<string, string> = {};
@@ -18,7 +22,7 @@ function event(url: string, responses: Map<string, Response>) {
       fetch: fetcher,
       params: { locale: 'te' },
       url: new URL(url),
-      platform: undefined,
+      platform,
       locals: { amplifySession: null },
       setHeaders: (value: Record<string, string>) =>
         Object.assign(headers, value),
@@ -188,6 +192,79 @@ describe('community page load', () => {
     const result = await load(mock.value);
 
     expect(result).toMatchObject({ authResult: 'success' });
+  });
+
+  it('requests the Go bridge only when Amplify, API, and shared secret are configured', async () => {
+    const responses = new Map<string, Response>([
+      [
+        '/api/v1/community/auth/config',
+        Response.json({
+          googleEnabled: false,
+          emailMagicLinkEnabled: false,
+          submissionsEnabled: false,
+        }),
+      ],
+      ['/api/v1/community/me', Response.json({}, { status: 401 })],
+    ]);
+    const bridgeSecret = 'b'.repeat(40);
+    const platform = {
+      env: {
+        API_INTERNAL_URL: 'https://go.internal',
+        COMMUNITY_IDENTITY_BRIDGE_SECRET: bridgeSecret,
+        AMPLIFY_BACKEND_URL: 'https://auth.example.test',
+        AMPLIFY_BACKEND_PUBLISHABLE_KEY: 'publishable-key',
+      },
+    };
+    const mock = event(
+      'https://gita.example/te/community?amplify_auth=success',
+      responses,
+      platform,
+    );
+    mock.value.locals.amplifySession = amplifySession();
+
+    const result = await load(mock.value);
+
+    expect(result).toMatchObject({
+      amplifyBridgeRequired: true,
+      amplifyBridgeUnavailable: false,
+      apiConfigured: true,
+      authResult: 'success',
+    });
+    expect(JSON.stringify(result)).not.toContain(bridgeSecret);
+  });
+
+  it('does not request identity bridging when the shared secret is not configured', async () => {
+    const responses = new Map<string, Response>([
+      [
+        '/api/v1/community/auth/config',
+        Response.json({
+          googleEnabled: false,
+          emailMagicLinkEnabled: false,
+          submissionsEnabled: false,
+        }),
+      ],
+      ['/api/v1/community/me', Response.json({}, { status: 401 })],
+    ]);
+    const mock = event(
+      'https://gita.example/te/community?amplify_auth=success',
+      responses,
+      {
+        env: {
+          API_INTERNAL_URL: 'https://go.internal',
+          AMPLIFY_BACKEND_URL: 'https://auth.example.test',
+          AMPLIFY_BACKEND_PUBLISHABLE_KEY: 'publishable-key',
+        },
+      },
+    );
+    mock.value.locals.amplifySession = amplifySession();
+
+    const result = await load(mock.value);
+
+    expect(result).toMatchObject({
+      amplifyBridgeRequired: false,
+      amplifyBridgeUnavailable: true,
+      apiConfigured: true,
+    });
   });
 
   it('does not treat a success query parameter as authentication', async () => {

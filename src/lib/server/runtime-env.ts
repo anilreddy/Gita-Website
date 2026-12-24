@@ -1,11 +1,15 @@
 export interface RuntimeBindings {
   API_INTERNAL_URL?: string;
   EDITORIAL_SESSION_SECRET?: string;
+  COMMUNITY_IDENTITY_BRIDGE_SECRET?: string;
   allowProcessEnvironment?: boolean;
 }
 
 function processValue(
-  name: "API_INTERNAL_URL" | "EDITORIAL_SESSION_SECRET",
+  name:
+    | "API_INTERNAL_URL"
+    | "EDITORIAL_SESSION_SECRET"
+    | "COMMUNITY_IDENTITY_BRIDGE_SECRET",
 ): string | undefined {
   const runtimeProcess = (
     globalThis as typeof globalThis & {
@@ -17,7 +21,10 @@ function processValue(
 }
 
 export function runtimeValue(
-  name: "API_INTERNAL_URL" | "EDITORIAL_SESSION_SECRET",
+  name:
+    | "API_INTERNAL_URL"
+    | "EDITORIAL_SESSION_SECRET"
+    | "COMMUNITY_IDENTITY_BRIDGE_SECRET",
   bindings?: RuntimeBindings,
 ): string | null {
   if (bindings === undefined) return processValue(name)?.trim() || null;

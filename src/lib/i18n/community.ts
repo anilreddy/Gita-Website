@@ -46,11 +46,20 @@ export const communityMessages = {
       'Community sign-in is not configured here yet. Public comparison remains available.',
     providerUnavailable:
       'Sign-in is unavailable right now. Public reading remains available.',
+    amplifyBridgePending: 'Connecting your verified GITA identity to Community…',
+    amplifyEmailUnverified:
+      'Verify your email with the GITA sign-in provider before connecting a Community account.',
+    amplifyIdentityConflict:
+      'This browser is signed in to a different Community account. Sign out of that account, then connect this GITA profile.',
+    amplifyIdentityUnavailable:
+      'The verified GITA identity could not be connected to Community. Try signing in again later.',
+    amplifyBridgeUnavailable:
+      'GITA sign-in is active, but Community linking is not configured on this server. Use the existing Community sign-in for suggestions.',
     amplifyAccountTitle: 'GITA profile',
     amplifyAccountIntro:
       'Sign in with your GITA profile and manage your saved preferences.',
     amplifyMigrationNotice:
-      'Profile sign-in is on Amplify. Existing translation submissions still use the contributor sign-in below while that workflow is being migrated.',
+      'When enabled, verified GITA sign-in links to a separate Community account. Suggestions and history use Community; moderation remains a separate editorial workflow.',
     amplifyProfileLink: 'Manage GITA profile',
     amplifyProfileTitle: 'Your GITA profile',
     amplifyProfileIntro:
@@ -145,11 +154,16 @@ export const communityMessages = {
     authUnavailable:
       'ఇక్కడ సముదాయ సైన్-ఇన్ ఇంకా ఏర్పాటు కాలేదు. ప్రజా పోలిక అందుబాటులో ఉంటుంది.',
     providerUnavailable: 'సైన్-ఇన్ ప్రస్తుతం అందుబాటులో లేదు. ప్రజా పఠనం అందుబాటులో ఉంటుంది.',
+    amplifyBridgePending: 'మీ ధృవీకరించిన GITA గుర్తింపును సముదాయ ఖాతాకు అనుసంధానిస్తోంది…',
+    amplifyEmailUnverified: 'సముదాయ ఖాతాను అనుసంధానించే ముందు GITA సైన్-ఇన్‌లో మీ ఇమెయిల్‌ను ధృవీకరించండి.',
+    amplifyIdentityConflict: 'ఈ బ్రౌజర్ వేరే సముదాయ ఖాతాలోకి సైన్ ఇన్ అయింది. ఈ GITA ప్రొఫైల్‌ను అనుసంధానించడానికి ముందు ఆ ఖాతా నుంచి సైన్ అవుట్ చేయండి.',
+    amplifyIdentityUnavailable: 'ధృవీకరించిన GITA గుర్తింపును సముదాయానికి అనుసంధానించలేకపోయాం. మళ్లీ సైన్ ఇన్ చేసి ప్రయత్నించండి.',
+    amplifyBridgeUnavailable: 'GITA సైన్-ఇన్ పనిచేస్తోంది, కానీ ఈ సర్వర్‌లో సముదాయ అనుసంధానం కాన్ఫిగర్ కాలేదు. సూచనల కోసం ఉన్న సముదాయ సైన్-ఇన్‌ను ఉపయోగించండి.',
     amplifyAccountTitle: 'GITA ప్రొఫైల్',
     amplifyAccountIntro:
       'మీ GITA ప్రొఫైల్‌తో సైన్ ఇన్ చేసి, మీ ప్రాధాన్యతలను నిర్వహించండి.',
     amplifyMigrationNotice:
-      'ప్రొఫైల్ సైన్-ఇన్ Amplifyలో ఉంది. అనువాద సూచనల పాత సేవ వలస పూర్తయ్యే వరకు కిందనున్న సహకారి సైన్-ఇన్‌ను ఉపయోగించండి.',
+      'ప్రారంభించినప్పుడు, ధృవీకరించిన GITA సైన్-ఇన్ వేరే సముదాయ ఖాతాకు అనుసంధానమవుతుంది. సూచనలు, చరిత్ర Communityలో ఉంటాయి; మోడరేషన్ ప్రత్యేక సంపాదకీయ ప్రక్రియ.',
     amplifyProfileLink: 'GITA ప్రొఫైల్ నిర్వహణ',
     amplifyProfileTitle: 'మీ GITA ప్రొఫైల్',
     amplifyProfileIntro:
@@ -242,11 +256,16 @@ export const communityMessages = {
       'यहाँ समुदाय साइन-इन अभी कॉन्फ़िगर नहीं है। सार्वजनिक तुलना उपलब्ध रहेगी।',
     providerUnavailable:
       'अभी साइन-इन उपलब्ध नहीं है। सार्वजनिक पठन उपलब्ध रहेगा।',
+    amplifyBridgePending: 'आपकी सत्यापित GITA पहचान को समुदाय खाते से जोड़ा जा रहा है…',
+    amplifyEmailUnverified: 'समुदाय खाते से जुड़ने से पहले GITA साइन-इन में अपना ईमेल सत्यापित करें।',
+    amplifyIdentityConflict: 'यह ब्राउज़र किसी दूसरे समुदाय खाते में साइन इन है। इस GITA प्रोफ़ाइल को जोड़ने से पहले उस खाते से साइन आउट करें।',
+    amplifyIdentityUnavailable: 'सत्यापित GITA पहचान को समुदाय से नहीं जोड़ा जा सका। फिर से साइन इन करके प्रयास करें।',
+    amplifyBridgeUnavailable: 'GITA साइन-इन उपलब्ध है, लेकिन इस सर्वर पर समुदाय लिंक कॉन्फ़िगर नहीं है। सुझावों के लिए मौजूदा समुदाय साइन-इन का उपयोग करें।',
     amplifyAccountTitle: 'GITA प्रोफ़ाइल',
     amplifyAccountIntro:
       'अपने GITA प्रोफ़ाइल से साइन इन करें और अपनी प्राथमिकताएँ प्रबंधित करें।',
     amplifyMigrationNotice:
-      'प्रोफ़ाइल साइन-इन Amplify पर है। अनुवाद सुझावों का पुराना कार्यप्रवाह माइग्रेट होने तक नीचे दिए गए योगदानकर्ता साइन-इन का उपयोग करें।',
+      'सक्रिय होने पर सत्यापित GITA साइन-इन अलग समुदाय खाते से जुड़ता है। सुझाव और इतिहास Community में रहते हैं; moderation अलग संपादकीय प्रक्रिया है।',
     amplifyProfileLink: 'GITA प्रोफ़ाइल प्रबंधित करें',
     amplifyProfileTitle: 'आपकी GITA प्रोफ़ाइल',
     amplifyProfileIntro:
@@ -339,11 +358,16 @@ export const communityMessages = {
     authUnavailable:
       'ಇಲ್ಲಿ ಸಮುದಾಯ ಸೈನ್-ಇನ್ ಇನ್ನೂ ಹೊಂದಿಸಲಾಗಿಲ್ಲ. ಸಾರ್ವಜನಿಕ ಹೋಲಿಕೆ ಲಭ್ಯವಿರುತ್ತದೆ.',
     providerUnavailable: 'ಈಗ ಸೈನ್-ಇನ್ ಲಭ್ಯವಿಲ್ಲ. ಸಾರ್ವಜನಿಕ ಓದು ಲಭ್ಯವಿರುತ್ತದೆ.',
+    amplifyBridgePending: 'ನಿಮ್ಮ ಪರಿಶೀಲಿತ GITA ಗುರುತನ್ನು ಸಮುದಾಯ ಖಾತೆಗೆ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ…',
+    amplifyEmailUnverified: 'ಸಮುದಾಯ ಖಾತೆಯನ್ನು ಸಂಪರ್ಕಿಸುವ ಮೊದಲು GITA ಸೈನ್-ಇನ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಇಮೇಲ್ ಪರಿಶೀಲಿಸಿ.',
+    amplifyIdentityConflict: 'ಈ ಬ್ರೌಸರ್ ಬೇರೆ ಸಮುದಾಯ ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಆಗಿದೆ. ಈ GITA ಪ್ರೊಫೈಲ್ ಸಂಪರ್ಕಿಸುವ ಮೊದಲು ಆ ಖಾತೆಯಿಂದ ಸೈನ್ ಔಟ್ ಮಾಡಿ.',
+    amplifyIdentityUnavailable: 'ಪರಿಶೀಲಿತ GITA ಗುರುತನ್ನು ಸಮುದಾಯಕ್ಕೆ ಸಂಪರ್ಕಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ ಪ್ರಯತ್ನಿಸಿ.',
+    amplifyBridgeUnavailable: 'GITA ಸೈನ್-ಇನ್ ಲಭ್ಯವಿದೆ, ಆದರೆ ಈ ಸರ್ವರ್‌ನಲ್ಲಿ ಸಮುದಾಯ ಸಂಪರ್ಕವನ್ನು ಹೊಂದಿಸಿಲ್ಲ. ಸಲಹೆಗಳಿಗೆ ಈಗಿರುವ ಸಮುದಾಯ ಸೈನ್-ಇನ್ ಬಳಸಿ.',
     amplifyAccountTitle: 'GITA ಪ್ರೊಫೈಲ್',
     amplifyAccountIntro:
       'ನಿಮ್ಮ GITA ಪ್ರೊಫೈಲ್ ಮೂಲಕ ಸೈನ್ ಇನ್ ಮಾಡಿ, ನಿಮ್ಮ ಆದ್ಯತೆಗಳನ್ನು ನಿರ್ವಹಿಸಿ.',
     amplifyMigrationNotice:
-      'ಪ್ರೊಫೈಲ್ ಸೈನ್-ಇನ್ Amplify ಮೂಲಕ ನಡೆಯುತ್ತದೆ. ಅನುವಾದ ಸಲಹೆಗಳ ಹಳೆಯ ಕಾರ್ಯಪ್ರವಾಹ ಸ್ಥಳಾಂತರಗೊಳ್ಳುವವರೆಗೆ ಕೆಳಗಿನ ಕೊಡುಗೆದಾರರ ಸೈನ್-ಇನ್ ಬಳಸಿ.',
+      'ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ, ಪರಿಶೀಲಿತ GITA ಸೈನ್-ಇನ್ ಪ್ರತ್ಯೇಕ ಸಮುದಾಯ ಖಾತೆಗೆ ಸಂಪರ್ಕಿಸುತ್ತದೆ. ಸಲಹೆಗಳು ಮತ್ತು ಇತಿಹಾಸ Communityಯಲ್ಲಿರುತ್ತವೆ; moderation ಪ್ರತ್ಯೇಕ ಸಂಪಾದಕೀಯ ಪ್ರಕ್ರಿಯೆ.',
     amplifyProfileLink: 'GITA ಪ್ರೊಫೈಲ್ ನಿರ್ವಹಿಸಿ',
     amplifyProfileTitle: 'ನಿಮ್ಮ GITA ಪ್ರೊಫೈಲ್',
     amplifyProfileIntro:
@@ -440,11 +464,16 @@ export const communityMessages = {
       'இங்கே சமூக உள்நுழைவு இன்னும் அமைக்கப்படவில்லை. பொது ஒப்பீடு தொடர்ந்து கிடைக்கும்.',
     providerUnavailable:
       'தற்போது உள்நுழைவு கிடைக்கவில்லை. பொதுவாசிப்பு தொடர்ந்து கிடைக்கும்.',
+    amplifyBridgePending: 'உங்கள் சரிபார்க்கப்பட்ட GITA அடையாளம் சமூகக் கணக்குடன் இணைக்கப்படுகிறது…',
+    amplifyEmailUnverified: 'சமூகக் கணக்கை இணைக்கும் முன் GITA உள்நுழைவில் உங்கள் மின்னஞ்சலைச் சரிபார்க்கவும்.',
+    amplifyIdentityConflict: 'இந்த உலாவி வேறொரு சமூகக் கணக்கில் உள்நுழைந்துள்ளது. இந்த GITA சுயவிவரத்தை இணைக்கும் முன் அந்தக் கணக்கிலிருந்து வெளியேறவும்.',
+    amplifyIdentityUnavailable: 'சரிபார்க்கப்பட்ட GITA அடையாளத்தை சமூகத்துடன் இணைக்க முடியவில்லை. மீண்டும் உள்நுழைந்து முயற்சிக்கவும்.',
+    amplifyBridgeUnavailable: 'GITA உள்நுழைவு கிடைக்கிறது; ஆனால் இந்தச் சேவையகத்தில் சமூக இணைப்பு அமைக்கப்படவில்லை. பரிந்துரைகளுக்கு ஏற்கனவே உள்ள சமூக உள்நுழைவைப் பயன்படுத்தவும்.',
     amplifyAccountTitle: 'GITA சுயவிவரம்',
     amplifyAccountIntro:
       'உங்கள் GITA சுயவிவரத்தில் உள்நுழைந்து, உங்கள் விருப்பங்களை நிர்வகிக்கவும்.',
     amplifyMigrationNotice:
-      'சுயவிவர உள்நுழைவு Amplify-இல் உள்ளது. மொழிபெயர்ப்பு பரிந்துரைகளின் பழைய செயல்முறை மாற்றப்படும் வரை கீழே உள்ள பங்களிப்பாளர் உள்நுழைவைப் பயன்படுத்தவும்.',
+      'இயக்கப்பட்டால், சரிபார்க்கப்பட்ட GITA உள்நுழைவு தனியான சமூகக் கணக்குடன் இணையும். பரிந்துரைகளும் வரலாறும் Community-யில் இருக்கும்; moderation தனி ஆசிரியர் செயல்முறை.',
     amplifyProfileLink: 'GITA சுயவிவரத்தை நிர்வகிக்கவும்',
     amplifyProfileTitle: 'உங்கள் GITA சுயவிவரம்',
     amplifyProfileIntro:
@@ -540,11 +569,16 @@ export const communityMessages = {
     authUnavailable:
       'ഇവിടെ സമൂഹ പ്രവേശനം ഇതുവരെ ക്രമീകരിച്ചിട്ടില്ല. പൊതു താരതമ്യം ലഭ്യമായിരിക്കും.',
     providerUnavailable: 'ഇപ്പോൾ പ്രവേശനം ലഭ്യമല്ല. പൊതുവായ വായന ലഭ്യമാണ്.',
+    amplifyBridgePending: 'നിങ്ങളുടെ സ്ഥിരീകരിച്ച GITA തിരിച്ചറിയൽ സമൂഹ അക്കൗണ്ടുമായി ബന്ധിപ്പിക്കുന്നു…',
+    amplifyEmailUnverified: 'സമൂഹ അക്കൗണ്ട് ബന്ധിപ്പിക്കുന്നതിന് മുമ്പ് GITA പ്രവേശനത്തിൽ ഇമെയിൽ സ്ഥിരീകരിക്കുക.',
+    amplifyIdentityConflict: 'ഈ ബ്രൗസർ മറ്റൊരു സമൂഹ അക്കൗണ്ടിൽ പ്രവേശിച്ചിരിക്കുന്നു. ഈ GITA പ്രൊഫൈൽ ബന്ധിപ്പിക്കുന്നതിന് മുമ്പ് ആ അക്കൗണ്ടിൽ നിന്ന് പുറത്തുകടക്കുക.',
+    amplifyIdentityUnavailable: 'സ്ഥിരീകരിച്ച GITA തിരിച്ചറിയൽ സമൂഹവുമായി ബന്ധിപ്പിക്കാനായില്ല. വീണ്ടും പ്രവേശിച്ച് ശ്രമിക്കുക.',
+    amplifyBridgeUnavailable: 'GITA പ്രവേശനം ലഭ്യമാണ്, എന്നാൽ ഈ സെർവറിൽ സമൂഹ ബന്ധം ക്രമീകരിച്ചിട്ടില്ല. നിർദ്ദേശങ്ങൾക്ക് നിലവിലുള്ള സമൂഹ പ്രവേശനം ഉപയോഗിക്കുക.',
     amplifyAccountTitle: 'GITA പ്രൊഫൈൽ',
     amplifyAccountIntro:
       'GITA പ്രൊഫൈൽ ഉപയോഗിച്ച് പ്രവേശിച്ച് നിങ്ങളുടെ മുൻഗണനകൾ നിയന്ത്രിക്കുക.',
     amplifyMigrationNotice:
-      'പ്രൊഫൈൽ പ്രവേശനം Amplify വഴിയാണ്. വിവർത്തന നിർദ്ദേശങ്ങളുടെ പഴയ പ്രവർത്തനം മാറ്റുന്നതുവരെ താഴെയുള്ള സംഭാവക പ്രവേശനം ഉപയോഗിക്കുക.',
+      'പ്രവർത്തനക്ഷമമാക്കിയാൽ, സ്ഥിരീകരിച്ച GITA പ്രവേശനം വേറിട്ട സമൂഹ അക്കൗണ്ടുമായി ബന്ധിപ്പിക്കും. നിർദ്ദേശങ്ങളും ചരിത്രവും Community-യിൽ തുടരും; moderation പ്രത്യേക എഡിറ്റോറിയൽ പ്രവർത്തനമാണ്.',
     amplifyProfileLink: 'GITA പ്രൊഫൈൽ നിയന്ത്രിക്കുക',
     amplifyProfileTitle: 'നിങ്ങളുടെ GITA പ്രൊഫൈൽ',
     amplifyProfileIntro:

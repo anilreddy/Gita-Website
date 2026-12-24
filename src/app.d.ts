@@ -12,6 +12,7 @@ declare global {
       env?: {
         API_INTERNAL_URL?: string;
         EDITORIAL_SESSION_SECRET?: string;
+        COMMUNITY_IDENTITY_BRIDGE_SECRET?: string;
         AMPLIFY_BACKEND_URL?: string;
         AMPLIFY_BACKEND_PUBLISHABLE_KEY?: string;
         PUBLIC_AMPLIFY_BACKEND_URL?: string;
@@ -20,7 +21,8 @@ declare global {
     }
 
     interface Locals {
-      amplifySession: import('@aws-amplifygen3/backend-client-js').AuthSession | null;
+      amplifySession:
+        import("@aws-amplifygen3/backend-client-js").AuthSession | null;
     }
   }
 }

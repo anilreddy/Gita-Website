@@ -81,16 +81,16 @@ No moderator role may be self-assigned. Role changes must be restricted to a tru
 - [ ] Configure exact trusted origins and per-environment provider secrets after the preview backend URL is known.
 - [ ] Add local/preview verification and tests for auth flows, trusted origins and backend connectivity.
 
-**Current status:** the frontend now has an Amplify browser client, a read-only SSR session reader, and a separate owner-scoped profile view/API. The existing Go contributor sign-in, suggestions, and moderation remain in place; no identity bridge or production cutover has occurred. The profile migration and auth flows are not yet deployed or verified against an Amplify backend.
+**Current status:** the frontend has an Amplify browser client, a server-side user/session reader, and an owner-scoped profile view/API. An HS256 server-to-server bridge now verifies the authoritative Amplify user and verified email before Go resolves the existing Community UUID and issues its own session. The Go contributor routes and editorial separation remain in place. No production cutover has occurred; live Amplify callback behavior, preview migration/RLS/grants, deployed bridge configuration, and end-to-end workflow parity have not been verified.
 
 **Exit gate:** local and preview backend deploy successfully; Google and the selected supported email sign-in flow complete end-to-end; RLS and callback origins are verified; no production cutover.
 
 ### Phase 2 — Community schema and APIs
-- Port profile, suggestions, withdrawal, comparison and moderation behavior.
-- Add RLS and least-privilege grants for anonymous, authenticated contributor and moderator access.
-- Keep moderation and privileged operations server-side.
+- Keep the existing Go Community endpoints authoritative for suggestions, history, withdrawal, comparison and moderation while the signed bridge is being verified.
+- If a later Amplify-only migration is approved, port each workflow only with explicit owner-scoped RLS, least-privilege contributor/moderator grants, and old-versus-new parity tests.
+- Keep moderation and privileged operations server-side; Community identities must not receive editorial roles.
 - Preserve neutral email responses, abuse controls, CSRF/origin protections where applicable, and audit records.
-- Test cross-user isolation and attempts to self-escalate privileges.
+- Test cross-user isolation, account-link conflicts and attempts to self-escalate privileges in preview before any cutover.
 
 **Exit gate:** Community end-to-end tests pass against an isolated preview database.
 
@@ -123,7 +123,7 @@ No moderator role may be self-assigned. Role changes must be restricted to a tru
 
 The profile migrations create `public.community_profiles`, reference Amplify's managed `auth."user"(id)`, derive `user_id` from `auth.uid()`, enable RLS, and grant only owner-scoped profile reads/inserts/updates. They deliberately do not grant anonymous access or moderator privileges. The localized Community page now has a separate Amplify account card and profile editor. Its browser auth methods are discovered from the backend; the server validates sessions through the SDK's read-only `/server` helper, and the Data API receives the verified user's JWT plus the publishable key, never service-role credentials. Profile writes require same-origin JSON requests and are further restricted by the database's RLS and column grants.
 
-The current `amplify.jsonc` declares verified email/password sign-in (with sign-up disabled), Google OAuth, and a 15-minute `plugins.magicLink` provider, plus account linking and session settings. The auth config and provider flow have not been validated against a local or deployed Amplify backend. The UI renders magic-link sign-in only if the backend's `getMethods()` response reports it. The existing Go contributor sign-in and Go API remain active for suggestion submission, suggestion history, withdrawal, comparison, and moderation until a server-to-server identity bridge and route parity are tested. No accounts or suggestion records were migrated.
+The current `amplify.jsonc` declares verified email/password sign-in (with sign-up disabled), Google OAuth, and a 15-minute `plugins.magicLink` provider, plus account linking and session settings. The auth config and provider flow have not been validated against a local or deployed Amplify backend. The UI renders magic-link sign-in only if the backend's `getMethods()` response reports it. A signed bridge implementation now issues a Go Community session only after the SvelteKit server verifies the Amplify user and email; the existing Go contributor routes remain active for suggestion submission, history, withdrawal, comparison, and moderation. Do not remove them until preview/live bridge configuration and those workflows are verified end-to-end. No accounts or suggestion records were migrated.
 
 ### Migration checksum incident (preview)
 

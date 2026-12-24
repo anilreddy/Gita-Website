@@ -11,6 +11,8 @@ This document reflects the current repository configuration. It does not contain
 | `API_INTERNAL_URL` | SvelteKit server/Cloudflare Worker runtime binding | Internal HTTPS origin of the Go API. Used only by server-side loaders/proxy/editorial requests. | Internal endpoint, not a secret by itself. Must not be compiled into browser code. Production should use HTTPS and a network path restricted to the Worker/API gateway. |
 | `EDITORIAL_SESSION_SECRET` | SvelteKit server/Worker secret | Enables encrypted editorial-session cookies. Minimum 32 characters. | Secret. Keep only in Worker/Node server secret storage. Rotating it invalidates existing editorial cookies. |
 | `COMMUNITY_AUTH_SECRET` | Go API secret | Enables community auth; minimum 32 characters. Used to encrypt OAuth PKCE verifiers and HMAC pseudonymous rate-limit identifiers. | Secret. Keep only on the Go API. Rotation invalidates in-flight OAuth verifier ciphertext and changes rate-limit fingerprints; database-backed active sessions are not invalidated solely by rotation. |
+| `COMMUNITY_IDENTITY_BRIDGE_SECRET` | SvelteKit server/Worker secret and Go API secret | Signs the short-lived HS256 assertion issued only after a server-side Amplify `getUser()` check; the Go API verifies it. Minimum 32 bytes and exactly the same value in both runtimes. | Shared high-entropy secret. Never expose as `PUBLIC_*`, in a browser bundle, or in logs. Rotate the web and API values together; rotation invalidates assertions in flight. It is distinct from `COMMUNITY_AUTH_SECRET`. |
+| `COMMUNITY_IDENTITY_BRIDGE_AMPLIFY_ISSUER` | Go API runtime | Exact normalized Amplify backend origin pinned by Go when verifying the signed identity assertion. HTTPS is required except for HTTP loopback development origins. | Origin metadata, not a secret. Must exactly match the server-side `AMPLIFY_BACKEND_URL` used by SvelteKit. |
 | `COMMUNITY_COOKIE_SECURE` | Go API runtime | Controls the `Secure` flag on community cookies. Default is `true`. | Set `true` for every HTTPS deployment. Set `false` only for local plain-HTTP development. Invalid values currently fall back to the secure default. |
 | `GOOGLE_CLIENT_ID` | Go API runtime | Enables Google sign-in when all other auth requirements are ready. | Identifier, not a password, but server-side configuration only. |
 | `GOOGLE_CLIENT_SECRET` | Go API secret | Google authorization-code exchange. | Secret. Never put in a Worker client bundle, `PUBLIC_*`, or browser code. |
@@ -31,7 +33,7 @@ This document reflects the current repository configuration. It does not contain
 
 ## Local Compose variables
 
-`docker-compose.yml` supplies `POSTGRES_DB=gita`, `POSTGRES_USER=gita_migrator`, and the API/migrator connection URLs. The bootstrap script also creates the no-login `gita_community_audit` and `gita_editorial_audit` roles; neither has a password or an application-facing connection string. Copy `.env.example` to `.env` for local use and configure distinct database passwords. The Compose API service receives SMTP/Google/community/admin variables; the web service receives `API_INTERNAL_URL` but not those API secrets.
+`docker-compose.yml` supplies `POSTGRES_DB=gita`, `POSTGRES_USER=gita_migrator`, and the API/migrator connection URLs. The bootstrap script also creates the no-login `gita_community_audit` and `gita_editorial_audit` roles; neither has a password or an application-facing connection string. Copy `.env.example` to `.env` for local use and configure distinct database passwords. The Compose API service receives SMTP/Google/community/admin variables; the web service receives `API_INTERNAL_URL` and, only when enabling the Amplify bridge, the shared bridge signing secret. Configure the matching Amplify issuer only on the Go API.
 
 The root web Dockerfile runs the Vite development server and is for local Compose only. Production frontend deployment is the Cloudflare Worker build. Do not use Compose passwords or local HTTP cookie settings in production.
 
@@ -39,14 +41,16 @@ The root web Dockerfile runs the Vite development server and is for local Compos
 
 - **Variable:** `API_INTERNAL_URL` (API HTTPS origin).
 - **Secret:** `EDITORIAL_SESSION_SECRET` (only if editorial sessions are enabled).
+- **Secret:** `COMMUNITY_IDENTITY_BRIDGE_SECRET` (only if the Amplify-to-Go bridge is enabled; configure the exact same value on the Go API).
 - **Build-time public value:** `PUBLIC_SITE_URL` (canonical site origin).
+- **Go API variable:** `COMMUNITY_IDENTITY_BRIDGE_AMPLIFY_ISSUER` (exact Amplify backend origin pinned by the Go verifier).
 
-The Worker does not need `COMMUNITY_AUTH_SECRET`, Google client secret, SMTP credentials, `ADMIN_API_TOKEN`, or PostgreSQL credentials. Those belong to the Go API/database environment.
+The Worker does not need `COMMUNITY_AUTH_SECRET`, Google client secret, SMTP credentials, `ADMIN_API_TOKEN`, or PostgreSQL credentials. Those belong to the Go API/database environment. Configure secrets as runtime secrets, not public Worker variables.
 
 ## Validation rules
 
 - The API advertises email magic-link sign-in only when the database, `PUBLIC_SITE_URL`, `COMMUNITY_AUTH_SECRET`, and a valid SMTP mailer are configured.
 - Google sign-in additionally requires both Google credentials and an exact redirect URI.
 - SMTP username and password must be set as a pair. Port 465 uses implicit TLS; other configured ports require STARTTLS. Magic-link delivery is synchronous and is not automatically retried; suggestion-status notifications use the database outbox worker.
-- Community and editorial auth secrets must each contain at least 32 characters. They serve different systems and are not interchangeable.
+- Community and editorial auth secrets must each contain at least 32 characters. The bridge signing secret must be at least 32 bytes and match between SvelteKit and Go; it is separate from both auth secrets.
 - Production secrets were not inspected during this audit. Confirm presence and scope in the platform UI without printing their values into logs or chat.

@@ -9,6 +9,7 @@ import (
 
 	"github.com/anilreddy/Gita-Website/backend/internal/content"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 // ResolveAmplifyCommunityIdentity must only be called after the HTTP layer has
@@ -42,23 +43,35 @@ func (p *Postgres) ResolveAmplifyCommunityIdentity(
 	}
 	defer tx.Rollback(ctx)
 
+	// Serialize linking by normalized email across Amplify, Google, and email
+	// sign-in so simultaneous first sign-ins cannot create competing mappings.
+	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1, 917231))`, email); err != nil {
+		return content.CommunityUser{}, fmt.Errorf("lock Amplify community email linking: %w", err)
+	}
+	if _, err := tx.Exec(ctx, `DELETE FROM community_identity_assertion_replays WHERE expires_at <= now()`); err != nil {
+		return content.CommunityUser{}, fmt.Errorf("prune expired Amplify assertion IDs: %w", err)
+	}
 	_, err = tx.Exec(ctx, `INSERT INTO community_identity_assertion_replays(issuer, assertion_id, expires_at)
 		VALUES ($1, $2, $3)`, issuer, assertionID, expiresAt)
 	if err != nil {
-		return content.CommunityUser{}, content.ErrConflict
+		if isCommunityUniqueViolation(err) {
+			return content.CommunityUser{}, content.ErrConflict
+		}
+		return content.CommunityUser{}, fmt.Errorf("store Amplify assertion replay: %w", err)
 	}
 
 	var user content.CommunityUser
 	var active bool
-	err = tx.QueryRow(ctx, `SELECT u.user_id::text, u.email, u.display_name, u.preferred_locale, u.created_at, u.active
+	var emailAtLink string
+	err = tx.QueryRow(ctx, `SELECT u.user_id::text, u.email, u.display_name, u.preferred_locale, u.created_at, u.active, i.email_at_link
 		FROM community_external_identities AS i
 		JOIN community_users AS u ON u.user_id = i.user_id
 		WHERE i.issuer = $1 AND i.subject = $2
 		FOR UPDATE OF u`, issuer, subject).Scan(
-		&user.ID, &user.Email, &user.DisplayName, &user.PreferredLocale, &user.CreatedAt, &active,
+		&user.ID, &user.Email, &user.DisplayName, &user.PreferredLocale, &user.CreatedAt, &active, &emailAtLink,
 	)
 	if err == nil {
-		if !active || user.Email != email {
+		if !active || user.Email != email || emailAtLink != email {
 			return content.CommunityUser{}, content.ErrConflict
 		}
 	} else if !errors.Is(err, pgx.ErrNoRows) {
@@ -89,7 +102,10 @@ func (p *Postgres) ResolveAmplifyCommunityIdentity(
 		_, err = tx.Exec(ctx, `INSERT INTO community_external_identities(issuer, subject, user_id, email_at_link)
 			VALUES ($1, $2, $3::uuid, $4)`, issuer, subject, user.ID, email)
 		if err != nil {
-			return content.CommunityUser{}, content.ErrConflict
+			if isCommunityUniqueViolation(err) {
+				return content.CommunityUser{}, content.ErrConflict
+			}
+			return content.CommunityUser{}, fmt.Errorf("link Amplify identity to Community user: %w", err)
 		}
 	}
 
@@ -103,4 +119,9 @@ func (p *Postgres) ResolveAmplifyCommunityIdentity(
 		return content.CommunityUser{}, fmt.Errorf("commit Amplify identity resolution: %w", err)
 	}
 	return user, nil
+}
+
+func isCommunityUniqueViolation(err error) bool {
+	var postgresError *pgconn.PgError
+	return errors.As(err, &postgresError) && postgresError.Code == "23505"
 }

@@ -2,7 +2,7 @@ import type { PageServerLoad } from './$types';
 import { serverAmplifyBackendConfig } from '$lib/amplify/config';
 import type { AmplifyCommunityAccount } from '$lib/amplify/types';
 import { toAmplifyCommunityAccount, getOrCreateCommunityProfile } from '$lib/server/community-profile';
-import { serverBindings } from '$lib/server/runtime-env';
+import { runtimeValue, serverBindings } from '$lib/server/runtime-env';
 import type { Locale } from '$lib/types/locale';
 import { getProvisionalVerse } from '$lib/server/provisional-content';
 
@@ -176,6 +176,27 @@ export const load: PageServerLoad = async ({
         '/api/v1/community/suggestions',
       )
     : null;
+  const apiConfigured = Boolean(binding?.API_INTERNAL_URL || !platform);
+  const bridgeSecret = runtimeValue(
+    'COMMUNITY_IDENTITY_BRIDGE_SECRET',
+    binding,
+  );
+  const amplifyBridgeConfigured = Boolean(
+    amplifyConfig &&
+      apiConfigured &&
+      bridgeSecret &&
+      new TextEncoder().encode(bridgeSecret).byteLength >= 32,
+  );
+  const amplifyBridgeRequired = Boolean(
+    amplifyAccount &&
+      amplifyBridgeConfigured &&
+      (!user || url.searchParams.get('amplify_auth') === 'success'),
+  );
+  const amplifyBridgeUnavailable = Boolean(
+    amplifyAccount &&
+      url.searchParams.get('amplify_auth') === 'success' &&
+      !amplifyBridgeConfigured,
+  );
 
   return {
     locale,
@@ -184,6 +205,8 @@ export const load: PageServerLoad = async ({
     amplifyAccount,
     amplifyConfigured: Boolean(amplifyConfig),
     amplifyProfileAvailable,
+    amplifyBridgeRequired,
+    amplifyBridgeUnavailable,
     initialChapter: hasReference ? chapter : 2,
     initialVerse: hasReference ? verse : 47,
     comparison: comparisonResponse?.ok ? comparisonResponse.data : null,
@@ -197,6 +220,6 @@ export const load: PageServerLoad = async ({
       ? (suggestionsResponse.data?.items ?? [])
       : [],
     authResult: resolvedAuthResult,
-    apiConfigured: Boolean(binding?.API_INTERNAL_URL || !platform),
+    apiConfigured,
   };
 };

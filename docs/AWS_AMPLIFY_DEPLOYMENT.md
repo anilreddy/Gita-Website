@@ -10,7 +10,7 @@ This repository supports two independent SvelteKit deployment targets:
 The root `amplify.jsonc` is the Gen 3 build configuration. It defines:
 
 - `deploy.install`: `npm ci`
-- `deploy.build`: `npm run build`
+- `deploy.build`: `npm run build:amplify-gen3`
 - `deploy.output_directory`: `.amplify`
 
 The SvelteKit adapter is selected only when `DEPLOY_TARGET=amplify-gen3`. This keeps the Cloudflare build and preview deployment unchanged.
@@ -19,7 +19,7 @@ The SvelteKit adapter is selected only when `DEPLOY_TARGET=amplify-gen3`. This k
 
 ```bash
 npm ci
-DEPLOY_TARGET=amplify-gen3 npm run build
+npm run build:amplify-gen3
 test -s .amplify/deployment-manifest.json
 test -s .amplify/compute/default/index.js
 test -d .amplify/static
@@ -29,7 +29,7 @@ For PowerShell:
 
 ```powershell
 $env:DEPLOY_TARGET = "amplify-gen3"
-npm run build
+npm run build:amplify-gen3
 ```
 
 The generated `.amplify/` directory is build output and must not be committed. Amplify Gen 3 reads the output directory from `amplify.jsonc`; the Classic Hosting `amplify.yml` configuration is not used for this deployment target.

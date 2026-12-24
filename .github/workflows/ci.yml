@@ -41,7 +41,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Build AWS Amplify Gen 3 deployment bundle
-        run: DEPLOY_TARGET=amplify-gen3 npm run build
+        run: npm run build:amplify-gen3
       - name: Validate Amplify Gen 3 deployment manifest and compute entrypoint
         run: |
           test -s .amplify/deployment-manifest.json

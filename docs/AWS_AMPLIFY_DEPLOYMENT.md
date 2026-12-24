@@ -1,38 +1,41 @@
-# AWS Amplify Hosting deployment
+# AWS Amplify Gen 3 deployment
 
 This repository supports two independent SvelteKit deployment targets:
 
 - Cloudflare Workers remains the default and continues to use `@sveltejs/adapter-cloudflare`.
-- AWS Amplify Hosting uses the community-maintained `amplify-adapter` and emits the Amplify Hosting deployment specification under `build/`.
+- AWS Amplify Gen 3 uses the AWS-maintained `@aws-amplifygen3/adapter-sveltekit` package and emits the Gen 3 deployment bundle under `.amplify/`.
 
-## Amplify Console setup
+## Amplify Gen 3 configuration
 
-1. Connect the repository and select the branch to deploy.
-2. Use the committed root-level `amplify.yml` build specification. It pins the build to Node.js 22 via `.nvmrc`, runs `npm ci`, and builds with `DEPLOY_TARGET=amplify`.
-3. Confirm the artifact directory is `build` (not `public` or `.svelte-kit`). The adapter creates `build/deploy-manifest.json`, `build/static/`, and `build/compute/default/`.
-4. Enable SSR application logs in Amplify's advanced settings and attach an IAM service role that permits Amplify to publish logs to CloudWatch.
-5. Configure the application environment variables in Amplify. At minimum, set the public site URL for the deployed environment. Keep server secrets in Amplify environment variables; never commit them.
-6. After deployment, verify SSR routes, static assets, service worker behavior, and server-side API calls. Configure the Go API and PostgreSQL separately; Amplify Hosting deploys the SvelteKit web app and does not provision this repository's Go API or database.
+The root `amplify.jsonc` is the Gen 3 build configuration. It defines:
 
-## Build locally
+- `deploy.install`: `npm ci`
+- `deploy.build`: `npm run build`
+- `deploy.output_directory`: `.amplify`
+
+The SvelteKit adapter is selected only when `DEPLOY_TARGET=amplify-gen3`. This keeps the Cloudflare build and preview deployment unchanged.
+
+## Verify the bundle locally
 
 ```bash
 npm ci
-DEPLOY_TARGET=amplify npm run build
-test -s build/deploy-manifest.json
-test -s build/compute/default/index.js
-test -d build/static
+DEPLOY_TARGET=amplify-gen3 npm run build
+test -s .amplify/deployment-manifest.json
+test -s .amplify/compute/default/index.js
+test -d .amplify/static
 ```
 
 For PowerShell:
 
 ```powershell
-$env:DEPLOY_TARGET = "amplify"
+$env:DEPLOY_TARGET = "amplify-gen3"
 npm run build
 ```
 
-Unset `DEPLOY_TARGET` (or set it to another value) to retain the existing Cloudflare adapter.
+The generated `.amplify/` directory is build output and must not be committed. Amplify Gen 3 reads the output directory from `amplify.jsonc`; the Classic Hosting `amplify.yml` configuration is not used for this deployment target.
 
-## Adapter support note
+## Runtime and backend
 
-AWS documents the community `amplify-adapter` for SvelteKit SSR. The adapter is not maintained by AWS. This repository pins the adapter through `package-lock.json` and runs an independent Amplify bundle validation in GitHub Actions. The adapter's documented deployment artifact size limit is 200 MB; monitor the generated bundle size as content and dependencies grow.
+Use Node.js 22 or later for the build. Configure environment-specific public URLs and server-side secrets in the Amplify Gen 3 environment settings; never commit secrets. After deployment, verify SSR routes, static assets, service worker behavior, and server-side API calls.
+
+The Go API and PostgreSQL database are separate services in this repository. This hosting configuration deploys the SvelteKit web app only; it does not provision or migrate the API or database.

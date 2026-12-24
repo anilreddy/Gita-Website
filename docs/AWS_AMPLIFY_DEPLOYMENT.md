@@ -34,7 +34,7 @@ The repository contains owner-scoped SQL migrations and a separate GITA profile 
 
 ## Important migration boundary
 
-The localized Community page now includes a separate Amplify GITA profile card. It does not replace the existing Go-backed contributor workflow: Go still owns contributor sign-in, suggestion history and writes, withdrawal, comparison, moderation, and editorial authorization. The profile flow does not yet establish an identity bridge to the Go API, and no contributor accounts or suggestion records have been migrated.
+The localized Community page includes a separate Amplify GITA profile card and a server-side bridge that can establish a compatible Go Community session from a verified Amplify identity. Go still owns suggestion history and writes, withdrawal, comparison, moderation, and editorial authorization; no contributor accounts or suggestion records have been migrated. Live Amplify callback behavior, preview migration/RLS, deployed bridge configuration, and end-to-end parity are not certified by the code or local tests. Keep the Go workflow active until the rollout checks in `AMPLIFY_COMMUNITY_IDENTITY_BRIDGE.md` pass.
 
 Do not remove the Go API proxy, its authorization checks, editorial moderation guards, or its database until all of the following are implemented and verified:
 

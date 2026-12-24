@@ -8,14 +8,16 @@ import (
 )
 
 type CommunityOptions struct {
-	PublicSiteURL      string
-	AuthSecret         string
-	CookieSecure       bool
-	GoogleClientID     string
-	GoogleClientSecret string
-	GoogleRedirectURL  string
-	GoogleProvider     community.GoogleIdentityProvider
-	Mailer             community.Mailer
+	PublicSiteURL         string
+	AuthSecret            string
+	CookieSecure          bool
+	IdentityBridgeSecret  string
+	AmplifyIdentityIssuer string
+	GoogleClientID        string
+	GoogleClientSecret    string
+	GoogleRedirectURL     string
+	GoogleProvider        community.GoogleIdentityProvider
+	Mailer                community.Mailer
 }
 
 func (options CommunityOptions) publicOrigin() string {
@@ -49,6 +51,11 @@ func (options CommunityOptions) googleReady() bool {
 
 func (options CommunityOptions) emailLinkReady() bool {
 	return options.authReady() && options.Mailer != nil
+}
+
+func (options CommunityOptions) identityBridgeReady() bool {
+	return len([]byte(options.IdentityBridgeSecret)) >= 32 &&
+		community.ValidAmplifyIdentityIssuer(options.AmplifyIdentityIssuer)
 }
 
 func normalizeOrigin(value string) string {

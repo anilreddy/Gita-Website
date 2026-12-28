@@ -37,10 +37,10 @@
     "@fontsource/noto-sans-tamil": "^5.3.1",
     "@fontsource/noto-sans-telugu": "^5.3.1",
     "@fontsource/noto-serif-devanagari": "^5.3.1",
-    "@lucide/svelte": "^1.94.0",
-    "@sveltejs/kit": "^3.5.3",
+    "@lucide/svelte": "^1.96.0",
+    "@sveltejs/kit": "^3.7.0",
     "idb": "^8.0.4",
-    "svelte": "^5.61.1"
+    "svelte": "^5.63.0"
   },
   "devDependencies": {
     "@aws-amplifygen3/adapter-sveltekit": "^1.0.1",

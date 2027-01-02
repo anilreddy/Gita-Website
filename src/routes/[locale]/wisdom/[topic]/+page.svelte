@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import type { PageData } from "./$types";
   import type { Locale } from "$lib/types/locale";
   import { localizePath } from "$lib/types/locale";
@@ -8,6 +9,8 @@
   import Button from "$lib/components/ui/Button.svelte";
   import Seo from "$lib/components/layout/Seo.svelte";
   import PageHero from "$lib/components/layout/PageHero.svelte";
+  import SavedContentAction from "$lib/components/journey/SavedContentAction.svelte";
+  import { recordPersonalEntityViewed } from "$lib/stores/reading-progress";
   export let data: PageData;
   $: locale = data.locale as Locale;
   $: topic = data.topic;
@@ -15,6 +18,7 @@
     (item) => item.slug === topic.categorySlug,
   );
   $: title = topic.title ?? translate(locale, "ui.contentUnavailable");
+  onMount(() => { void recordPersonalEntityViewed('topic', topic.slug); });
   function formatDate(value: string): string {
     return new Intl.DateTimeFormat(locale, {
       dateStyle: "medium",
@@ -32,7 +36,7 @@
 <main id="main-content" class="page-surface topic-page">
   <PageHero
     className="wisdom-detail-hero"
-    eyebrow={`${translate(locale, "nav.wisdom")} · ${topic.contentStatus === "provisional" ? "PROVISIONAL · AI-ASSISTED DRAFT" : translate(locale, "ui.available")}`}
+    eyebrow={`${translate(locale, "nav.wisdom")} · ${topic.contentStatus === "provisional" ? translate(locale, "ui.provisionalDraft") : translate(locale, "ui.available")}`}
     title={title}
     titleLanguage={topic.titleLanguage ?? locale}
     description={(topic.contentPublished || topic.contentStatus === "provisional") && topic.summary ? topic.summary : translate(locale, "ui.contentUnavailable")}
@@ -54,17 +58,13 @@
   <section class="page-width wisdom-detail-content">
     <article class="wisdom-reading-column topic-article">
     {#if (topic.contentPublished || topic.contentStatus === "provisional") && topic.summary}
-      {#if topic.interpretationType}<p class="interpretation-label">
-          {translate(locale, "ui.explanation")}:
-          <span lang="en">{topic.interpretationType.replaceAll("_", " ")}</span>
-        </p>{/if}
       <section
         class="interpretation"
         aria-label={translate(locale, "ui.explanation")}
       >
         <p lang={locale}>{topic.body}</p>
       </section>
-      {#if topic.reflection}<aside class="safety-note" lang={locale}><strong>For reflection</strong><p>{topic.reflection}</p></aside>{/if}
+      {#if topic.reflection}<aside class="safety-note" lang={locale}><strong>{translate(locale, "ui.reflection")}</strong><p>{topic.reflection}</p></aside>{/if}
       {#if topic.safetyNote}<aside class="safety-note" lang={locale}>
           <p>{topic.safetyNote}</p>
         </aside>{/if}
@@ -101,6 +101,9 @@
             </p>{/if}
         </aside>
       {/if}
+    {/if}
+    {#if topic.contentPublished}
+      <SavedContentAction {locale} entityType="topic" entityId={topic.slug} itemLabel={title} />
     {/if}
     <div class="editorial-note">
       <span aria-hidden="true">i</span>
@@ -261,15 +264,6 @@
   .topic-article { padding-top: 0; }
   .eyebrow {
     margin: 0 0 0.9rem;
-  }
-  .interpretation-label {
-    margin: 1.1rem 0 0.4rem;
-    color: var(--ink-soft);
-    font-size: 0.8rem;
-  }
-  .interpretation-label span {
-    font-weight: 700;
-    text-transform: capitalize;
   }
   .interpretation {
     margin-top: 0.7rem;

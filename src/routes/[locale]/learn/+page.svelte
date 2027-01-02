@@ -9,11 +9,12 @@
   import ChapterGrid from '$lib/components/chapters/ChapterGrid.svelte';
   import WisdomCategoryGrid from '$lib/components/wisdom/WisdomCategoryGrid.svelte';
   import ReadingProgress from '$lib/components/scripture/ReadingProgress.svelte';
-  import EmptyState from '$lib/components/ui/EmptyState.svelte';
+  import LearningPaths from '$lib/components/learning/LearningPaths.svelte';
   import Seo from '$lib/components/layout/Seo.svelte';
   import PageHero from '$lib/components/layout/PageHero.svelte';
   export let data: PageData;
   $: locale = data.locale as Locale;
+  $: publishedTopics = data.categories.flatMap((category) => category.topics ?? []);
 </script>
 <Seo title={translate(locale, 'nav.learn')} description={translate(locale, 'learn.body')} {locale} path={`/${locale}/learn`} />
 <main id="main-content" class="page-surface learn-page">
@@ -37,7 +38,7 @@
       </a>
       <div class="section-title"><div><p class="eyebrow">01 · {translate(locale, 'ui.chapters')}</p><h2>{translate(locale, 'ui.exploreAll')}</h2></div><a href={localizePath(locale, '/gita')}>{translate(locale, 'ui.viewAll')} ↗</a></div><ChapterGrid chapters={chapters.slice(0,6)} {locale} compact />
       <div class="section-title concepts-title"><div><p class="eyebrow">02 · {translate(locale, 'nav.wisdom')}</p><h2>{translate(locale, 'home.topicsTitle')}</h2></div><a href={localizePath(locale, '/wisdom')}>{translate(locale, 'ui.viewAll')} ↗</a></div><WisdomCategoryGrid categories={data.categories.slice(0,6)} {locale} />
-      <div class="section-title concepts-title"><div><p class="eyebrow">03 · {translate(locale, 'nav.learn')}</p><h2>{translate(locale, 'ui.notAvailable')}</h2></div></div><EmptyState title={translate(locale, 'ui.notAvailable')} description={translate(locale, 'ui.contentUnavailable')} />
+      <LearningPaths {locale} {publishedTopics} />
     </section>
     <aside class="learning-aside"><ReadingProgress {locale} /><div class="quiz-card"><span aria-hidden="true">✧</span><h2>{translate(locale, 'nav.learn')}</h2><p>{translate(locale, 'ui.contentPending')}</p><button type="button" disabled aria-disabled="true">{translate(locale, 'ui.notAvailable')}</button></div></aside>
   </div>

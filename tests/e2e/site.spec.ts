@@ -642,6 +642,46 @@ test('anonymous bookmarks persist after refresh', async ({ page }) => {
   ).toBeVisible();
 });
 
+test('My GITA keeps private notes and reading progress local and offers only published learning steps', async ({ page }) => {
+  await page.goto('/en/gita/chapter-2');
+  const completeChapter = page.getByRole('button', { name: 'Mark chapter complete' });
+  await expect(completeChapter).toBeVisible();
+  await completeChapter.click();
+  await expect(page.getByRole('button', { name: 'Return to in-progress' })).toBeVisible();
+
+  await page.goto('/en/gita/chapter-2/verse-47');
+  const privateThought = 'Keep a moment for steady-minded action.';
+  await page.getByLabel('For reflection').fill(privateThought);
+  await page.getByRole('button', { name: 'Save reflection' }).click();
+  await expect(page.locator('.reflection-card .saved-status')).toContainText('Saved');
+  await expect(page.locator('.reflection-card')).toContainText(
+    'Private data stays on this device and is never sent to GITA AI or analytics.',
+  );
+
+  await page.goto('/en/my-gita/notes');
+  await expect(page.getByText(privateThought, { exact: true })).toBeVisible();
+  await expect(page.locator('.privacy-note')).toContainText('never sent to GITA AI or analytics');
+
+  await page.goto('/en/my-gita/reading-progress');
+  await expect(page.locator('.progress-heading')).toContainText('1/18');
+  await expect(page.getByRole('link', { name: /Chapter 2/ }).first()).toBeVisible();
+
+  await page.goto('/en/learn');
+  await expect(page.locator('.paths-section').getByRole('heading', { name: 'Learning paths' })).toBeVisible();
+  await expect(page.locator('.path-card')).toHaveCount(5);
+  await expect(page.locator('.path-steps li')).toHaveCount(0);
+  await expect(page.locator('.no-steps')).toHaveCount(5);
+  await expect(page.getByRole('button', { name: 'Start path' })).toHaveCount(0);
+
+  await page.goto('/en/my-gita');
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Delete local data' }).click();
+  await expect(page.locator('.data-controls .status')).toContainText('Your local reading data has been deleted.');
+  await page.goto('/en/my-gita/notes');
+  await expect(page.getByText(privateThought, { exact: true })).toHaveCount(0);
+  await expect(page.locator('.note-list')).toHaveCount(0);
+});
+
 test('mobile navigation is operable by touch and Escape', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/en');

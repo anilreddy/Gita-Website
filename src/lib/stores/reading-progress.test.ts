@@ -3,17 +3,27 @@ import { get } from 'svelte/store';
 import {
   clearReadingProgress,
   importReadingProgress,
+  inProgressChapters,
+  markChapterComplete,
   markChapterVisited,
+  markVerseAsRead,
+  markVerseAsUnread,
   markVerseVisited,
   readChapters,
-  recentlyViewed
+  readingProgress,
+  recentlyViewed,
+  reopenChapter,
+  visitedChapters,
+  readingSessions,
 } from './reading-progress';
 
 describe('local reading journey', () => {
-  beforeEach(() => clearReadingProgress());
+  beforeEach(async () => {
+    await clearReadingProgress();
+  });
 
-  it('imports only valid chapter and recent-reference records', () => {
-    const imported = importReadingProgress({
+  it('imports valid legacy visits and recent-reference records without treating visits as reads', async () => {
+    const imported = await importReadingProgress({
       schemaVersion: 1,
       readChapters: [1, 2, 2, 0, 19, '3'],
       recentlyViewed: [
@@ -23,22 +33,51 @@ describe('local reading journey', () => {
       ]
     });
     expect(imported).toBe(true);
-    expect(get(readChapters)).toEqual([1, 2]);
+    expect(get(readChapters)).toEqual([]);
+    expect(get(visitedChapters)).toEqual([1, 2]);
     expect(get(recentlyViewed)).toEqual([
-      { chapter: 2, verse: 47, viewedAt: 10 },
-      { chapter: 3, viewedAt: 12 }
+      { chapter: 3, viewedAt: 12 },
+      { chapter: 2, verse: 47, viewedAt: 10 }
     ]);
   });
 
-  it('tracks visited chapters once and keeps recent references newest first', () => {
-    markChapterVisited(4);
-    markChapterVisited(4);
-    markVerseVisited(4, 2);
-    expect(get(readChapters)).toEqual([4]);
-    expect(get(recentlyViewed).map(({ chapter, verse }) => [chapter, verse])).toEqual([[4, 2], [4, undefined]]);
+  it('tracks visits once and keeps recent references newest first without marking them complete', async () => {
+    await markChapterVisited(4);
+    await markChapterVisited(4);
+    await markVerseVisited(4, 2);
+
+    expect(get(readChapters)).toEqual([]);
+    expect(get(inProgressChapters)).toEqual([4]);
+    expect(get(recentlyViewed).map(({ chapter, verse }) => [chapter, verse])).toEqual([
+      [4, 2],
+      [4, undefined]
+    ]);
   });
 
-  it('rejects unsupported backup versions', () => {
-    expect(importReadingProgress({ schemaVersion: 2, readChapters: [], recentlyViewed: [] })).toBe(false);
+  it('records verse reads and explicit chapter completion separately from opening a page', async () => {
+    await markChapterVisited(2);
+    await markVerseAsRead(2, 47);
+    expect(get(readingProgress)).toMatchObject({
+      completedChapters: [],
+      completedVerses: ['2:47'],
+      inProgressChapters: [2],
+      totalVersesRead: 1
+    });
+    expect(get(readingSessions)).toHaveLength(1);
+
+    await markVerseAsUnread(2, 47);
+    expect(get(readingProgress).completedVerses).toEqual([]);
+    expect(get(readingProgress).totalVersesRead).toBe(0);
+
+    await markChapterComplete(2);
+    expect(get(readChapters)).toEqual([2]);
+    expect(get(inProgressChapters)).toEqual([]);
+    await reopenChapter(2);
+    expect(get(readChapters)).toEqual([]);
+    expect(get(inProgressChapters)).toEqual([2]);
+  });
+
+  it('rejects unsupported backup versions', async () => {
+    expect(await importReadingProgress({ schemaVersion: 2, readChapters: [], recentlyViewed: [] })).toBe(false);
   });
 });

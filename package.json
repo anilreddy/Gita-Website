@@ -53,6 +53,7 @@
     "@types/node": "^26.6.12",
     "@typescript/native": "npm:typescript@^7.0.2",
     "cf": "^1.4.0",
+    "fake-indexeddb": "^6.2.9",
     "postcss": "^8.5.35",
     "prettier": "^3.10.3",
     "prettier-plugin-svelte": "^4.2.0",

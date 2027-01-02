@@ -23,6 +23,7 @@
       <label for="daily-date">{translate(locale, 'daily.chooseDate')}</label>
       <input id="daily-date" type="date" name="date" value={data.selectedDate ?? ''} />
       <button type="submit">{translate(locale, 'daily.viewDate')}</button>
+      <a class="archive-link" href={localizePath(locale, '/daily-wisdom/archive')}>{translate(locale, 'daily.archive')} ↗</a>
     </form>
     <DailyWisdom {locale} selection={data.dailyWisdom} selectedDate={data.selectedDate} /><p class="method-link"><a href={localizePath(locale, '/about')}>{translate(locale, 'ui.sourceMethodology')} ↗</a></p></div>
 </main>
@@ -33,6 +34,7 @@
   .archive-filter label { color:var(--ink-muted); font-size:.82rem; font-weight:650; }
   .archive-filter input { width:100%; min-width:0; min-height:2.5rem; border:1px solid var(--border); border-radius:.55rem; padding:.45rem .65rem; color:var(--ink); background:var(--surface); font:inherit; }
   .archive-filter button { min-height:2.5rem; border:1px solid var(--color-bronze); border-radius:999px; padding:.5rem .9rem; color:var(--color-bronze); background:var(--surface); font-size:.8rem; font-weight:650; white-space:nowrap; cursor:pointer; }
+  .archive-link { grid-column:1/-1; justify-self:end; color:var(--color-bronze); font-size:.78rem; font-weight:650; text-decoration:none; }
   .archive-filter input:focus-visible,.archive-filter button:focus-visible { outline:3px solid var(--focus-ring); outline-offset:3px; }
   .method-link { margin:0; text-align:right; }
   .method-link a { color:var(--color-bronze); font-size:.85rem; font-weight:700; text-decoration:none; }

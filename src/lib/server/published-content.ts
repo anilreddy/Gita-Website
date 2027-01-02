@@ -12,6 +12,7 @@ import {
 import { translate } from "$lib/i18n/messages";
 import { SUPPORTED_LOCALES, type Locale } from "$lib/types/locale";
 import { apiInternalURL, type RuntimeBindings } from "./runtime-env";
+import { isCanonicalDailyDate, normalizePublishedDailyDate } from './daily-date';
 
 /** Only attempt server-side content fetches when a backend is configured. */
 function backendConfigured(bindings?: RuntimeBindings): boolean {
@@ -25,10 +26,12 @@ export async function fetchPublishedDailyWisdom(
   date?: string,
 ): Promise<DailyWisdomSelection | null> {
   try {
+    if (date && !isCanonicalDailyDate(date)) return null;
     if (!backendConfigured(bindings)) return null;
     const selection = await gitaApi.dailyWisdom(locale, fetcher, date);
-    if (!isValidDailyWisdomSelection(selection, locale)) return null;
-    return selection;
+    const selectionDate = normalizePublishedDailyDate(selection?.date);
+    if (!isValidDailyWisdomSelection(selection, locale) || !selectionDate || (date && selectionDate !== date)) return null;
+    return { ...selection, date: selectionDate };
   } catch {
     // Daily wisdom is optional content. API, parsing, and runtime failures must
     // degrade to the page's reviewed-content empty state, never reject the load.
@@ -41,10 +44,9 @@ function isValidDailyWisdomSelection(
   locale: Locale,
 ): boolean {
   if (!value || typeof value !== "object" || value.language !== locale) return false;
-  const date = typeof value.date === "string" ? new Date(value.date) : new Date(Number.NaN);
+  const date = normalizePublishedDailyDate(value.date);
   return (
-    typeof value.date === "string" &&
-    !Number.isNaN(date.getTime()) &&
+    date !== null &&
     Number.isInteger(value.reference?.chapter) &&
     value.reference.chapter >= 1 &&
     value.reference.chapter <= 18 &&

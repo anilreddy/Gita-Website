@@ -12,10 +12,17 @@
   import Seo from '$lib/components/layout/Seo.svelte';
   import PageHero from '$lib/components/layout/PageHero.svelte';
   import PersonalDataControls from '$lib/components/journey/PersonalDataControls.svelte';
+  import MyGitaNavigation from '$lib/components/journey/MyGitaNavigation.svelte';
+  import { initializeReadingProgress } from '$lib/stores/reading-progress';
+  import { initializeLearningPathProgress } from '$lib/stores/learning-paths';
 
   export let data: PageData;
   $: locale = data.locale as Locale;
-  onMount(() => { void initializeBookmarks(); });
+  onMount(() => {
+    void initializeBookmarks();
+    void initializeReadingProgress();
+    void initializeLearningPathProgress();
+  });
   function referencePath(item: { chapter: number; verse?: number }): string {
     return localizePath(locale, item.verse
       ? '/gita/chapter-' + item.chapter + '/verse-' + item.verse
@@ -31,6 +38,7 @@
     title={translate(locale, 'home.journeyTitle')}
     description={translate(locale, 'home.journeyBody')}
   />
+  <div class="page-width"><MyGitaNavigation {locale} active="overview" /></div>
   <div class="page-width journey-layout">
     <aside class="journey-sidebar">
       <ReadingProgress {locale} />

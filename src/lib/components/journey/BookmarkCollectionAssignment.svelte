@@ -1,10 +1,10 @@
 <script lang="ts">
   import type { Locale } from '$lib/types/locale';
   import { translate } from '$lib/i18n/messages';
-  import { bookmarkCollections, updateBookmarkDetails, type SavedReference } from '$lib/stores/bookmarks';
+  import { bookmarkCollections, updateBookmarkDetails, type PersonalBookmark } from '$lib/stores/bookmarks';
 
   export let locale: Locale;
-  export let entry: SavedReference;
+  export let entry: PersonalBookmark;
 
   async function toggleCollection(id: string, checked: boolean) {
     const ids = checked

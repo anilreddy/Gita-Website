@@ -1,8 +1,14 @@
 <script lang="ts">
   import type { Locale } from '$lib/types/locale';
   import { translate } from '$lib/i18n/messages';
-  import { deleteAllPersonalData, exportPersonalData, importPersonalData } from '$lib/stores/bookmarks';
-  import { clearReadingProgress, exportReadingProgress, importReadingProgress } from '$lib/stores/reading-progress';
+  import {
+    deleteAllPersonalData,
+    exportPersonalData,
+    importPersonalData,
+    initializeBookmarks,
+  } from '$lib/stores/bookmarks';
+  import { initializeReadingProgress } from '$lib/stores/reading-progress';
+  import { initializeLearningPathProgress } from '$lib/stores/learning-paths';
   import { Download, Upload, Trash2 } from '@lucide/svelte';
 
   export let locale: Locale;
@@ -10,23 +16,26 @@
   let busy = false;
   let status = '';
 
+  async function refreshPersonalStores() {
+    await Promise.all([
+      initializeBookmarks(),
+      initializeReadingProgress(),
+      initializeLearningPathProgress(),
+    ]);
+  }
+
   async function exportBackup() {
     busy = true;
     status = '';
     try {
-      const backup = {
-        schemaVersion: 1,
-        exportedAt: new Date().toISOString(),
-        personal: await exportPersonalData(),
-        progress: exportReadingProgress()
-      };
+      const backup = await exportPersonalData();
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
       anchor.download = 'gita-personal-backup-' + new Date().toISOString().slice(0, 10) + '.json';
       anchor.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 0);
       status = translate(locale, 'journey.exported');
     } catch {
       status = translate(locale, 'ui.contentUnavailable');
@@ -42,17 +51,10 @@
     busy = true;
     status = '';
     try {
-      if (file.size > 2_000_000) throw new Error('Backup exceeds the 2 MB import limit.');
-      const backup = JSON.parse(await file.text()) as {
-        schemaVersion?: number;
-        personal?: unknown;
-        progress?: { schemaVersion?: number; readChapters?: unknown[]; recentlyViewed?: unknown[] };
-      };
-      if (backup.schemaVersion !== 1 || !backup.progress ||
-          backup.progress.schemaVersion !== 1 || !Array.isArray(backup.progress.readChapters) ||
-          !Array.isArray(backup.progress.recentlyViewed)) throw new Error('Unsupported backup format.');
-      await importPersonalData(backup.personal);
-      if (!importReadingProgress(backup.progress)) throw new Error('Invalid progress data.');
+      if (file.size > 10_000_000) throw new Error('Backup exceeds the 10 MB import limit.');
+      const backup: unknown = JSON.parse(await file.text());
+      await importPersonalData(backup);
+      await refreshPersonalStores();
       status = translate(locale, 'journey.imported');
     } catch {
       status = translate(locale, 'ui.contentUnavailable');
@@ -68,7 +70,7 @@
     status = '';
     try {
       await deleteAllPersonalData();
-      clearReadingProgress();
+      await refreshPersonalStores();
       status = translate(locale, 'journey.deleted');
     } catch {
       status = translate(locale, 'ui.contentUnavailable');

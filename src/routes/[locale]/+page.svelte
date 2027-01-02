@@ -71,7 +71,7 @@
   <section class="daily-section page-section" aria-labelledby="daily-section-title" use:reveal>
     <div class="page-width daily-layout">
       <div class="daily-intro"><p class="eyebrow">A SMALL, STEADY PRACTICE</p><h2 id="daily-section-title" class="section-heading">{translate(locale, 'home.dailyTitle')}</h2><p class="section-copy">{translate(locale, 'home.dailyBody')}</p><a class="text-link" href={localizePath(locale, '/daily-wisdom')}>{translate(locale, 'nav.daily')} <span aria-hidden="true">↗</span></a></div>
-      <DailyWisdom {locale} selection={data.dailyWisdom} />
+      <DailyWisdom {locale} selection={data.dailyWisdom} selectedDate={data.canonicalDate} />
     </div>
   </section>
 

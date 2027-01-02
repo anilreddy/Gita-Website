@@ -1,10 +1,10 @@
 <script lang="ts">
   import type { Locale } from '$lib/types/locale';
   import { translate } from '$lib/i18n/messages';
-  import { updateBookmarkDetails, type SavedReference } from '$lib/stores/bookmarks';
+  import { updateBookmarkDetails, type PersonalBookmark } from '$lib/stores/bookmarks';
 
   export let locale: Locale;
-  export let entry: SavedReference;
+  export let entry: PersonalBookmark;
   let labels = entry.labels.join(', ');
 
   async function saveLabels() {

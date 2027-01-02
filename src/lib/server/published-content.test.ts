@@ -79,11 +79,13 @@ describe('approved server content boundary', () => {
     };
     const fetcher: typeof fetch = vi.fn(async () => Response.json(valid));
 
-    await expect(fetchPublishedDailyWisdom('en', fetcher)).resolves.toMatchObject({
-      date: valid.date,
+    await expect(fetchPublishedDailyWisdom('en', fetcher, undefined, '2026-12-14')).resolves.toMatchObject({
+      date: '2026-12-14',
       reference: valid.reference,
       language: 'en'
     });
+
+    await expect(fetchPublishedDailyWisdom('en', fetcher, undefined, '2026-12-15')).resolves.toBeNull();
 
     const malformedFetcher: typeof fetch = vi.fn(async () => Response.json({
       ...valid,

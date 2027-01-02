@@ -5,14 +5,16 @@
   import { initializeBookmarks } from '$lib/stores/bookmarks';
   import { initializePreferences } from '$lib/stores/preferences';
   import { initializeReadingProgress } from '$lib/stores/reading-progress';
+  import { initializeLearningPathProgress } from '$lib/stores/learning-paths';
 
   onMount(() => {
     // Keep the auth client present on the localized root landing so the Amplify
     // SDK can exchange OAuth/magic-link callbacks before following their path.
     void bootstrapAmplifyAuth();
     initializePreferences();
-    initializeReadingProgress();
+    void initializeReadingProgress();
     void initializeBookmarks();
+    void initializeLearningPathProgress();
     if ('serviceWorker' in navigator && import.meta.env.PROD) {
       void navigator.serviceWorker.register('/service-worker.js', { type: 'module' }).catch(() => undefined);
     }

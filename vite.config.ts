@@ -102,6 +102,7 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: 'node',
       include: ['src/**/*.{test,spec}.{js,ts}'],
+      setupFiles: ['./src/lib/test/setup.ts'],
       coverage: { reporter: ['text', 'html'], include: ['src/lib/**/*.{ts,js}'] }
     }
   };

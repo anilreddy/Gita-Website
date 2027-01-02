@@ -651,7 +651,7 @@ test('My GITA keeps private notes and reading progress local and offers only pub
 
   await page.goto('/en/gita/chapter-2/verse-47');
   const privateThought = 'Keep a moment for steady-minded action.';
-  await page.getByLabel('For reflection').fill(privateThought);
+  await page.getByRole('textbox', { name: 'For reflection' }).fill(privateThought);
   await page.getByRole('button', { name: 'Save reflection' }).click();
   await expect(page.locator('.reflection-card .saved-status')).toContainText('Saved');
   await expect(page.locator('.reflection-card')).toContainText(

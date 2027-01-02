@@ -9,6 +9,7 @@
   import DailyWisdom from '$lib/components/wisdom/DailyWisdom.svelte';
   import Seo from '$lib/components/layout/Seo.svelte';
   import MahabharataCarousel from '$lib/components/home/MahabharataCarousel.svelte';
+  import { reveal } from '$lib/motion/reveal';
 
   export let data: PageData;
   $: locale = data.locale as Locale;
@@ -38,7 +39,7 @@
     <div class="hero-scroll" aria-hidden="true"><span></span></div>
   </section>
 
-  <section class="intro-section page-section" aria-labelledby="intro-title">
+  <section class="intro-section page-section" aria-labelledby="intro-title" use:reveal>
     <div class="page-width intro-layout">
       <div class="intro-ornament" aria-hidden="true"><span></span><b>ॐ</b><span></span></div>
       <div class="intro-copy">
@@ -54,7 +55,7 @@
     </div>
   </section>
 
-  <section class="chapters-section page-section" aria-labelledby="chapters-title">
+  <section class="chapters-section page-section" aria-labelledby="chapters-title" use:reveal>
     <div class="page-width">
       <div class="section-head">
         <div><p class="eyebrow">THE BOOK · 18 CHAPTERS</p><h2 id="chapters-title" class="section-heading">{translate(locale, 'home.chaptersTitle')}</h2><p class="section-copy">{translate(locale, 'home.chaptersBody')}</p></div>
@@ -67,14 +68,14 @@
     </div>
   </section>
 
-  <section class="daily-section page-section" aria-labelledby="daily-section-title">
+  <section class="daily-section page-section" aria-labelledby="daily-section-title" use:reveal>
     <div class="page-width daily-layout">
       <div class="daily-intro"><p class="eyebrow">A SMALL, STEADY PRACTICE</p><h2 id="daily-section-title" class="section-heading">{translate(locale, 'home.dailyTitle')}</h2><p class="section-copy">{translate(locale, 'home.dailyBody')}</p><a class="text-link" href={localizePath(locale, '/daily-wisdom')}>{translate(locale, 'nav.daily')} <span aria-hidden="true">↗</span></a></div>
       <DailyWisdom {locale} selection={data.dailyWisdom} />
     </div>
   </section>
 
-  <section class="wisdom-section page-section" aria-labelledby="wisdom-title">
+  <section class="wisdom-section page-section" aria-labelledby="wisdom-title" use:reveal>
     <div class="page-width">
       <div class="section-head">
         <div><p class="eyebrow">{translate(locale, 'nav.wisdom')}</p><h2 id="wisdom-title" class="section-heading">{translate(locale, 'home.topicsTitle')}</h2><p class="section-copy">{translate(locale, 'home.topicsBody')}</p></div>
@@ -84,29 +85,29 @@
     </div>
   </section>
 
-  <section class="journey-section page-section" aria-labelledby="journey-title">
+  <section class="journey-section page-section" aria-labelledby="journey-title" use:reveal>
     <div class="page-width journey-layout">
       <div class="journey-copy"><p class="eyebrow">READ · REFLECT · RETURN</p><h2 id="journey-title" class="section-heading">{translate(locale, 'home.journeyTitle')}</h2><p class="section-copy">{translate(locale, 'home.journeyBody')}</p><Button href={localizePath(locale, '/learn')} variant="primary">{translate(locale, 'nav.learn')} <span aria-hidden="true">↗</span></Button></div>
       <div class="journey-steps">
-        <a href={localizePath(locale, '/gita')}><span>01</span><div><strong>{translate(locale, 'ui.exploreAll')}</strong><small>{translate(locale, 'home.chaptersBody')}</small></div><b aria-hidden="true">↗</b></a>
-        <a href={localizePath(locale, '/search')}><span>02</span><div><strong>{translate(locale, 'nav.search')}</strong><small>{translate(locale, 'search.placeholder')}</small></div><b aria-hidden="true">↗</b></a>
-        <a href={localizePath(locale, '/bookmarks')}><span>03</span><div><strong>{translate(locale, 'nav.bookmarks')}</strong><small>{translate(locale, 'bookmarks.emptyBody')}</small></div><b aria-hidden="true">↗</b></a>
+        <a class="motion-interactive" href={localizePath(locale, '/gita')}><span>01</span><div><strong>{translate(locale, 'ui.exploreAll')}</strong><small>{translate(locale, 'home.chaptersBody')}</small></div><b aria-hidden="true">↗</b></a>
+        <a class="motion-interactive" href={localizePath(locale, '/search')}><span>02</span><div><strong>{translate(locale, 'nav.search')}</strong><small>{translate(locale, 'search.placeholder')}</small></div><b aria-hidden="true">↗</b></a>
+        <a class="motion-interactive" href={localizePath(locale, '/bookmarks')}><span>03</span><div><strong>{translate(locale, 'nav.bookmarks')}</strong><small>{translate(locale, 'bookmarks.emptyBody')}</small></div><b aria-hidden="true">↗</b></a>
       </div>
     </div>
   </section>
 
-  <section class="language-section page-section" aria-labelledby="language-title">
+  <section class="language-section page-section" aria-labelledby="language-title" use:reveal>
     <div class="page-width language-layout">
       <div><p class="eyebrow">SIX LANGUAGE PATHS</p><h2 id="language-title" class="section-heading">{translate(locale, 'home.languageTitle')}</h2><p class="section-copy">{translate(locale, 'home.languageBody')}</p></div>
       <div class="language-list" role="group" aria-label={translate(locale, 'ui.availableLanguages')}>
         {#each Object.entries(LOCALE_NATIVE_NAMES) as [code, nativeName]}
-          <a href={localizePath(code as Locale, '/')} lang={code} class:current={code === locale}><span>{nativeName}</span><span aria-hidden="true">↗</span></a>
+          <a class="motion-interactive" href={localizePath(code as Locale, '/')} lang={code} class:current={code === locale}><span>{nativeName}</span><span aria-hidden="true">↗</span></a>
         {/each}
       </div>
     </div>
   </section>
 
-  <section class="about-strip page-section" aria-labelledby="about-title">
+  <section class="about-strip page-section" aria-labelledby="about-title" use:reveal>
     <div class="page-width about-layout"><span class="about-emblem" aria-hidden="true">✦</span><div><p class="eyebrow">AN INDEPENDENT LEARNING SPACE</p><h2 id="about-title" class="section-heading">{translate(locale, 'home.aboutTitle')}</h2><p class="section-copy">{translate(locale, 'home.aboutBody')}</p></div><a class="text-link" href={localizePath(locale, '/about')}>{translate(locale, 'nav.about')} <span aria-hidden="true">↗</span></a></div>
     <div class="page-width publication-note"><span aria-hidden="true">i</span><p>{translate(locale, 'home.notice')}</p></div>
   </section>
@@ -117,7 +118,7 @@
   .hero-wash { position:absolute; z-index:-2; inset:0; background:linear-gradient(90deg,#111e30 0%,rgba(17,30,48,.96) 31%,rgba(17,30,48,.74) 49%,rgba(17,30,48,.12) 82%),linear-gradient(0deg,rgba(17,30,48,.82) 0%,transparent 31%); }
   .hero-grain { position:absolute; z-index:-1; inset:0; pointer-events:none; opacity:.07; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E"); mix-blend-mode:soft-light; }
   .hero-content { position:relative; display:grid; min-height:inherit; grid-template-columns:minmax(0,1fr) minmax(15rem,.72fr); align-items:center; padding-block:4.5rem 5rem; }
-  .hero-copy { max-width:50rem; padding:1.5rem 0; animation:hero-enter .75s var(--motion-ease) both; }
+  .hero-copy { max-width:50rem; padding:1.5rem 0; }
   .hero-kicker { display:flex; align-items:center; gap:.8rem; color:var(--color-gold); }
   .hero-kicker p { margin:0; font-size:.78rem; font-weight:700; letter-spacing:.15em; text-transform:uppercase; }
   .kicker-line { width:2.4rem; height:1px; background:var(--color-gold); }
@@ -129,7 +130,11 @@
   .hero-footnote { display:flex; align-items:center; gap:.55rem; margin-top:2.6rem; color:rgba(245,239,228,.62); font-size:.78rem; letter-spacing:.03em; }
   .footnote-mark { color:var(--color-gold); }
   .hero-scroll { position:absolute; bottom:1.8rem; left:50%; display:grid; width:1.5rem; height:2.45rem; place-items:start center; border:1px solid rgba(245,239,228,.35); border-radius:999px; padding-top:.42rem; }
-  .hero-scroll span { width:3px; height:6px; border-radius:999px; background:var(--color-gold); animation:scroll-dot 1.5s ease-in-out infinite; }
+  .hero-scroll span { width:3px; height:6px; border-radius:999px; background:var(--color-gold); }
+  @media (prefers-reduced-motion:no-preference) {
+    :global(html[data-motion-ready='true']:not([data-reduced-motion='true'])) .hero-copy { animation:hero-enter var(--motion-slow) var(--motion-ease) both; }
+    :global(html[data-motion-ready='true']:not([data-reduced-motion='true'])) .hero-scroll span { animation:scroll-dot var(--motion-scroll) ease-in-out infinite; }
+  }
   @keyframes hero-enter { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
   @keyframes scroll-dot { 50% { transform:translateY(8px); opacity:.35; } }
   .intro-section { position:relative; overflow:hidden; background:var(--surface-parchment); }
@@ -213,4 +218,5 @@
     .language-list { grid-template-columns:1fr; }
   }
   @media (prefers-reduced-motion:reduce) { .hero-copy,.hero-scroll span { animation:none; } }
+  :global(html[data-reduced-motion='true']) .hero-copy,:global(html[data-reduced-motion='true']) .hero-scroll span { animation:none; }
 </style>

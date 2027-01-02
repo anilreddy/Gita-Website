@@ -23,6 +23,7 @@
     "moduleResolution": "bundler",
     "verbatimModuleSyntax": true
   },
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
   "include": [
     ".svelte-kit/ambient.d.ts",
     ".svelte-kit/env.d.ts",

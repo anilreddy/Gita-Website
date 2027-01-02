@@ -12,7 +12,7 @@
   $: preview = publishedContent?.translation || publishedContent?.sanskrit || '';
   $: previewLanguage = publishedContent?.translation ? publishedContent.language : 'sa';
   </script>
-<a class={`verse-card ${featured ? 'verse-card--featured' : ''} ${compact ? 'verse-card--compact' : ''}`} href={localizePath(locale, `/gita/chapter-${chapter}/verse-${verse}`)}>
+<a class={`verse-card motion-interactive ${featured ? 'verse-card--featured' : ''} ${compact ? 'verse-card--compact' : ''}`} href={localizePath(locale, `/gita/chapter-${chapter}/verse-${verse}`)}>
   <span class="verse-ref">{chapter}:{verse}</span>
   {#if !compact}
     <span class="verse-copy"><strong>{translate(locale, 'ui.chapter')} {chapter} · {translate(locale, 'ui.verse')} {verse}</strong><small class:sanskrit-preview={previewLanguage === 'sa'} lang={preview ? previewLanguage : locale}>{preview || translate(locale, 'ui.contentPending')}</small></span>
@@ -22,7 +22,7 @@
   <ArrowUpRight size={18} class="arrow" aria-hidden="true" />
 </a>
 <style>
-  .verse-card { display:flex; align-items:center; gap:1rem; border-bottom:1px solid var(--border); padding:.95rem .2rem; color:inherit; text-decoration:none; transition:background var(--motion-fast),border-color var(--motion-fast); }
+  .verse-card { display:flex; align-items:center; gap:1rem; border-bottom:1px solid var(--border); padding:.95rem .2rem; color:inherit; text-decoration:none; }
   .verse-card:focus-visible { border-color:var(--accent); }
   @media (hover:hover) { .verse-card:hover { background:var(--surface-highlight); } }
   .verse-ref { display:grid; min-width:3rem; min-height:3rem; place-items:center; border-radius:50%; color:var(--color-bronze); background:var(--surface-highlight); font-family:var(--font-display),Georgia,serif; font-size:.9rem; }

@@ -28,7 +28,7 @@
   {#if $bookmarkCollections.length}
     <ul>
       {#each $bookmarkCollections as collection (collection.id)}
-        <li><span>{collection.name}</span><button type="button" aria-label={translate(locale, 'journey.deleteCollection') + ': ' + collection.name} onclick={() => deleteCollection(collection.id)}><Trash2 size={15} aria-hidden="true" /></button></li>
+        <li><span>{collection.name}</span><button class="motion-interactive motion-press" type="button" aria-label={translate(locale, 'journey.deleteCollection') + ': ' + collection.name} onclick={() => deleteCollection(collection.id)}><Trash2 size={15} aria-hidden="true" /></button></li>
       {/each}
     </ul>
   {/if}

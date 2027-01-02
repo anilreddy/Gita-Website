@@ -6,12 +6,12 @@
   export let value = '';
   export let action = '';
 </script>
-<form class="search-form" method="GET" {action} role="search">
+<form class="search-form motion-interactive" method="GET" {action} role="search">
   <label class="sr-only" for="site-search">{translate(locale, 'search.placeholder')}</label>
   <Search size={19} aria-hidden="true" />
   <input id="site-search" type="search" name="q" bind:value placeholder={translate(locale, 'search.placeholder')} autocomplete="off" />
-  {#if value}<a class="clear" href={action} aria-label={translate(locale, 'ui.close')}><X size={17} /></a>{/if}
-  <button type="submit">{translate(locale, 'search.button')}</button>
+  {#if value}<a class="clear motion-interactive" href={action} aria-label={translate(locale, 'ui.close')}><X size={17} /></a>{/if}
+  <button class="motion-interactive motion-hover-lift motion-press" type="submit">{translate(locale, 'search.button')}</button>
 </form>
 <style>
   .search-form {
@@ -42,10 +42,8 @@
     font-size: 0.88rem;
     font-weight: 700;
     cursor: pointer;
-    transition: background var(--motion-fast), transform var(--motion-fast);
   }
   button:hover { background: #e3c57f; }
-  button:active { transform: scale(0.98); }
   .clear { display: grid; width: 2.75rem; height: 2.75rem; flex: 0 0 auto; place-items: center; border-radius: 0.7rem; color: var(--ink-muted); }
   .clear:hover { color: var(--ink); background: var(--surface-sand); }
   @media (max-width: 500px) {
@@ -53,8 +51,5 @@
     button { min-height: 2.65rem; padding: 0.5rem 0.75rem; font-size: 0.82rem; }
     input { font-size: 0.9rem; }
     .clear { width: 2.5rem; height: 2.5rem; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    button:active { transform: none; }
   }
 </style>

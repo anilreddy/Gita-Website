@@ -46,29 +46,29 @@
     <Brand {locale} inverted={isHome} />
     <nav class="desktop-nav" aria-label={translate(locale, 'ui.primaryNavigation')}>
       {#each links as item}
-        <a class:active={active(item.href)} aria-current={active(item.href) ? 'page' : undefined} href={localizePath(locale, item.href)}>{translate(locale, item.key)}</a>
+        <a class="motion-interactive" class:active={active(item.href)} aria-current={active(item.href) ? 'page' : undefined} href={localizePath(locale, item.href)}>{translate(locale, item.key)}</a>
       {/each}
     </nav>
     <div class="header-tools">
-      <a class="search-link" aria-label={translate(locale, 'nav.search')} href={localizePath(locale, '/search')}><Search size={18} /><span>{translate(locale, 'nav.search')}</span></a>
+      <a class="search-link motion-interactive" aria-label={translate(locale, 'nav.search')} href={localizePath(locale, '/search')}><Search size={18} /><span>{translate(locale, 'nav.search')}</span></a>
       <LanguageSelector {locale} {currentPath} dark={isHome} />
       <Button href={localizePath(locale, '/gita')} variant={isHome ? 'primary' : 'outline'} size="small" className="header-cta">
         {translate(locale, 'ui.readGita')}
       </Button>
     </div>
-    <button bind:this={menuButton} class="menu-toggle" type="button" aria-label={translate(locale, menuOpen ? 'ui.close' : 'ui.menu')} aria-expanded={menuOpen} aria-controls="mobile-navigation" onclick={() => menuOpen = !menuOpen}>
+    <button bind:this={menuButton} class="menu-toggle motion-interactive motion-press" type="button" aria-label={translate(locale, menuOpen ? 'ui.close' : 'ui.menu')} aria-expanded={menuOpen} aria-controls="mobile-navigation" onclick={() => menuOpen = !menuOpen}>
       {#if menuOpen}<X size={21} />{:else}<Menu size={21} />{/if}
     </button>
   </div>
   {#if menuOpen}
     <nav id="mobile-navigation" class="mobile-navigation" aria-label={translate(locale, 'ui.primaryNavigation')}>
-      <a class="mobile-home" href={localizePath(locale, '/')} onclick={closeMenu}>{translate(locale, 'nav.home')}</a>
+      <a class="mobile-home motion-interactive" href={localizePath(locale, '/')} onclick={closeMenu}>{translate(locale, 'nav.home')}</a>
       {#each links as item}
-        <a class:active={active(item.href)} aria-current={active(item.href) ? 'page' : undefined} href={localizePath(locale, item.href)} onclick={closeMenu}>{translate(locale, item.key)}</a>
+        <a class="motion-interactive" class:active={active(item.href)} aria-current={active(item.href) ? 'page' : undefined} href={localizePath(locale, item.href)} onclick={closeMenu}>{translate(locale, item.key)}</a>
       {/each}
-      <a href={localizePath(locale, '/search')} onclick={closeMenu}>{translate(locale, 'nav.search')}</a>
-      <a href={localizePath(locale, '/bookmarks')} onclick={closeMenu}>{translate(locale, 'nav.bookmarks')}</a>
-      <a href={localizePath(locale, '/settings')} onclick={closeMenu}>{translate(locale, 'nav.settings')}</a>
+      <a class="motion-interactive" href={localizePath(locale, '/search')} onclick={closeMenu}>{translate(locale, 'nav.search')}</a>
+      <a class="motion-interactive" href={localizePath(locale, '/bookmarks')} onclick={closeMenu}>{translate(locale, 'nav.bookmarks')}</a>
+      <a class="motion-interactive" href={localizePath(locale, '/settings')} onclick={closeMenu}>{translate(locale, 'nav.settings')}</a>
       <LanguageSelector {locale} {currentPath} dark={isHome} onSelect={closeMenu} />
       <Button href={localizePath(locale, '/gita')} variant={isHome ? 'primary' : 'outline'} className="mobile-cta" onClick={closeMenu}>{translate(locale, 'ui.readGita')}</Button>
     </nav>
@@ -124,15 +124,19 @@
       color:var(--ink);
       background:var(--surface-raised);
       box-shadow:var(--shadow-lift);
-      animation:menu-in .18s var(--motion-ease) both;
+      animation:menu-in var(--motion-fast) var(--motion-ease) both;
     }
     .header--home .mobile-navigation { border-color:rgba(245,239,228,.16); color:var(--color-ivory); background:#17263a; }
     .mobile-navigation a { display:flex; min-height:2.85rem; align-items:center; border-bottom:1px solid var(--border); padding-inline:.4rem; text-decoration:none; font-size:.94rem; font-weight:600; }
+    .mobile-navigation a:hover { color:var(--accent); background:var(--surface-highlight); }
+    .header--home .mobile-navigation a:hover { color:var(--color-gold); background:rgba(245,239,228,.08); }
     .mobile-navigation a.active { color:var(--accent); }
     .header--home .mobile-navigation a.active { color:var(--color-gold); }
     .mobile-navigation :global(.language-select) { justify-self:start; margin-block:.65rem; }
     .mobile-navigation :global(.button) { justify-self:start; margin-block:.25rem .2rem; }
     @keyframes menu-in { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+    @media (prefers-reduced-motion:reduce) { .mobile-navigation { animation:none; } }
+    :global(html[data-reduced-motion='true']) .mobile-navigation { animation:none; }
   }
   @media (max-width:1150px) { .header-tools { display:none; } }
   @media (max-width:480px) { .header-inner { min-height:4.25rem; } }

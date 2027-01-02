@@ -232,7 +232,12 @@
     z-index: -3;
     inset: 0;
     display: block;
-    animation: artwork-arrive 700ms ease-out both;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-motion-ready='true']:not([data-reduced-motion='true'])) .hero-art-frame {
+      animation: artwork-arrive var(--motion-artwork) ease-out both;
+    }
   }
 
   .hero-art {

@@ -43,6 +43,7 @@
   </audio>
 
   <button
+    class="motion-interactive motion-hover-lift motion-press"
     class:playing={isPlaying}
     type="button"
     aria-pressed={isPlaying}
@@ -96,13 +97,11 @@
     backdrop-filter: blur(16px);
     cursor: pointer;
     text-align: left;
-    transition: border-color .2s ease, background .2s ease, transform .2s ease;
   }
 
   button:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 4px; }
   button.playing { border-color: #dfbd7b; background: rgba(31, 48, 67, .97); }
-  button:active { transform: scale(.97); }
-  @media (hover: hover) { button:hover { border-color: #dfbd7b; transform: translateY(-2px); } }
+  @media (hover: hover) { button:hover { border-color: #dfbd7b; } }
 
   .music-symbol {
     display: grid;
@@ -122,7 +121,7 @@
 
   .sound-indicator { display: flex; height: 1rem; align-items: center; gap: 2px; margin-left: .15rem; }
   .sound-indicator i { width: 2px; height: 4px; border-radius: 2px; background: #dfbd7b; opacity: .5; }
-  .sound-indicator.active i { opacity: 1; animation: sound-wave .8s ease-in-out infinite alternate; }
+  .sound-indicator.active i { opacity: 1; animation: sound-wave var(--motion-ambient) ease-in-out infinite alternate; }
   .sound-indicator.active i:nth-child(2) { animation-delay: -.5s; }
   .sound-indicator.active i:nth-child(3) { animation-delay: -.2s; }
   .sound-indicator.active i:nth-child(4) { animation-delay: -.65s; }
@@ -145,4 +144,5 @@
     button { transition: none; }
     .sound-indicator.active i { animation: none; height: 6px; }
   }
+  :global(html[data-reduced-motion='true']) .sound-indicator.active i { animation:none; height:6px; }
 </style>

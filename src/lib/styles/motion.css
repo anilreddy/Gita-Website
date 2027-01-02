@@ -1,0 +1,66 @@
+/* Shared interaction states: prefer color and elevation changes over large movement. */
+.motion-interactive {
+  transition-property:
+    color, background-color, border-color, box-shadow, opacity, transform;
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--motion-ease);
+}
+
+.motion-hover-lift {
+  transition-property:
+    color, background-color, border-color, box-shadow, opacity, transform;
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--motion-ease);
+}
+
+@media (hover: hover) {
+  .motion-hover-lift:hover:not(:disabled) {
+    transform: translateY(var(--motion-hover-distance));
+  }
+}
+
+.motion-press:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(var(--motion-press-scale));
+}
+
+/* The action adds this marker only in the browser; without JS, content stays visible. */
+[data-motion-reveal="waiting"] {
+  opacity: 0;
+  transform: translateY(0.5rem);
+  transition:
+    opacity var(--motion-reveal) var(--motion-ease),
+    transform var(--motion-reveal) var(--motion-ease);
+}
+
+[data-motion-reveal="visible"] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--motion-reveal) var(--motion-ease),
+    transform var(--motion-reveal) var(--motion-ease);
+}
+
+[data-motion-reveal="waiting"]:focus-within {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-hover-lift:hover,
+  .motion-press:active,
+  [data-motion-reveal="waiting"],
+  [data-motion-reveal="visible"] {
+    opacity: 1;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+:root[data-reduced-motion="true"] .motion-hover-lift:hover,
+:root[data-reduced-motion="true"] .motion-press:active,
+:root[data-reduced-motion="true"] [data-motion-reveal="waiting"],
+:root[data-reduced-motion="true"] [data-motion-reveal="visible"] {
+  opacity: 1;
+  transform: none !important;
+  transition: none !important;
+}

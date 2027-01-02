@@ -8,7 +8,7 @@
   export let compact = false;
   $: titleLanguage = topic.titleLanguage ?? locale;
 </script>
-<a class={`wisdom-card ${compact ? 'compact' : ''}`} href={localizePath(locale, `/wisdom/${topic.slug}`)}>
+<a class={`wisdom-card motion-interactive motion-hover-lift ${compact ? 'compact' : ''}`} href={localizePath(locale, `/wisdom/${topic.slug}`)}>
   <span class="symbol" aria-hidden="true">✺</span>
   <h3 lang={titleLanguage}>{topic.title ?? translate(locale, 'ui.contentUnavailable')}</h3>
   {#if !compact}
@@ -20,14 +20,13 @@
   </span>
 </a>
 <style>
-  .wisdom-card { display:flex; min-height:15.5rem; flex-direction:column; border:1px solid var(--border); border-radius:var(--radius-card); padding:1.3rem; color:inherit; background:var(--surface-raised); text-decoration:none; transition:transform var(--motion-base) var(--motion-ease),border-color var(--motion-base),box-shadow var(--motion-base); }
+  .wisdom-card { display:flex; min-height:15.5rem; flex-direction:column; border:1px solid var(--border); border-radius:var(--radius-card); padding:1.3rem; color:inherit; background:var(--surface-raised); text-decoration:none; }
   .wisdom-card:focus-visible { border-color:var(--accent); }
-  @media (hover: hover) { .wisdom-card:hover { transform:translateY(-3px); border-color:var(--border-strong); box-shadow:var(--shadow-soft); } }
+  @media (hover: hover) { .wisdom-card:hover { border-color:var(--border-strong); box-shadow:var(--shadow-soft); } }
   .symbol { color:var(--color-bronze); font-size:1.45rem; line-height:1; }
   h3 { margin:.95rem 0 .45rem; font:600 1.2rem/1.28 var(--font-display),sans-serif; letter-spacing:0; }
   p { margin:0 0 1.1rem; color:var(--ink-muted); font-size:.89rem; line-height:1.65; }
   .topic-meta { display:flex; align-items:center; gap:.4rem; margin-top:auto; color:var(--color-bronze); font-size:.78rem; font-weight:700; }
   .compact { min-height:11rem; }
   .compact h3 { margin:.75rem 0 1rem; }
-  @media (prefers-reduced-motion:reduce) { .wisdom-card:hover { transform:none; } }
 </style>

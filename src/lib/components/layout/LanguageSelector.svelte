@@ -18,7 +18,7 @@
 <label class={`language-select ${dark ? 'language-select--dark' : ''}`}>
   <Globe2 size={16} aria-hidden="true" />
   <span class="sr-only">{translate(locale, 'ui.language')}</span>
-  <select aria-label={translate(locale, 'ui.language')} value={locale} onchange={(event) => switchLocale(event.currentTarget.value)}>
+  <select class="motion-interactive" aria-label={translate(locale, 'ui.language')} value={locale} onchange={(event) => switchLocale(event.currentTarget.value)}>
     {#each SUPPORTED_LOCALES as code}
       <option value={code} disabled={!CONTENT_AVAILABLE_LOCALES.includes(code as (typeof CONTENT_AVAILABLE_LOCALES)[number])}>
         {LOCALE_NATIVE_NAMES[code]}{CONTENT_AVAILABLE_LOCALES.includes(code as (typeof CONTENT_AVAILABLE_LOCALES)[number]) ? '' : ' — Coming soon'}

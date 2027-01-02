@@ -55,11 +55,11 @@
       <h1>{chapter.number}<span>·</span>{verse}</h1>
       <p class="verse-context">{chapter.sanskritTitle} <span aria-hidden="true">·</span> {chapter.transliteration}</p>
       <div class="reader-tools">
-        <button class:saved type="button" aria-pressed={saved} aria-label={translate(locale, saved ? 'ui.removeBookmark' : 'ui.bookmark')} onclick={save}>
+        <button class="motion-interactive motion-press" class:saved type="button" aria-pressed={saved} aria-label={translate(locale, saved ? 'ui.removeBookmark' : 'ui.bookmark')} onclick={save}>
           {#if saved}<BookMarked size={18} aria-hidden="true" />{translate(locale, 'ui.saved')}{:else}<Bookmark size={18} aria-hidden="true" />{translate(locale, 'ui.bookmark')}{/if}
         </button>
-        <button type="button" class="share-button" aria-label={translate(locale, 'ui.shareReference')} onclick={shareReference}><Share2 size={18} aria-hidden="true" />{translate(locale, 'ui.share')}</button>
-        <a class="assistant-link" href={localizePath(locale, `/assistant?chapter=${chapter.number}&verse=${verse}`)}>
+        <button type="button" class="share-button motion-interactive motion-press" aria-label={translate(locale, 'ui.shareReference')} onclick={shareReference}><Share2 size={18} aria-hidden="true" />{translate(locale, 'ui.share')}</button>
+        <a class="assistant-link motion-interactive" href={localizePath(locale, `/assistant?chapter=${chapter.number}&verse=${verse}`)}>
           <Bot size={18} aria-hidden="true" />{translate(locale, 'nav.assistant')}
         </a>
         <FontSizeControl {locale} />
@@ -102,9 +102,9 @@
   h1 span { color:var(--color-gold); font-size:.7em; }
   .verse-context { margin:.85rem 0 0; color:var(--ink-muted); font-family:var(--font-sanskrit),var(--font-body),serif; font-size:1.05rem; line-height:1.7; }
   .reader-tools { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; margin-top:1.4rem; }
-  .reader-tools button { display:inline-flex; min-height:2.65rem; align-items:center; justify-content:center; gap:.5rem; border:1px solid var(--border); border-radius:999px; padding:.6rem .9rem; color:var(--ink); background:var(--surface-raised); font-size:.84rem; font-weight:650; cursor:pointer; transition:background var(--motion-fast),border-color var(--motion-fast); }
+  .reader-tools button { display:inline-flex; min-height:2.65rem; align-items:center; justify-content:center; gap:.5rem; border:1px solid var(--border); border-radius:999px; padding:.6rem .9rem; color:var(--ink); background:var(--surface-raised); font-size:.84rem; font-weight:650; cursor:pointer; }
   .reader-tools button:hover,.reader-tools button.saved { border-color:var(--color-bronze); color:var(--accent); background:var(--surface-highlight); }
-  .reader-tools .assistant-link { display:inline-flex; min-height:2.65rem; align-items:center; justify-content:center; gap:.5rem; border:1px solid var(--border); border-radius:999px; padding:.6rem .9rem; color:var(--ink); background:var(--surface-raised); font-size:.84rem; font-weight:650; text-decoration:none; transition:background var(--motion-fast),border-color var(--motion-fast); }
+  .reader-tools .assistant-link { display:inline-flex; min-height:2.65rem; align-items:center; justify-content:center; gap:.5rem; border:1px solid var(--border); border-radius:999px; padding:.6rem .9rem; color:var(--ink); background:var(--surface-raised); font-size:.84rem; font-weight:650; text-decoration:none; }
   .reader-tools .assistant-link:hover { border-color:var(--color-bronze); color:var(--accent); background:var(--surface-highlight); }
   .reader-tools .assistant-link:focus-visible { outline:3px solid var(--focus-ring); outline-offset:2px; }
   .reader-tools .share-button { background:transparent; }

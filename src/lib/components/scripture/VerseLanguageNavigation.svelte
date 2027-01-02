@@ -14,6 +14,7 @@
       {@const available = published.has(language)}
       <li>
         <a
+          class="motion-interactive"
           class:current={language === locale}
           class:available
           aria-current={language === locale ? 'page' : undefined}

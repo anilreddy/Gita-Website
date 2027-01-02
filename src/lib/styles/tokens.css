@@ -79,10 +79,19 @@
   --shadow-lift: 0 10px 30px rgba(18, 24, 34, 0.11);
   --shadow-hero: 0 26px 70px rgba(4, 13, 25, 0.24);
 
+  --motion-instant: 0ms;
   --motion-fast: 140ms;
   --motion-base: 220ms;
   --motion-slow: 420ms;
+  --motion-reveal: 420ms;
+  --motion-artwork: 700ms;
+  --motion-scroll: 1500ms;
+  --motion-ambient: 800ms;
+  --motion-loading: 1600ms;
   --motion-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --motion-ease-emphasized: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --motion-hover-distance: -2px;
+  --motion-press-scale: 0.985;
   --content-width: 76rem;
   --reading-width: 45rem;
   --header-height: 4.75rem;

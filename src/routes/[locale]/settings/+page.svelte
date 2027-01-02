@@ -73,6 +73,8 @@
   .toggle-row input:checked+.toggle-ui { background:var(--color-success); }
   .toggle-row input:checked+.toggle-ui::after { transform:translateX(1.25rem); }
   .toggle-row input:focus-visible+.toggle-ui { outline:3px solid var(--focus-ring); outline-offset:3px; }
+  @media (prefers-reduced-motion:reduce) { .toggle-ui,.toggle-ui::after { transition:none; } }
+  :global(html[data-reduced-motion='true']) .toggle-ui,:global(html[data-reduced-motion='true']) .toggle-ui::after { transition:none; }
   .system-note { grid-column:2; margin:-.8rem 0 0; color:var(--ink-soft); font-size:.75rem; }
   .offline-note { display:flex; align-items:flex-start; gap:.6rem; color:var(--ink-muted); }
   .offline-note p { margin:0; font-size:.82rem; line-height:1.7; }

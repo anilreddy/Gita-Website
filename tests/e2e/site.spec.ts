@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const targetWidths = [320, 360, 390, 430, 768, 1024, 1280, 1440];
+const targetWidths = [320, 360, 375, 390, 430, 768, 1024, 1280, 1440];
 const localizedAlignmentWidths = [320, 390, 768, 1440];
 const localizedLocales = ['en', 'te', 'hi', 'kn', 'ta', 'ml'];
 const communityResponsiveWidths = [
@@ -656,6 +656,7 @@ test('mobile navigation is operable by touch and Escape', async ({ page }) => {
   await expect(closeButton).toHaveAttribute('aria-expanded', 'true');
   await page.keyboard.press('Escape');
   await expect(page.locator('#mobile-navigation')).toHaveCount(0);
+  await expect(menuButton).toBeFocused();
   await page.getByRole('button', { name: 'Open navigation menu' }).click();
   await page
     .locator('#mobile-navigation')
@@ -988,6 +989,44 @@ test('reduced-motion preference removes non-essential hero animation', async ({
     .locator('.hero-copy')
     .evaluate((element) => getComputedStyle(element).animationName);
   expect(animation).toBe('none');
+  const reducedState = await page.evaluate(() => ({
+    scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
+    chapterReveal: document.querySelector('.chapters-section')?.getAttribute('data-motion-reveal'),
+  }));
+  expect(reducedState).toEqual({ scrollBehavior: 'auto', chapterReveal: null });
+});
+
+test('homepage reveals off-screen sections only when they approach the viewport', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto('/en');
+  const chapters = page.locator('.chapters-section');
+  await expect(chapters).toHaveAttribute('data-motion-reveal', 'waiting');
+  await page.evaluate(() => {
+    document.querySelector('.chapters-section')?.scrollIntoView({ block: 'start' });
+  });
+  await expect(chapters).toHaveAttribute('data-motion-reveal', 'visible');
+});
+
+test('saved reduced-motion setting disables homepage motion and smooth scrolling', async ({
+  page,
+}) => {
+  await page.goto('/en/settings');
+  await page.getByRole('checkbox', { name: /Reduce motion/ }).check();
+  await expect(page.locator('html')).toHaveAttribute('data-reduced-motion', 'true');
+  await page.goto('/en');
+  const motionState = await page.evaluate(() => ({
+    heroAnimation: getComputedStyle(document.querySelector('.hero-copy')!).animationName,
+    scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
+    chapterReveal: document.querySelector('.chapters-section')?.getAttribute('data-motion-reveal'),
+  }));
+  expect(motionState).toEqual({
+    heroAnimation: 'none',
+    scrollBehavior: 'auto',
+    chapterReveal: null,
+  });
 });
 
 test('offline navigation reuses a visited page and the application shell', async ({

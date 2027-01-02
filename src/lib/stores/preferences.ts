@@ -1,5 +1,6 @@
 import { browser } from '$app/env';
-import { writable, get } from 'svelte/store';
+import { derived, writable, get } from 'svelte/store';
+import { shouldReduceMotion } from '$lib/motion/durations';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type ReaderScale = 'small' | 'medium' | 'large';
@@ -10,7 +11,15 @@ const MOTION_KEY = 'gita.reduce-motion';
 export const themePreference = writable<ThemePreference>('system');
 export const readerScale = writable<ReaderScale>('medium');
 export const onlineStatus = writable(true);
+/** The user's saved setting; system preference is tracked separately below. */
 export const reducedMotionPreference = writable(false);
+export const systemReducedMotionPreference = writable(false);
+export const effectiveReducedMotionPreference = derived(
+  [reducedMotionPreference, systemReducedMotionPreference],
+  ([userPreference, systemPreference]) => shouldReduceMotion(userPreference, systemPreference),
+);
+
+let preferencesInitialized = false;
 
 function applyTheme(theme: ThemePreference): void {
   if (!browser) return;
@@ -31,7 +40,9 @@ function applyScale(scale: ReaderScale): void {
 }
 
 export function initializePreferences(): void {
-  if (!browser) return;
+  if (!browser || preferencesInitialized) return;
+  preferencesInitialized = true;
+
   const storedTheme = localStorage.getItem(THEME_KEY);
   const storedScale = localStorage.getItem(SCALE_KEY);
   const storedMotion = localStorage.getItem(MOTION_KEY) === 'true';
@@ -41,11 +52,26 @@ export function initializePreferences(): void {
   readerScale.set(scale);
   reducedMotionPreference.set(storedMotion);
   document.documentElement.dataset.reducedMotion = String(storedMotion);
+  document.documentElement.dataset.motionReady = 'true';
   applyTheme(theme);
   applyScale(scale);
   onlineStatus.set(navigator.onLine);
   window.addEventListener('online', () => onlineStatus.set(true));
   window.addEventListener('offline', () => onlineStatus.set(false));
+
+  const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  systemReducedMotionPreference.set(motionQuery?.matches ?? false);
+  if (motionQuery) {
+    const syncMotionPreference = (event: MediaQueryListEvent) => {
+      systemReducedMotionPreference.set(event.matches);
+    };
+    if (typeof motionQuery.addEventListener === 'function') {
+      motionQuery.addEventListener('change', syncMotionPreference);
+    } else {
+      motionQuery.addListener(syncMotionPreference);
+    }
+  }
+
   window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change', () => {
     if (get(themePreference) === 'system') applyTheme('system');
   });
